@@ -24,17 +24,36 @@ Routing bands are **FAST / WORK / DEEP** (`chat/engine/tokens/policy.py`).
 
 ## App knowledge index
 
+Storage is **MariaDB** DocTypes (`Lumen App Knowledge Entry` / `Sync`) — not SQLite.
+Indexing is incremental by file `file_hash` (unchanged files are skipped).
+
+### Manual sync (custom apps)
+
+1. Open Desk → **Lumen Chat Settings** (System Manager).
+2. Click **Refetch Custom Apps**.
+3. Wait for the background job; refresh the form and check **Knowledge Index Status**.
+4. Optional: open list **Lumen App Knowledge Sync** — per-app Idle/Running/Error, `last_synced`, counts.
+
+That refetches every installed app that is not `frappe` / `erpnext` / `lumen_assistant`
+(customer apps and most marketplace apps). Site customisations (Client Script, Custom Field, …)
+update on save via DocType hooks; they are also refreshed on migrate/rebuild.
+
+From a bench shell:
+
+```bash
+bench --site <site> execute lumen_assistant.chat.doctype.lumen_chat_settings.lumen_chat_settings.refetch_app_knowledge
+```
+
+### Rebuild vs Refetch
+
 | Action | When to use |
 |--------|-------------|
-| **Rebuild** | Full scan of installed apps + site customisations. Runs after
-  migrate (`enqueue_after_migrate`) or manually from Chat Settings. Use after
-  app upgrades or large code changes. |
-| **Refetch** | Re-index **custom** site records only (Desk customisations),
-  cheaper than a full rebuild. Use after form/script changes without app
-  version bumps. |
+| **Refetch Custom Apps** | Day-to-day after you deploy or edit custom app code. Incremental. |
+| **Rebuild Full Knowledge Index** | Corruption, missing rows, or after major indexer changes. Re-parses everything. |
 
-**Built?** `chat.engine.app_knowledge.is_built()` — at least one Entry row.
-Status string: `Lumen Chat Settings.knowledge_index_status`.
+Also runs automatically: `after_migrate` (incremental) and a daily scheduler job.
+
+**Built?** At least one Entry row (`is_built()`). Status: `Lumen Chat Settings.knowledge_index_status`.
 
 ## Workers
 
