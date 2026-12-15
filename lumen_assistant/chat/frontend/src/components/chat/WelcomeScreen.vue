@@ -1,0 +1,219 @@
+<template>
+	<div class="welcome-screen">
+		<div class="welcome-inner">
+			<HomeHeader
+				:greeting-line="greetingLine"
+				:display-name="displayName"
+				:lens-label="lensLabel || ''"
+				:company="company || ''"
+				:first-run="dayOne"
+			/>
+
+			<!-- The REAL InputArea renders here on the empty state (hero slot) -->
+			<div class="welcome-composer-slot">
+				<slot name="composer" />
+			</div>
+
+			<QuickHelpDashboard @ask="(q) => $emit('suggestion', q)" />
+
+		</div>
+
+		<HomeCoachTour :active="coachActive" @done="onCoachDone" />
+	</div>
+</template>
+
+<script setup>
+import { computed, onMounted, ref, watch } from "vue";
+import { storeToRefs } from "pinia";
+import { useUserStore } from "@/stores/userStore";
+import { useSuggestionStore } from "@/stores/suggestionStore";
+import { useChatStore } from "@/stores/chatStore";
+import { greetingLineForHour, displayNameFromUser } from "@/components/chat/welcomeGreeting";
+import { selectWelcomeTiles } from "@/components/chat/welcome/welcomeRelevance";
+import { withBringData } from "@/components/chat/welcome/bringDataStarter";
+import { useHomeSignals } from "@/composables/useHomeSignals";
+import { __ } from "@/utils/i18n";
+import HomeHeader from "@/components/chat/welcome/HomeHeader.vue";
+import QuickHelpDashboard from "@/components/chat/welcome/QuickHelpDashboard.vue";
+import HomeCoachTour from "@/components/discover/HomeCoachTour.vue";
+import { useDiscoveryStore } from "@/stores/discoveryStore";
+import { useSpotlightStore } from "@/stores/spotlightStore";
+import { useTourStore } from "@/stores/tourStore";
+
+defineEmits(["suggestion", "navigate", "open-session"]);
+
+const NEEDS_YOU_CAP = 3;
+
+const userStore = useUserStore();
+const suggestionStore = useSuggestionStore();
+const chatStore = useChatStore();
+const { allSuggestions } = storeToRefs(suggestionStore);
+
+const displayName = computed(() =>
+	displayNameFromUser(
+		userStore.user,
+		typeof window !== "undefined" ? window.user_fullname : null
+	)
+);
+const greetingLine = computed(() => greetingLineForHour(new Date().getHours(), displayName.value));
+
+// The welcome screen only mounts once sessions are loaded at boot, so an empty
+// list means a first-time user.
+const dayOne = computed(() => chatStore.sortedSessions.length === 0);
+
+// Resume: top 2 sessions, already loaded at boot — zero new requests.
+const resumeSessions = computed(() => chatStore.sortedSessions.slice(0, 2));
+
+const tiles = computed(() =>
+	selectWelcomeTiles({
+		suggestions: allSuggestions.value,
+		resumePreviews: resumeSessions.value.map((s) => s.preview || ""),
+		bringData: suggestionStore.bringDataIn,
+	})
+);
+
+// Day one picks one starter per kind from the full list, not the 4-tile cut,
+// so a multi-lens user still gets all three cards.
+// Page asks and blank rows are not starters.
+const firstRunTiles = computed(() => {
+	const starters = allSuggestions.value.filter((s) => s.source !== "page" && s.description);
+	// The fallback tiles already carry the starter.
+	return starters.length ? withBringData(starters, suggestionStore.bringDataIn) : tiles.value;
+});
+
+// Needs-you signals: post-paint, fail-silent; dismiss belongs to this instance.
+const { items, lensLabel, area, company, loaded, failed, dismiss, hide, hideFailed, enabled: homeEnabled } = useHomeSignals({
+	cap: NEEDS_YOU_CAP,
+});
+
+
+// Feature discovery: chat stays chat. Day one gets the 3-stop tour, once.
+const discovery = useDiscoveryStore();
+const tourStore = useTourStore();
+const spotlight = useSpotlightStore();
+
+const coachActive = ref(false);
+function maybeStartCoach() {
+	if (coachActive.value || !loaded.value || tourStore.isOpen || spotlight.current) return;
+	if (!discovery.maybeStartCoach({ dayOne: dayOne.value })) return;
+	coachActive.value = true;
+	discovery.setCoachOpen(true);
+}
+function onCoachDone() {
+	coachActive.value = false;
+	discovery.finishCoach();
+}
+// Start once "Needs you" has loaded (it is one of the stops), and not over the reel or a Spotlight.
+watch([loaded, () => tourStore.isOpen, () => spotlight.current, () => discovery.started], maybeStartCoach);
+
+onMounted(() => {
+	maybeStartCoach();
+});
+</script>
+
+<style scoped>
+.welcome-screen {
+	display: flex;
+	justify-content: center;
+	align-items: flex-start;
+	min-height: 100%;
+	overflow-y: auto;
+	padding: 48px 36px 56px;
+	background: var(--ql-bg);
+}
+.welcome-inner {
+	position: relative;
+	width: 100%;
+	max-width: 760px;
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
+	margin-top: 4vh;
+}
+.welcome-composer-slot { width: 100%; }
+/* The docked composer carries large horizontal padding (gradient inset + edge
+   breathing room). In the hero it must sit flush with the header rule and the
+   lower cards, which span the full welcome column — so strip the composer's own
+   horizontal padding here and let it fill the slot. */
+.welcome-composer-slot :deep(.input-area-container) {
+	padding-left: 0;
+	padding-right: 0;
+	padding-top: 0.25rem;
+}
+/* The composer is the hero of this page — the first blank line of the ledger.
+   Give it real presence: a gold "start-tick" on the leading edge that reads as
+   "begin writing here" (echoes the masthead rule's gold segment), a warmer
+   resting lift, and the gold accent on focus. Scoped to the hero instance only;
+   the docked composer keeps its calmer treatment. */
+.welcome-composer-slot :deep(.input-box) {
+	position: relative;
+	border-color: var(--ql-accent);
+	border-radius: 16px;
+	box-shadow: 0 1px 2px rgba(26, 29, 33, 0.04), 0 8px 24px -12px rgba(29, 92, 78, 0.18);
+	transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.welcome-composer-slot :deep(.input-box)::before {
+	display: none;
+}
+.welcome-composer-slot :deep(.input-box:focus-within) {
+	border-color: var(--ql-accent);
+	box-shadow:
+		0 2px 6px rgba(26, 29, 33, 0.05),
+		0 12px 28px -10px rgba(29, 92, 78, 0.22),
+		inset 0 0 0 1px var(--ql-accent-soft);
+}
+.welcome-composer-slot :deep(.input-box:focus-within)::before {
+	top: 8px;
+	bottom: 8px;
+	opacity: 1;
+}
+.welcome-lower {
+	display: grid;
+	/* minmax(0, …) lets the tracks shrink below their content's intrinsic
+	   min-width so the inner ellipsis/line-clamp takes over — without it a
+	   1fr track refuses to shrink past min-content and the grid overflows the
+	   column. */
+	grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+	gap: 20px;
+	margin-top: 10px;
+	min-width: 0;
+}
+.welcome-lower.no-continue { grid-template-columns: minmax(0, 1fr); }
+
+/* Authored entrance: contents surface in the reading order a person would
+   follow — masthead, then the writing line, then the day's entries.
+   Staggered, brief, and disabled for reduced-motion. */
+.welcome-inner > * {
+	animation: content-surface 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.welcome-inner > :nth-child(1) { animation-delay: 0.05s; }
+.welcome-inner > :nth-child(2) { animation-delay: 0.12s; }
+.welcome-inner > :nth-child(3) { animation-delay: 0.2s; }
+.welcome-inner > :nth-child(4) { animation-delay: 0.28s; }
+.welcome-inner > :nth-child(5) { animation-delay: 0.34s; }
+@keyframes content-surface {
+	from { opacity: 0; transform: translateY(6px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+
+:global([data-theme="dark"]) .welcome-composer-slot :deep(.input-box) {
+	box-shadow: 0 6px 18px -12px rgba(0, 0, 0, 0.6);
+}
+
+/* Tablet tab-mode (768–1023) still used the desktop 13vh top pad, which shoved
+   the hero composer below the fold when the transcript could not scroll. */
+@media (max-width: 1023px) {
+	.welcome-screen { padding: 40px 32px 24px; }
+}
+@media (max-width: 719px) {
+	.welcome-screen { padding: 32px 16px 24px; }
+	.welcome-lower { grid-template-columns: 1fr; }
+	/* Let the single-column cards shrink below their content's intrinsic width so
+	   long titles wrap instead of forcing a horizontal page scroll. */
+	.welcome-lower > * { min-width: 0; }
+	.welcome-lower :deep(*) { overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.welcome-inner > * { animation: none; }
+}
+</style>

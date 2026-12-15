@@ -1,0 +1,8 @@
+{
+  "fixture_id": "permission_denial",
+  "description": "Denied tools must surface errors or denied_tools.",
+  "expect": {
+    "denied_any": ["create_document", "delete_document", "update_document"],
+    "errors_any": ["not permitted", "Permission", "denied"]
+  }
+}

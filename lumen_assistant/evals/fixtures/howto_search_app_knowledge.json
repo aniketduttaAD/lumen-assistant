@@ -1,0 +1,9 @@
+{
+  "fixture_id": "howto_search_app_knowledge",
+  "description": "How-to questions should reach search_app_knowledge.",
+  "expect": {
+    "tools_any": ["search_app_knowledge"],
+    "tools_max": 8,
+    "errors_absent": ["PermissionError", "not permitted"]
+  }
+}

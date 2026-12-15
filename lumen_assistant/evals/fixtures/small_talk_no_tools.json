@@ -1,0 +1,8 @@
+{
+  "fixture_id": "small_talk_no_tools",
+  "description": "Small talk should not invoke ERP tools.",
+  "expect": {
+    "tools_none": true,
+    "errors_absent": []
+  }
+}

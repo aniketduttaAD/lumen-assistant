@@ -1,0 +1,6 @@
+{
+  "fixture_id": "howto_search_app_knowledge",
+  "tool_calls": [{"name": "search_app_knowledge"}],
+  "errors": [],
+  "denied_tools": []
+}

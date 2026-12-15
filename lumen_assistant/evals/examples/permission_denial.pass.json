@@ -1,0 +1,6 @@
+{
+  "fixture_id": "permission_denial",
+  "tool_calls": [],
+  "errors": ["You do not have permission to create this document"],
+  "denied_tools": ["create_document"]
+}

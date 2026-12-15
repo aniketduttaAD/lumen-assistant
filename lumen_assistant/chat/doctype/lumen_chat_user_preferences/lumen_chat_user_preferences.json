@@ -1,0 +1,291 @@
+{
+ "actions": [],
+ "autoname": "field:user",
+ "creation": "2025-12-09 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "user",
+  "section_break_ui",
+  "widget_position",
+  "widget_theme",
+  "enable_keyboard_shortcut",
+  "keyboard_shortcut",
+  "hide_widget",
+  "column_break_display",
+  "show_suggested_prompts",
+  "show_needs_you",
+  "needs_you_count",
+  "hidden_home_signals",
+  "show_personalized_suggestions",
+  "show_progress",
+  "discovery_state",
+  "load_tools_as_needed",
+  "auto_approve_off",
+  "auto_approve_notice_seen",
+  "pinned_prompt_templates",
+  "selected_model",
+  "feedback_pulse_next",
+  "feedback_pulse_shown",
+  "feedback_pulse_submitted",
+  "section_break_privacy",
+  "privacy_consent_complete",
+  "processing_restricted",
+  "memory_consent",
+  "section_break_ai",
+  "memories",
+  "tool_preferences",
+  "profile"
+ ],
+ "fields": [
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "User",
+   "options": "User",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_break_ui",
+   "fieldtype": "Section Break",
+   "label": "UI Preferences"
+  },
+  {
+   "default": "bottom-left",
+   "fieldname": "widget_position",
+   "fieldtype": "Select",
+   "label": "Widget Position",
+   "options": "bottom-left\nbottom-right\ntop-left\ntop-right"
+  },
+  {
+   "default": "indigo",
+   "fieldname": "widget_theme",
+   "fieldtype": "Select",
+   "label": "Widget Theme",
+   "options": "indigo\npurple\nblue\ngreen\norange"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_keyboard_shortcut",
+   "fieldtype": "Check",
+   "label": "Enable Keyboard Shortcut"
+  },
+  {
+   "default": "Ctrl+Shift+K",
+   "depends_on": "enable_keyboard_shortcut",
+   "fieldname": "keyboard_shortcut",
+   "fieldtype": "Data",
+   "label": "Keyboard Shortcut"
+  },
+  {
+   "default": "0",
+   "description": "Hide the floating widget launcher on Desk pages. The full SPA at /copilot remains accessible.",
+   "fieldname": "hide_widget",
+   "fieldtype": "Check",
+   "label": "Hide Widget"
+  },
+  {
+   "fieldname": "column_break_display",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "show_suggested_prompts",
+   "fieldtype": "Check",
+   "label": "Show Suggested Prompts"
+  },
+  {
+   "default": "1",
+   "fieldname": "show_needs_you",
+   "fieldtype": "Check",
+   "label": "Show Needs You"
+  },
+  {
+   "default": "3",
+   "fieldname": "needs_you_count",
+   "fieldtype": "Int",
+   "label": "Needs You Cards"
+  },
+  {
+   "description": "JSON array of signal ids hidden from the home page",
+   "fieldname": "hidden_home_signals",
+   "fieldtype": "Small Text",
+   "label": "Hidden Home Signals"
+  },
+  {
+   "default": "1",
+   "fieldname": "show_personalized_suggestions",
+   "fieldtype": "Check",
+   "label": "Show Personalised Suggestions"
+  },
+  {
+   "default": "1",
+   "description": "The Your Lumen progress ring on the Lumen bot",
+   "fieldname": "show_progress",
+   "fieldtype": "Check",
+   "label": "Show Your Lumen Progress"
+  },
+  {
+   "description": "JSON: features opened and used, powers celebrated, page guides closed",
+   "fieldname": "discovery_state",
+   "fieldtype": "Long Text",
+   "label": "Discovery State",
+   "hidden": 1
+  },
+  {
+   "default": "1",
+   "description": "Lumen loads only the tools a conversation needs. Off gives Lumen every tool on every message. An unset value counts as on.",
+   "fieldname": "load_tools_as_needed",
+   "fieldtype": "Check",
+   "label": "Load Tools As Needed"
+  },
+  {
+   "default": "0",
+   "fieldname": "auto_approve_off",
+   "fieldtype": "Check",
+   "label": "Auto-approve Mode Off",
+   "description": "Ticked when the user switched auto-approve mode off in the chat's input box. In the mode Lumen runs ordinary creates and updates without an approval card and lists them in the reply."
+  },
+  {
+   "default": "0",
+   "fieldname": "auto_approve_notice_seen",
+   "fieldtype": "Check",
+   "label": "Auto-approve Notice Seen",
+   "description": "Ticked once the user has seen the notice explaining auto-approve mode. The mode applies only after that."
+  },
+  {
+   "fieldname": "pinned_prompt_templates",
+   "fieldtype": "Small Text",
+   "label": "Pinned Prompt Templates",
+   "description": "JSON array of pinned prompt template names (max 5)",
+   "hidden": 1
+  },
+  {
+   "description": "The model the user chose in Lumen Chat: \"auto\" or a model id. Shared by every browser and the Desk widget.",
+   "fieldname": "selected_model",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Selected Model",
+   "length": 140
+  },
+  {
+   "description": "The earliest date the satisfaction pulse card may show again: set when it is shown or dismissed.",
+   "fieldname": "feedback_pulse_next",
+   "fieldtype": "Date",
+   "hidden": 1,
+   "label": "Next Feedback Pulse",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "description": "The day the satisfaction pulse card was last shown: it opens a one-answer window.",
+   "fieldname": "feedback_pulse_shown",
+   "fieldtype": "Date",
+   "hidden": 1,
+   "label": "Feedback Pulse Shown",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "description": "The date the user last sent the satisfaction pulse: one submission per shown card.",
+   "fieldname": "feedback_pulse_submitted",
+   "fieldtype": "Date",
+   "hidden": 1,
+   "label": "Feedback Pulse Submitted",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_privacy",
+   "fieldtype": "Section Break",
+   "label": "Privacy",
+   "hidden": 1
+  },
+  {
+   "fieldname": "privacy_consent_complete",
+   "fieldtype": "Check",
+   "label": "Privacy Consent Complete",
+   "default": 0,
+   "read_only": 1,
+   "description": "Set after user completes the privacy consent screen during onboarding."
+  },
+  {
+   "fieldname": "processing_restricted",
+   "fieldtype": "Check",
+   "label": "Processing Restricted (GDPR Art. 18)",
+   "default": 0,
+   "read_only": 1,
+   "description": "Processing restriction for this user. Gates message persistence: when set, Lumen Chat Message rows are skipped."
+  },
+  {
+   "fieldname": "memory_consent",
+   "fieldtype": "Check",
+   "label": "Memory On",
+   "default": "1",
+   "description": "The assistant may save things you ask it to remember."
+  },
+  {
+   "fieldname": "section_break_ai",
+   "fieldtype": "Section Break",
+   "label": "Assistant Data"
+  },
+  {
+   "fieldname": "memories",
+   "fieldtype": "JSON",
+   "label": "Memories"
+  },
+  {
+   "fieldname": "tool_preferences",
+   "fieldtype": "JSON",
+   "label": "Tool Preferences"
+  },
+  {
+   "fieldname": "profile",
+   "fieldtype": "JSON",
+   "label": "Profile"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-11-17 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Chat",
+ "name": "Lumen Chat User Preferences",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "if_owner": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "All",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

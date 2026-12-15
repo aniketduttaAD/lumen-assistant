@@ -1,0 +1,431 @@
+{
+ "actions": [],
+ "creation": "2025-06-21 22:45:07.030425",
+ "doctype": "DocType",
+ "document_type": "Setup",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "general_tab",
+  "dashboard_header_html",
+  "server_enabled",
+  "mcp_endpoint_url",
+  "oauth_discovery_url",
+  "lumen_chat_tab",
+  "lumen_chat_description",
+  "enable_lumen_chat",
+  "plugins_tab",
+  "plugins_section",
+  "enabled_plugins_list",
+  "plugin_status_html",
+  "skills_tab",
+  "skills_manager_html",
+  "prompts_tab",
+  "prompts_manager_html",
+  "security_tab",
+  "execution_limits_section",
+  "code_execution_timeout",
+  "code_execution_max_memory_mb",
+  "execution_limits_column_break",
+  "code_execution_max_cpu_seconds",
+  "code_execution_max_recursion",
+  "execution_limits_info",
+  "audit_log_section",
+  "audit_log_retention_days",
+  "data_migration_section",
+  "max_import_rows",
+  "mcp_configuration_tab",
+  "mcp_section",
+  "mcp_server_name",
+  "mcp_protocol_version",
+  "mcp_transport_type",
+  "skills_section",
+  "skill_mode",
+  "oauth_tab",
+  "oauth_authorization_section",
+  "enable_dynamic_client_registration",
+  "allowed_public_client_origins",
+  "oauth_advanced_section",
+  "show_auth_server_metadata",
+  "show_protected_resource_metadata",
+  "oauth_metadata_section",
+  "resource_name",
+  "resource_documentation",
+  "oauth_column_break_2",
+  "resource_policy_uri",
+  "resource_tos_uri",
+  "scopes_supported",
+  "plugins_config_json",
+  "tools_config_json",
+  "skills_config_json",
+  "prompt_categories_json",
+  "prompts_config_json"
+ ],
+ "fields": [
+  {
+   "fieldname": "general_tab",
+   "fieldtype": "Tab Break",
+   "label": "General"
+  },
+  {
+   "fieldname": "dashboard_header_html",
+   "fieldtype": "HTML",
+   "label": "Server Overview"
+  },
+  {
+   "default": "1",
+   "description": "Enable or disable the Lumen Assistant MCP server",
+   "fieldname": "server_enabled",
+   "fieldtype": "Check",
+   "label": "Enable Lumen"
+  },
+  {
+   "fieldname": "mcp_endpoint_url",
+   "fieldtype": "Data",
+   "label": "MCP Endpoint URL",
+   "read_only": 1,
+   "description": "Main MCP StreamableHTTP endpoint URL. Use this URL when connecting Claude Desktop or MCP Inspector."
+  },
+  {
+   "fieldname": "oauth_discovery_url",
+   "fieldtype": "Data",
+   "label": "OAuth Discovery URL",
+   "read_only": 1,
+   "description": "OAuth/OIDC discovery endpoint for auto-configuration. MCP clients use this to discover authentication endpoints."
+  },
+  {
+   "fieldname": "lumen_chat_tab",
+   "fieldtype": "Tab Break",
+   "label": "Lumen Chat"
+  },
+  {
+   "fieldname": "lumen_chat_description",
+   "fieldtype": "HTML",
+   "options": "<p>Opt-in in-Frappe chat UI powered by the in-site Lumen Chat engine. Adds a widget on every Desk page and a <code>/copilot</code> SPA. The MCP server (BYO-LLM) keeps running either way.</p>"
+  },
+  {
+   "default": "1",
+   "description": "Toggles on/off immediately — no restart needed.",
+   "fieldname": "enable_lumen_chat",
+   "fieldtype": "Check",
+   "label": "Enable Lumen Chat"
+  },
+  {
+   "fieldname": "plugins_tab",
+   "fieldtype": "Tab Break",
+   "label": "Plugins & Tools"
+  },
+  {
+   "fieldname": "plugins_section",
+   "fieldtype": "Section Break",
+   "label": "Plugin Configuration",
+   "description": "Manage MCP tool plugins. Plugins extend the MCP server with additional tools and capabilities."
+  },
+  {
+   "default": "[\"core\"]",
+   "fieldname": "enabled_plugins_list",
+   "fieldtype": "JSON",
+   "hidden": 1,
+   "label": "Enabled Plugins",
+   "description": "Internal list of enabled plugin IDs"
+  },
+  {
+   "fieldname": "plugin_status_html",
+   "fieldtype": "HTML",
+   "label": "Plugin Status",
+   "options": "<div id=\"plugin-status-container\">Loading plugin information...</div>",
+   "description": "Current status of installed plugins and available tools"
+  },
+  {
+   "fieldname": "security_tab",
+   "fieldtype": "Tab Break",
+   "label": "Security"
+  },
+  {
+   "fieldname": "execution_limits_section",
+   "fieldtype": "Section Break",
+   "label": "Code Execution Limits",
+   "description": "Configure resource limits for the run_python_code tool to prevent runaway code from crashing the system. These limits protect against infinite loops, memory exhaustion, and excessive recursion."
+  },
+  {
+   "fieldname": "code_execution_timeout",
+   "fieldtype": "Int",
+   "label": "Execution Timeout (seconds)",
+   "default": "30",
+   "description": "Maximum wall-clock time allowed for code execution. Code that exceeds this limit will be terminated. Range: 1-300 seconds."
+  },
+  {
+   "fieldname": "code_execution_max_memory_mb",
+   "fieldtype": "Int",
+   "label": "Max Memory (MB)",
+   "default": "512",
+   "description": "Maximum memory allowed for code execution. Prevents memory exhaustion attacks. Range: 64-2048 MB."
+  },
+  {
+   "fieldname": "execution_limits_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "code_execution_max_cpu_seconds",
+   "fieldtype": "Int",
+   "label": "Max CPU Time (seconds)",
+   "default": "60",
+   "description": "Maximum CPU time allowed. Unlike wall-clock timeout, this limits actual processing time. Range: 1-300 seconds."
+  },
+  {
+   "fieldname": "code_execution_max_recursion",
+   "fieldtype": "Int",
+   "label": "Max Recursion Depth",
+   "default": "500",
+   "description": "Maximum recursion depth allowed. Prevents stack overflow from deeply recursive code. Range: 50-1000. Frappe internals (frappe.get_doc, frappe.get_all) recurse well past 100, so keep this at the default unless you have a reason to lower it."
+  },
+  {
+   "fieldname": "execution_limits_info",
+   "fieldtype": "HTML",
+   "label": "Limits Info",
+   "options": "<div class=\"alert alert-info\" style=\"margin-top: 10px;\"><strong>Note:</strong> These limits use OS-level resource controls (signals, rlimit) and only work on Unix-like systems (Linux, macOS). On Windows, limits are not enforced. Changes take effect immediately for new code executions.</div>"
+  },
+  {
+   "fieldname": "audit_log_section",
+   "fieldtype": "Section Break",
+   "label": "Audit Log Retention",
+   "description": "Configure how long audit logs are retained. A daily scheduled job automatically cleans up logs older than the configured retention period."
+  },
+  {
+   "default": "180",
+   "description": "Number of days to retain audit logs. Logs older than this are automatically cleaned up daily. Set to 0 to disable automatic cleanup.",
+   "fieldname": "audit_log_retention_days",
+   "fieldtype": "Int",
+   "label": "Retention Period (Days)"
+  },
+  {
+   "fieldname": "data_migration_section",
+   "fieldtype": "Section Break",
+   "label": "Data Migration"
+  },
+  {
+   "default": "50000",
+   "description": "The most rows one import may have. Lumen asks for a larger file to be split. 0 uses the default, 50,000.",
+   "fieldname": "max_import_rows",
+   "fieldtype": "Int",
+   "label": "Max Rows per Import",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "mcp_configuration_tab",
+   "fieldtype": "Tab Break",
+   "label": "MCP Configuration"
+  },
+  {
+   "fieldname": "mcp_section",
+   "fieldtype": "Section Break",
+   "label": "MCP Server Settings",
+   "description": "Configure MCP (Model Context Protocol) server identity and capabilities. These values are reported to MCP clients during initialization and discovery."
+  },
+  {
+   "fieldname": "mcp_server_name",
+   "fieldtype": "Data",
+   "label": "MCP Server Name",
+   "default": "lumen-assistant",
+   "description": "Unique identifier for this MCP server instance. Used in MCP initialization handshake."
+  },
+  {
+   "fieldname": "mcp_protocol_version",
+   "fieldtype": "Data",
+   "label": "MCP Protocol Version",
+   "read_only": 1,
+   "default": "2025-06-18",
+   "description": "Newest revision answered by the initialize handshake; older handshake clients get their own revision. Clients on 2026-07-28 skip the handshake and are served on that revision."
+  },
+  {
+   "fieldname": "mcp_transport_type",
+   "fieldtype": "Data",
+   "label": "Transport Type",
+   "read_only": 1,
+   "default": "StreamableHTTP",
+   "description": "Transport protocol used for MCP communication. StreamableHTTP enables OAuth-based authentication."
+  },
+  {
+   "fieldname": "skills_section",
+   "fieldtype": "Section Break",
+   "label": "Skills Configuration"
+  },
+  {
+   "default": "replace",
+   "description": "Supplementary: tools keep capped descriptions (1024 chars), skills provide additional guidance. Replace: Lumen Chat gets one-line tool descriptions and loads the matching skill when needed. Other MCP clients always get capped full descriptions (never replace pointers).",
+   "fieldname": "skill_mode",
+   "fieldtype": "Select",
+   "label": "Skill Mode",
+   "options": "supplementary\nreplace"
+  },
+  {
+   "fieldname": "oauth_tab",
+   "fieldtype": "Tab Break",
+   "label": "OAuth",
+   "depends_on": "eval:!frappe.boot.versions?.frappe?.startsWith('16')"
+  },
+  {
+   "fieldname": "oauth_authorization_section",
+   "fieldtype": "Section Break",
+   "label": "OAuth Configuration",
+   "description": "Configure OAuth 2.0 settings for MCP clients (e.g., Claude Desktop, MCP Inspector)"
+  },
+  {
+   "default": "0",
+   "description": "Enable automatic OAuth client registration for MCP tools. When enabled, tools like MCP Inspector can connect without manual OAuth client setup.",
+   "fieldname": "enable_dynamic_client_registration",
+   "fieldtype": "Check",
+   "label": "Enable Dynamic Client Registration"
+  },
+  {
+   "description": "<b>⚠️ EXPERIMENTAL - Use site_config.json instead (recommended)</b><br><br><b>For MCP Inspector testing only.</b> Claude and Chatgpt do NOT need this.<br><br>Use this field (one origin per line). Leave blank for production.",
+   "fieldname": "allowed_public_client_origins",
+   "fieldtype": "Small Text",
+   "label": "Allowed Public Client Origins (Experimental)",
+   "depends_on": "eval:doc.enable_dynamic_client_registration"
+  },
+  {
+   "fieldname": "oauth_advanced_section",
+   "fieldtype": "Section Break",
+   "label": "Advanced Discovery Settings",
+   "collapsible": 1,
+   "collapsible_depends_on": "eval:0",
+   "description": "Controls which OAuth discovery endpoints are exposed. Most users should leave these enabled."
+  },
+  {
+   "default": "1",
+   "description": "Exposes OAuth server capabilities at <code>/.well-known/oauth-authorization-server</code>. Required for auto-discovery.",
+   "fieldname": "show_auth_server_metadata",
+   "fieldtype": "Check",
+   "label": "Show Authorization Server Metadata"
+  },
+  {
+   "default": "1",
+   "description": "Exposes resource server info at <code>/.well-known/oauth-protected-resource</code>",
+   "fieldname": "show_protected_resource_metadata",
+   "fieldtype": "Check",
+   "label": "Show Protected Resource Metadata"
+  },
+  {
+   "fieldname": "oauth_metadata_section",
+   "fieldtype": "Section Break",
+   "label": "Resource Metadata (Optional)",
+   "collapsible": 1,
+   "collapsible_depends_on": "eval:0"
+  },
+  {
+   "default": "Lumen Assistant",
+   "description": "Display name for your resource server",
+   "fieldname": "resource_name",
+   "fieldtype": "Data",
+   "label": "Resource Name"
+  },
+  {
+   "default": "https://github.com/aniketdutta318/lumen",
+   "description": "Documentation URL for developers",
+   "fieldname": "resource_documentation",
+   "fieldtype": "Data",
+   "label": "Documentation URL"
+  },
+  {
+   "fieldname": "oauth_column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Privacy policy URL",
+   "fieldname": "resource_policy_uri",
+   "fieldtype": "Data",
+   "label": "Policy URI"
+  },
+  {
+   "description": "Terms of service URL",
+   "fieldname": "resource_tos_uri",
+   "fieldtype": "Data",
+   "label": "Terms of Service URI"
+  },
+  {
+   "description": "Supported OAuth scopes (one per line). Leave blank to use default scopes (all, openid).",
+   "fieldname": "scopes_supported",
+   "fieldtype": "Small Text",
+   "label": "Supported Scopes"
+  },
+  {
+   "fieldname": "skills_tab",
+   "fieldtype": "Tab Break",
+   "label": "Skills"
+  },
+  {
+   "fieldname": "skills_manager_html",
+   "fieldtype": "HTML",
+   "label": "Skills Manager"
+  },
+  {
+   "fieldname": "prompts_tab",
+   "fieldtype": "Tab Break",
+   "label": "Prompts"
+  },
+  {
+   "fieldname": "prompts_manager_html",
+   "fieldtype": "HTML",
+   "label": "Prompts Manager"
+  },
+  {
+   "fieldname": "plugins_config_json",
+   "fieldtype": "Code",
+   "hidden": 1,
+   "label": "Plugins Config JSON",
+   "options": "JSON"
+  },
+  {
+   "fieldname": "tools_config_json",
+   "fieldtype": "Code",
+   "hidden": 1,
+   "label": "Tools Config JSON",
+   "options": "JSON"
+  },
+  {
+   "fieldname": "skills_config_json",
+   "fieldtype": "Code",
+   "hidden": 1,
+   "label": "Skills Config JSON",
+   "options": "JSON"
+  },
+  {
+   "fieldname": "prompt_categories_json",
+   "fieldtype": "Code",
+   "hidden": 1,
+   "label": "Prompt Categories JSON",
+   "options": "JSON"
+  },
+  {
+   "fieldname": "prompts_config_json",
+   "fieldtype": "Code",
+   "hidden": 1,
+   "label": "Prompts Config JSON",
+   "options": "JSON"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-11-27 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Lumen",
+ "name": "Lumen Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

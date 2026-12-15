@@ -1,0 +1,277 @@
+/* Lumen - Powered by Lumen - Widget Base Styles */
+/* Theme CSS Variables - Matched to Vue app (theme.css / Quiet Ledger) for consistent UX */
+
+/* Accent Colors - Quiet Ledger family (teal + gold) */
+:root {
+	--lumen-indigo: #0F6E5C;
+	--lumen-purple: #C9A227;
+	--lumen-blue: #0F6E5C;
+	--lumen-green: #1E7A52;
+	--lumen-orange: #B8791A;
+}
+
+/* Light Theme (default) - Quiet Ledger "Paper" */
+.lumen-widget {
+	/* Backgrounds */
+	--lumen-bg-primary: #FFFFFF;
+	--lumen-bg-secondary: #FBFAF8;
+	--lumen-bg-tertiary: #F5F3EF;
+	--lumen-bg-input: #FFFFFF;
+
+	/* Text */
+	--lumen-text-primary: #1A1A17;
+	--lumen-text-secondary: #57534C;
+	--lumen-text-muted: #8A857C;
+
+	/* Borders & Effects */
+	--lumen-border-color: #ECE9E3;
+	--lumen-hover: #F5F3EF;
+	--lumen-code-bg: #F5F3EF;
+	--lumen-shadow: rgba(0, 0, 0, 0.08);
+
+	/* Primary - Teal (Quiet Ledger) */
+	--lumen-primary: #0F6E5C;
+	--lumen-primary-hover: #0B5A4B;
+}
+
+/* Dark Theme - Quiet Ledger "Ink Ledger" (warm charcoal) */
+html[data-theme="dark"] .lumen-widget {
+	/* Backgrounds */
+	--lumen-bg-primary: #1E1D16;
+	--lumen-bg-secondary: #16150F;
+	--lumen-bg-tertiary: #26241B;
+	--lumen-bg-input: #1E1D16;
+
+	/* Text */
+	--lumen-text-primary: #F2EFE6;
+	--lumen-text-secondary: #B7B2A4;
+	--lumen-text-muted: #8A857C;
+
+	/* Borders & Effects */
+	--lumen-border-color: #2E2C22;
+	--lumen-hover: #26241B;
+	--lumen-code-bg: #26241B;
+	--lumen-shadow: rgba(0, 0, 0, 0.3);
+
+	/* Primary - Teal (Quiet Ledger, brightened for dark) */
+	--lumen-primary: #2DAA8F;
+	--lumen-primary-hover: #3FBBA0;
+}
+
+/* Widget Container */
+.lumen-widget {
+	position: fixed;
+	bottom: 20px;
+	right: 20px;
+	left: auto;
+	z-index: 9999;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	transition: opacity 0.2s ease;
+}
+
+/* Dragging state */
+.lumen-widget.lumen-dragging {
+	opacity: 0.8;
+	transition: none;
+}
+
+.lumen-widget.lumen-dragging .lumen-chat-window {
+	box-shadow: 0 12px 48px rgba(0, 0, 0, 0.25);
+}
+
+/* Auto-fade while user is typing in a Frappe input or scrolling */
+.lumen-widget.lumen-fade {
+	opacity: 0.15;
+	pointer-events: none;
+}
+
+/* A pending approval outranks auto-fade: dimming the launcher to 15% at the
+   one moment the assistant is blocked on the user is how approvals get missed. */
+.lumen-widget.lumen-awaiting-approval.lumen-fade {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+/* Launcher badge — only while an approval is waiting. */
+.lumen-approval-badge {
+	display: none;
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: #f59e0b;
+	border: 2px solid #fff;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.lumen-widget.lumen-awaiting-approval .lumen-approval-badge {
+	display: block;
+	animation: lumen-approval-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes lumen-approval-pulse {
+	0%,
+	100% {
+		transform: scale(1);
+		opacity: 1;
+	}
+	50% {
+		transform: scale(1.25);
+		opacity: 0.75;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.lumen-widget.lumen-awaiting-approval .lumen-approval-badge {
+		animation: none;
+	}
+}
+
+/* Toggle Button */
+.lumen-toggle-btn {
+	width: 70px;
+	height: 70px;
+	border-radius: 50%;
+	border: none;
+	background: transparent;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: all 0.3s ease;
+	position: relative;
+}
+
+.lumen-toggle-btn:hover {
+	transform: scale(1.1);
+}
+
+.lumen-widget.lumen-open .lumen-toggle-btn {
+	display: none;
+}
+
+/* Tooltip/Banner for closed state */
+.lumen-tooltip {
+	position: fixed;
+	background: var(--lumen-bg-primary, white);
+	border: 1px solid var(--lumen-border-color, #d1d8dd);
+	border-radius: 20px;
+	padding: 10px 16px;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+	white-space: nowrap;
+	font-size: 13px;
+	color: var(--lumen-text-primary, #36414c);
+	pointer-events: none;
+	opacity: 0;
+	transform: scale(0.8);
+	transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+	z-index: 9998;
+}
+
+.lumen-tooltip.lumen-show {
+	opacity: 1;
+	transform: scale(1);
+}
+
+.lumen-tooltip::before {
+	content: '';
+	position: absolute;
+	width: 0;
+	height: 0;
+	border: 6px solid transparent;
+	top: 50%;
+	transform: translateY(-50%);
+}
+
+/* Arrow points RIGHT (tooltip is on the left of button) */
+.lumen-tooltip[data-arrow="right"]::before {
+	right: -12px;
+	border-left-color: var(--lumen-bg-primary, white);
+}
+
+/* Arrow points LEFT (tooltip is on the right of button) */
+.lumen-tooltip[data-arrow="left"]::before {
+	left: -12px;
+	border-right-color: var(--lumen-bg-primary, white);
+}
+
+.lumen-tooltip-icon {
+	display: inline-block;
+	margin-right: 6px;
+	font-size: 14px;
+	animation: lumen-tooltip-bounce 0.5s ease;
+}
+
+@keyframes lumen-tooltip-bounce {
+	0%, 100% { transform: scale(1); }
+	50% { transform: scale(1.3); }
+}
+
+/* Chat Window */
+.lumen-chat-window {
+	position: fixed;
+	/* Position is set dynamically by JavaScript to ensure it stays on screen */
+	width: 400px;
+	height: 650px;
+	max-height: calc(100vh - 100px);
+	background: var(--lumen-bg-primary, white);
+	border-radius: 8px;
+	border: 1px solid var(--lumen-border-color, #d1d8dd);
+	box-shadow: 0 2px 8px var(--lumen-shadow, rgba(0, 0, 0, 0.08));
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	z-index: 10000;
+}
+
+
+@media (max-width: 1023px) {
+	.lumen-widget {
+		bottom: max(16px, env(safe-area-inset-bottom, 0px));
+		right: max(12px, env(safe-area-inset-right, 0px));
+		z-index: 10050;
+	}
+	.lumen-toggle-btn {
+		width: 56px;
+		height: 56px;
+	}
+}
+
+/* Widget Spotlight: a card inside the open panel and a dot on the launcher.
+   Nothing here overlays the Desk page. */
+
+.lumen-widget .lumen-spotlight-dot {
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--lumen-primary);
+	box-shadow: 0 0 0 2px #fff;
+	pointer-events: none;
+}
+
+html[data-theme="dark"] .lumen-widget .lumen-spotlight-dot {
+	box-shadow: 0 0 0 2px var(--lumen-bg-secondary);
+}
+
+
+.lumen-toggle-btn .lumen-mark {
+	width: 48px;
+	height: 48px;
+	border-radius: 12px;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+@keyframes lumen-pulse {
+	0%, 100% { opacity: 0.4; }
+	50% { opacity: 1; }
+}
+
+@keyframes lumen-spin {
+	from { transform: rotate(0deg); }
+	to { transform: rotate(360deg); }
+}

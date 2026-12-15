@@ -1,0 +1,3 @@
+# Lumen Assistant — fresh product
+# No migration patches. Schema and seed data come from DocType JSON,
+# fixtures, after_install, and after_migrate hooks.

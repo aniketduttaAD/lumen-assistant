@@ -1,0 +1,307 @@
+{
+ "actions": [],
+ "autoname": "format:USAGE-{YYYY}-{#####}",
+ "creation": "2025-12-09 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "user",
+  "session_id",
+  "message_id",
+  "purpose",
+  "timestamp",
+  "column_break_usage",
+  "model",
+  "tokens_prompt",
+  "tokens_cached",
+  "tokens_completion",
+  "tokens_thinking",
+  "tokens_tool_prompt",
+  "tokens_total",
+  "cost",
+  "is_estimate",
+  "latency_ms",
+  "ttft_ms",
+  "section_break_context",
+  "context_type",
+  "context_doctype",
+  "context_name",
+  "column_break_billing",
+  "success",
+  "error_message",
+  "routing_section",
+  "tier",
+  "route_reason",
+  "provider",
+  "served_model",
+  "finish_reason",
+  "estimated_input",
+  "retries",
+  "fallback",
+  "tools_loaded_count",
+  "compacted",
+  "prefix_tokens"
+ ],
+ "fields": [
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "User",
+   "options": "User",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "session_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Session ID",
+   "search_index": 1
+  },
+  {
+   "fieldname": "message_id",
+   "fieldtype": "Data",
+   "label": "Message ID",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "purpose",
+   "fieldtype": "Select",
+   "label": "Purpose",
+   "options": "turn\ncompaction\nsuggestion\nsummary\nvoice\nocr",
+   "default": "turn",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "timestamp",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Timestamp",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "column_break_usage",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "model",
+   "fieldtype": "Data",
+   "in_standard_filter": 1,
+   "label": "Model",
+   "search_index": 1
+  },
+  {
+   "fieldname": "tokens_prompt",
+   "fieldtype": "Int",
+   "label": "Tokens (Prompt)"
+  },
+  {
+   "fieldname": "tokens_cached",
+   "fieldtype": "Int",
+   "label": "Cached Prompt Tokens",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tokens_completion",
+   "fieldtype": "Int",
+   "label": "Tokens (Completion)"
+  },
+  {
+   "fieldname": "tokens_thinking",
+   "fieldtype": "Int",
+   "label": "Thinking Tokens",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tokens_tool_prompt",
+   "fieldtype": "Int",
+   "label": "Tool-use Prompt Tokens",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tokens_total",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Tokens (Total)"
+  },
+  {
+   "fieldname": "cost",
+   "fieldtype": "Float",
+   "label": "Cost (USD)",
+   "precision": "8",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "is_estimate",
+   "fieldtype": "Check",
+   "label": "Estimated",
+   "read_only": 1,
+   "description": "The call was cut off before Gemini reported its usage; counts are estimates."
+  },
+  {
+   "fieldname": "latency_ms",
+   "fieldtype": "Int",
+   "label": "Latency (ms)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ttft_ms",
+   "fieldtype": "Int",
+   "label": "Time to First Token (ms)",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_break_context",
+   "fieldtype": "Section Break",
+   "label": "Context"
+  },
+  {
+   "fieldname": "context_type",
+   "fieldtype": "Select",
+   "label": "Context Type",
+   "options": "\nForm\nList\nReport\nDashboard\nGeneral"
+  },
+  {
+   "fieldname": "context_doctype",
+   "fieldtype": "Data",
+   "label": "Context DocType"
+  },
+  {
+   "fieldname": "context_name",
+   "fieldtype": "Data",
+   "label": "Context Name"
+  },
+  {
+   "fieldname": "column_break_billing",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "default": "1",
+   "fieldname": "success",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Success"
+  },
+  {
+   "depends_on": "eval:!doc.success",
+   "fieldname": "error_message",
+   "fieldtype": "Small Text",
+   "label": "Error Message"
+  },
+  {
+   "fieldname": "routing_section",
+   "fieldtype": "Section Break",
+   "label": "Routing"
+  },
+  {
+   "fieldname": "tier",
+   "fieldtype": "Data",
+   "label": "Tier",
+   "read_only": 1
+  },
+  {
+   "fieldname": "route_reason",
+   "fieldtype": "Data",
+   "label": "Route Reason",
+   "read_only": 1
+  },
+  {
+   "fieldname": "provider",
+   "fieldtype": "Data",
+   "label": "Provider",
+   "read_only": 1
+  },
+  {
+   "fieldname": "served_model",
+   "fieldtype": "Data",
+   "label": "Served Model",
+   "read_only": 1
+  },
+  {
+   "fieldname": "finish_reason",
+   "fieldtype": "Data",
+   "label": "Finish Reason",
+   "read_only": 1
+  },
+  {
+   "fieldname": "estimated_input",
+   "fieldtype": "Int",
+   "label": "Estimated Input Tokens",
+   "read_only": 1
+  },
+  {
+   "fieldname": "retries",
+   "fieldtype": "Int",
+   "label": "Retries",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fallback",
+   "fieldtype": "Check",
+   "label": "Used Fallback",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tools_loaded_count",
+   "fieldtype": "Int",
+   "label": "Tools Loaded",
+   "read_only": 1
+  },
+  {
+   "fieldname": "compacted",
+   "fieldtype": "Check",
+   "label": "Context Compacted",
+   "read_only": 1
+  },
+  {
+   "fieldname": "prefix_tokens",
+   "fieldtype": "Int",
+   "label": "Prefix Tokens (est.)",
+   "read_only": 1,
+   "description": "Pre-call estimated prompt tokens (system + fitted context) for this model call."
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-12-12 20:29:01.977191",
+ "modified_by": "Administrator",
+ "module": "Chat",
+ "name": "Lumen Chat Usage Log",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "if_owner": 1,
+   "read": 1,
+   "report": 1,
+   "role": "All"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

@@ -1,0 +1,440 @@
+{
+ "actions": [],
+ "creation": "2025-12-09 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_model",
+  "gemini_api_key",
+  "llm_provider",
+  "openrouter_api_key",
+  "openrouter_model",
+  "use_backup_provider",
+  "default_model",
+  "enable_web_search",
+  "column_break_model",
+  "user_daily_token_limit",
+  "site_daily_token_limit",
+  "section_break_team",
+  "team_instructions",
+  "section_break_knowledge",
+  "knowledge_index_status",
+  "refetch_app_knowledge",
+  "rebuild_knowledge_index",
+  "ui_settings_tab",
+  "enable_dom_extraction",
+  "enable_browser_diagnostics",
+  "expected_concurrent_chatters",
+  "chat_relay_section",
+  "relay_in_background_job",
+  "widget_embed_section",
+  "widget_embed_apps",
+  "assistant_policy_section",
+  "read_only_doctypes",
+  "always_ask_doctypes",
+  "retention_tab",
+  "enable_retention_cleanup",
+  "message_retention_days",
+  "retention_deletes_attachments",
+  "spending_section",
+  "user_daily_cost_limit",
+  "site_daily_cost_limit",
+  "role_daily_cost_limits",
+  "turn_cost_limit_work",
+  "turn_cost_limit_deep",
+  "chat_cost_warning",
+  "max_tool_steps",
+  "models_section",
+  "deep_tier_roles",
+  "carbon_model_roles",
+  "openrouter_model_fast",
+  "openrouter_model_deep",
+  "openrouter_fallback_models",
+  "model_prices_json",
+  "prices_checked_on",
+  "enable_suggested_replies",
+  "classic_token_mode",
+  "section_break_token_optimization",
+  "lean_core_tools",
+  "tool_result_token_limit",
+  "skills_index_max_chars"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_model",
+   "fieldtype": "Section Break",
+   "label": "AI Model"
+  },
+  {
+   "fieldname": "gemini_api_key",
+   "fieldtype": "Password",
+   "label": "Gemini API Key",
+   "description": "From Google AI Studio. Stored encrypted; never sent to the browser. Free-tier keys let Google use prompts to improve its products; paid-tier keys do not."
+  },
+  {
+   "fieldname": "llm_provider",
+   "fieldtype": "Select",
+   "label": "AI Provider",
+   "options": "Gemini\nOpenRouter",
+   "default": "Gemini",
+   "reqd": 0,
+   "description": "Gemini uses the Gemini API key below. OpenRouter sends every chat turn to the OpenRouter model below."
+  },
+  {
+   "fieldname": "openrouter_api_key",
+   "fieldtype": "Password",
+   "label": "OpenRouter API Key",
+   "depends_on": "eval:doc.llm_provider==='OpenRouter'"
+  },
+  {
+   "fieldname": "openrouter_model",
+   "fieldtype": "Data",
+   "label": "OpenRouter Model",
+   "default": "@preset/lumen",
+   "depends_on": "eval:doc.llm_provider==='OpenRouter'",
+   "description": "A model id, or @preset/<slug> for an OpenRouter preset."
+  },
+  {
+   "fieldname": "use_backup_provider",
+   "fieldtype": "Check",
+   "label": "Use the Other Provider as Backup",
+   "default": "0",
+   "description": "If the selected provider fails, finish the answer with the other one. Needs both API keys. Chat content then goes to both companies."
+  },
+  {
+   "fieldname": "default_model",
+   "fieldtype": "Select",
+   "label": "Default Model",
+   "options": "auto\ngemini-4-carbon\ngemini-4-neon\ngemini-4-hydrogen\ngemini-3.5-flash-lite",
+   "default": "gemini-4-hydrogen",
+   "description": "Used when a user has not picked a model. Auto picks one per message."
+  },
+  {
+   "fieldname": "enable_web_search",
+   "fieldtype": "Check",
+   "label": "Enable Web Search",
+   "default": "1",
+   "description": "Lets users ground answers with Google Search."
+  },
+  {
+   "fieldname": "column_break_model",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "user_daily_token_limit",
+   "fieldtype": "Int",
+   "label": "Daily Token Limit per User",
+   "default": "2000000",
+   "non_negative": 1,
+   "description": "0 = no limit."
+  },
+  {
+   "fieldname": "site_daily_token_limit",
+   "fieldtype": "Int",
+   "label": "Daily Token Limit for the Site",
+   "default": "20000000",
+   "non_negative": 1,
+   "description": "0 = no limit. System Managers are notified at 80%."
+  },
+  {
+   "fieldname": "section_break_team",
+   "fieldtype": "Section Break",
+   "label": "Team Instructions"
+  },
+  {
+   "fieldname": "team_instructions",
+   "fieldtype": "Long Text",
+   "label": "Team Instructions",
+   "description": "Added to every chat's instructions for every user."
+  },
+  {
+   "fieldname": "section_break_knowledge",
+   "fieldtype": "Section Break",
+   "label": "App Knowledge"
+  },
+  {
+   "fieldname": "knowledge_index_status",
+   "fieldtype": "Small Text",
+   "label": "Knowledge Index Status",
+   "description": "Last run of the app knowledge index. Per-app details (last synced, files, entries, errors) are in the Lumen App Knowledge Sync list.",
+   "read_only": 1
+  },
+  {
+   "description": "Re-reads the custom apps only, skipping files that have not changed.",
+   "fieldname": "refetch_app_knowledge",
+   "fieldtype": "Button",
+   "label": "Refetch Custom Apps"
+  },
+  {
+   "description": "Re-reads every installed app from scratch and the site records. Slower.",
+   "fieldname": "rebuild_knowledge_index",
+   "fieldtype": "Button",
+   "label": "Rebuild Full Knowledge Index"
+  },
+  {
+   "fieldname": "ui_settings_tab",
+   "fieldtype": "Tab Break",
+   "label": "UI Settings"
+  },
+  {
+   "default": "1",
+   "description": "Allow extracting visible content from page DOM (recommended for better context)",
+   "fieldname": "enable_dom_extraction",
+   "fieldtype": "Check",
+   "label": "Enable DOM Content Extraction"
+  },
+  {
+   "default": "1",
+   "description": "Record browser console errors and failed requests so the assistant can diagnose on-screen problems. Nothing is sent until the user approves a capture.",
+   "fieldname": "enable_browser_diagnostics",
+   "fieldtype": "Check",
+   "label": "Enable Browser Diagnostics"
+  },
+  {
+   "default": "10",
+   "description": "Seated users you expect to chat at the same time. The server-setup check wants at least twice this many web request slots.",
+   "fieldname": "expected_concurrent_chatters",
+   "fieldtype": "Int",
+   "label": "Expected Concurrent Chatters"
+  },
+  {
+   "fieldname": "chat_relay_section",
+   "fieldtype": "Section Break",
+   "label": "Chat Relay"
+  },
+  {
+   "default": "0",
+   "description": "Run each chat answer's relay as a background job on the lumen_relay queue instead of a thread in a web worker. Needs relay workers; the server-setup check shows whether any are listening. With none listening, chat keeps relaying in the web workers.",
+   "fieldname": "relay_in_background_job",
+   "fieldtype": "Check",
+   "label": "Relay Chat Answers in a Background Job"
+  },
+  {
+   "description": "Show the Lumen widget inside these Frappe apps as well as Desk.",
+   "fieldname": "widget_embed_section",
+   "fieldtype": "Section Break",
+   "label": "Other Frappe Apps"
+  },
+  {
+   "fieldname": "widget_embed_apps",
+   "fieldtype": "Table",
+   "label": "Apps",
+   "options": "Lumen Widget Embed App"
+  },
+  {
+   "fieldname": "assistant_policy_section",
+   "fieldtype": "Section Break",
+   "label": "Assistant Policy"
+  },
+  {
+   "fieldname": "read_only_doctypes",
+   "fieldtype": "Small Text",
+   "label": "Read-only DocTypes",
+   "description": "One DocType per line. The assistant can read these but never create, change, submit, cancel, delete or import them, for any user."
+  },
+  {
+   "fieldname": "always_ask_doctypes",
+   "fieldtype": "Small Text",
+   "label": "Always Ask DocTypes",
+   "description": "One DocType per line. A change to these always shows an approval card, whatever the user has chosen."
+  },
+  {
+   "fieldname": "retention_tab",
+   "fieldtype": "Tab Break",
+   "label": "Data Retention"
+  },
+  {
+   "default": "1",
+   "description": "When enabled, a daily scheduler purges old archived conversations according to the retention window below. Disable to retain messages indefinitely.",
+   "fieldname": "enable_retention_cleanup",
+   "fieldtype": "Check",
+   "label": "Enable Retention Cleanup"
+  },
+  {
+   "default": "180",
+   "description": "Archived conversations older than this many days are permanently deleted. Active (non-archived) conversations are never auto-deleted. Minimum 30 days.",
+   "fieldname": "message_retention_days",
+   "fieldtype": "Int",
+   "label": "Message Retention (days)",
+   "non_negative": 1
+  },
+  {
+   "default": "1",
+   "description": "Also delete File attachments (images, uploads) linked to purged messages. Disable to keep attachments on disk.",
+   "fieldname": "retention_deletes_attachments",
+   "fieldtype": "Check",
+   "label": "Delete Attachments on Purge"
+  },
+  {
+   "fieldname": "spending_section",
+   "fieldtype": "Section Break",
+   "label": "Spending Limits (USD, 0 = no limit)"
+  },
+  {
+   "fieldname": "user_daily_cost_limit",
+   "fieldtype": "Currency",
+   "label": "Per User Per Day",
+   "options": "USD",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "site_daily_cost_limit",
+   "fieldtype": "Currency",
+   "label": "Whole Site Per Day",
+   "options": "USD",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "role_daily_cost_limits",
+   "fieldtype": "Small Text",
+   "label": "Per Role Per Day",
+   "description": "One per line: Role = amount. A matching role replaces the per-user limit; the largest of a user's roles applies."
+  },
+  {
+   "fieldname": "turn_cost_limit_work",
+   "fieldtype": "Currency",
+   "label": "Per Answer (standard)",
+   "options": "USD",
+   "default": "0.5",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "turn_cost_limit_deep",
+   "fieldtype": "Currency",
+   "label": "Per Answer (deep)",
+   "options": "USD",
+   "default": "2",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "chat_cost_warning",
+   "fieldtype": "Currency",
+   "label": "Warn When a Chat Passes",
+   "options": "USD",
+   "default": "3",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "max_tool_steps",
+   "fieldtype": "Int",
+   "label": "Tool Steps per Answer",
+   "default": "12",
+   "non_negative": 1,
+   "description": "The answer stops here and offers Continue. At most 50."
+  },
+  {
+   "fieldname": "models_section",
+   "fieldtype": "Section Break",
+   "label": "Models and Tiers"
+  },
+  {
+   "fieldname": "deep_tier_roles",
+   "fieldtype": "Small Text",
+   "label": "Roles Allowed the Deep Tier",
+   "description": "Empty: everyone."
+  },
+  {
+   "fieldname": "carbon_model_roles",
+   "fieldtype": "Small Text",
+   "label": "Roles Allowed Gemini 4 Carbon",
+   "default": "System Manager"
+  },
+  {
+   "fieldname": "openrouter_model_fast",
+   "fieldtype": "Data",
+   "label": "OpenRouter Model (fast and utility)",
+   "depends_on": "eval:doc.llm_provider=='OpenRouter'",
+   "description": "Empty: the main OpenRouter model."
+  },
+  {
+   "fieldname": "openrouter_model_deep",
+   "fieldtype": "Data",
+   "label": "OpenRouter Model (deep)",
+   "depends_on": "eval:doc.llm_provider=='OpenRouter'",
+   "description": "Empty: the main OpenRouter model."
+  },
+  {
+   "fieldname": "openrouter_fallback_models",
+   "fieldtype": "Small Text",
+   "label": "OpenRouter Fallback Models",
+   "depends_on": "eval:doc.llm_provider=='OpenRouter'",
+   "description": "Up to 3 model ids, tried in order when the main one fails."
+  },
+  {
+   "fieldname": "model_prices_json",
+   "fieldtype": "Code",
+   "label": "Model Prices and Limits",
+   "options": "JSON",
+   "description": "Optional, overrides built-in prices. {\"model id\": {\"price_input\": 1.5, \"price_cached\": 0.1, \"price_output\": 7.5}} in USD per million tokens. An entry may also give context_window, max_output and vision (false for a text-only model), which is how an OpenRouter model states its limits."
+  },
+  {
+   "fieldname": "prices_checked_on",
+   "fieldtype": "Date",
+   "label": "Prices Checked On"
+  },
+  {
+   "fieldname": "enable_suggested_replies",
+   "fieldtype": "Check",
+   "label": "Suggest Replies After Answers",
+   "default": "0",
+   "description": "Costs one extra small model call per answer."
+  },
+  {
+   "fieldname": "classic_token_mode",
+   "fieldtype": "Check",
+   "label": "Classic Token Handling",
+   "default": "0",
+   "description": "Switches off tier budgets, tool result summaries in history and sticky tiers, to compare against the previous behaviour."
+  },
+  {
+   "fieldname": "section_break_token_optimization",
+   "fieldtype": "Section Break",
+   "label": "Token Optimization"
+  },
+  {
+   "fieldname": "lean_core_tools",
+   "fieldtype": "Check",
+   "label": "Lean Core Tool Prefix",
+   "default": "1",
+   "description": "Load only the 5 core tools upfront; specialized tools load on demand via find_tools."
+  },
+  {
+   "fieldname": "tool_result_token_limit",
+   "fieldtype": "Int",
+   "label": "Max Tokens Per Tool Result",
+   "default": "1500",
+   "description": "Cap each tool result before sending it back to the model (0 uses built-in 3000)."
+  },
+  {
+   "fieldname": "skills_index_max_chars",
+   "fieldtype": "Int",
+   "label": "Skills Index Max Characters",
+   "default": "1500",
+   "description": "Character budget for the skills index in the system prompt (0 uses built-in 6000)."
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-13 11:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Chat",
+ "name": "Lumen Chat Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
