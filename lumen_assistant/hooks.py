@@ -152,6 +152,20 @@ for _doctype in (
     "Lumen Knowledge",
     "Custom Field",
     "Property Setter",
+    "Workflow",
+    "DocType",
+    "Notification",
+    "Web Form",
+    "Dashboard",
+    "Dashboard Chart",
+    "Number Card",
+    "Letter Head",
+    "Assignment Rule",
+    "Webhook",
+    "Email Template",
+    "Auto Email Report",
+    "Scheduled Job Type",
+    "Auto Repeat",
 ):
     doc_events.setdefault(_doctype, {}).update({"on_update": _INDEX_RECORD, "on_trash": _INDEX_RECORD})
 

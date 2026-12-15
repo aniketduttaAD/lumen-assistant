@@ -58,7 +58,7 @@ def rebuild_knowledge_index() -> dict:
 
 @frappe.whitelist(methods=["POST"])
 def refetch_app_knowledge() -> dict:
-    """Queue a refetch of the custom apps only; files whose hash is unchanged are skipped."""
+    """Queue a refetch of custom apps plus Desk customisations (Workflow, scripts, …)."""
     frappe.only_for("System Manager")
     from lumen_assistant.chat.engine.app_knowledge.indexer import enqueue_refetch_custom
 

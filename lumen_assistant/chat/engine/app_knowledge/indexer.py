@@ -64,6 +64,8 @@ STANDARD_JSON_KINDS = (
     "notification",
     "dashboard_chart",
     "number_card",
+    "workflow",
+    "dashboard",
 )
 CODE_FIELDS = (
     "html",
@@ -82,23 +84,46 @@ CODE_FIELDS = (
     "client_script",
     "template",
     "content",
+    "assign_condition",
+    "unassign_condition",
+    "request_url",
+    "header",
+    "document_type",
+    "workflow_state_field",
 )
 # Site records tied to an app through their module (plan §5.6): DocType -> (title field, filters).
+# Keep in sync with hooks.py doc_events for on_update / on_trash.
 SITE_RECORDS = {
     "Page": ("title", {"standard": "No"}),
     "Web Page": ("title", {}),
     "Web Template": ("name", {"standard": 0}),
-    "Workspace": ("label", {"public": 1}),
+    "Workspace": ("label", {}),
     "Custom HTML Block": ("name", {}),
     "Report": ("report_name", {"is_standard": "No"}),
     "Print Format": ("name", {"standard": "No"}),
-    "Server Script": ("name", {}),
-    "Client Script": ("name", {}),
+    "Server Script": ("name", {"disabled": 0}),
+    "Client Script": ("name", {"enabled": 1}),
     "Lumen Page": ("title", {}),
     "Lumen Knowledge": ("title", {"enabled": 1}),
     "Custom Field": ("label", {}),
     "Property Setter": ("name", {}),
+    "Workflow": ("workflow_name", {}),
+    "DocType": ("name", {"custom": 1}),
+    "Notification": ("name", {"enabled": 1}),
+    "Web Form": ("title", {}),
+    "Dashboard": ("dashboard_name", {}),
+    "Dashboard Chart": ("chart_name", {}),
+    "Number Card": ("label", {}),
+    "Letter Head": ("letter_head_name", {}),
+    "Assignment Rule": ("name", {"disabled": 0}),
+    "Webhook": ("name", {"enabled": 1}),
+    "Email Template": ("name", {}),
+    "Auto Email Report": ("name", {}),
+    "Scheduled Job Type": ("method", {"stopped": 0}),
+    "Auto Repeat": ("name", {"disabled": 0}),
 }
+# Child tables / full docs required for useful search content.
+RICH_SITE_RECORDS = frozenset({"Workflow", "DocType", "Web Form", "Notification", "Webhook"})
 
 
 # ── per-file extraction ──────────────────────────────────────────────────────
@@ -654,18 +679,145 @@ def _module_apps() -> dict:
     return {m.name: m.app_name for m in frappe.get_all("Module Def", fields=["name", "app_name"])}
 
 
+def _record_is_active(doctype: str, doc) -> bool:
+    """Whether a site customisation should stay in the searchable index."""
+    if doctype == "DocType":
+        return bool(int(doc.get("custom") or 0))
+    if doctype in ("Workflow", "Email Template", "Letter Head", "Dashboard"):
+        return True
+    if int(doc.get("disabled") or 0):
+        return False
+    if doc.get("enabled") is not None and not int(doc.get("enabled") or 0):
+        return False
+    if doc.get("stopped") is not None and int(doc.get("stopped") or 0):
+        return False
+    return True
+
+
+def _rich_record_payload(doctype: str, name: str) -> dict:
+    """Load child tables / field lists so Workflows and Desk DocTypes are searchable."""
+    full = frappe.get_doc(doctype, name)
+    data = full.as_dict()
+    if doctype == "Workflow":
+        return {
+            "document_type": full.document_type,
+            "is_active": full.is_active,
+            "workflow_state_field": full.workflow_state_field,
+            "override_status": getattr(full, "override_status", None),
+            "states": [
+                {
+                    "state": s.state,
+                    "doc_status": s.doc_status,
+                    "allow_edit": s.allow_edit,
+                    "style": getattr(s, "style", None),
+                }
+                for s in (full.states or [])
+            ],
+            "transitions": [
+                {
+                    "state": t.state,
+                    "action": t.action,
+                    "next_state": t.next_state,
+                    "allowed": t.allowed,
+                    "condition": t.condition,
+                    "allow_self_approval": getattr(t, "allow_self_approval", None),
+                }
+                for t in (full.transitions or [])
+            ],
+        }
+    if doctype == "DocType":
+        fields = [
+            f"{f.fieldname}:{f.fieldtype}"
+            + (f"({f.options})" if f.options and f.fieldtype in ("Link", "Table", "Select") else "")
+            for f in (full.fields or [])
+            if f.fieldname
+        ]
+        return {
+            "module": full.module,
+            "issingle": full.issingle,
+            "is_submittable": full.is_submittable,
+            "istable": full.istable,
+            "autoname": full.autoname,
+            "fields": fields,
+            "permissions": sorted({p.role for p in (full.permissions or []) if p.role}),
+        }
+    if doctype == "Web Form":
+        return {
+            "doc_type": full.doc_type,
+            "route": full.route,
+            "published": full.published,
+            "client_script": full.client_script,
+            "fields": [
+                f"{r.fieldname}:{r.fieldtype}" for r in (full.web_form_fields or []) if r.fieldname
+            ],
+        }
+    if doctype == "Notification":
+        return {
+            "document_type": full.document_type,
+            "event": full.event,
+            "channel": full.channel,
+            "enabled": full.enabled,
+            "condition": full.condition,
+            "subject": full.subject,
+            "message": full.message,
+            "recipients": [
+                {"receiver_by_document_field": r.receiver_by_document_field, "receiver_by_role": r.receiver_by_role}
+                for r in (full.recipients or [])
+            ],
+        }
+    if doctype == "Webhook":
+        return {
+            "webhook_doctype": full.webhook_doctype,
+            "webhook_docevent": full.webhook_docevent,
+            "enabled": full.enabled,
+            "request_url": full.request_url,
+            "request_method": getattr(full, "request_method", None),
+            "condition": full.condition,
+        }
+    return {k: data.get(k) for k in CODE_FIELDS if data.get(k)}
+
+
 def record_rows(doctype: str, doc: dict, module_apps: dict) -> tuple[str, list[dict]]:
     title_field = SITE_RECORDS[doctype][0]
-    code = {k: doc[k] for k in CODE_FIELDS + ("options", "value", "depends_on", "fetch_from") if doc.get(k)}
-    target = doc.get("dt") or doc.get("reference_doctype") or doc.get("doc_type") or ""
+    target = (
+        doc.get("dt")
+        or doc.get("reference_doctype")
+        or doc.get("doc_type")
+        or doc.get("document_type")
+        or doc.get("webhook_doctype")
+        or doc.get("ref_doctype")
+        or ""
+    )
     app = module_apps.get(doc.get("module")) or "site"
+    if doctype in RICH_SITE_RECORDS:
+        try:
+            code = _rich_record_payload(doctype, doc["name"])
+            target = (
+                code.get("document_type")
+                or code.get("doc_type")
+                or code.get("webhook_doctype")
+                or target
+            )
+        except Exception:
+            code = {k: doc[k] for k in CODE_FIELDS + ("options", "value", "depends_on", "fetch_from") if doc.get(k)}
+    else:
+        code = {k: doc[k] for k in CODE_FIELDS + ("options", "value", "depends_on", "fetch_from") if doc.get(k)}
+    summary_bits = [f"{doctype} {doc['name']}"]
+    if target:
+        summary_bits.append(f"on {target}")
+    if doctype == "Workflow" and isinstance(code, dict):
+        states = [s.get("state") for s in code.get("states") or [] if s.get("state")]
+        actions = sorted({t.get("action") for t in code.get("transitions") or [] if t.get("action")})
+        summary_bits.append(f"states {', '.join(states) or '-'}")
+        summary_bits.append(f"actions {', '.join(actions) or '-'}")
+        summary_bits.append("active" if code.get("is_active") else "inactive")
     row = _row(
         frappe.scrub(doctype),
         "",
         0,
         symbol=target or doc["name"],
         title=str(doc.get(title_field) or doc["name"]),
-        summary=f"{doctype} {doc['name']}" + (f" on {target}" if target else ""),
+        summary="; ".join(summary_bits),
         content=json.dumps(code, default=str),
     )
     row["record_doctype"], row["record_name"] = doctype, doc["name"]
@@ -680,8 +832,16 @@ def _record_fields(doctype: str) -> list[str]:
         "dt",
         "reference_doctype",
         "doc_type",
+        "document_type",
+        "webhook_doctype",
+        "ref_doctype",
         "fieldname",
         "property",
+        "enabled",
+        "disabled",
+        "stopped",
+        "is_active",
+        "custom",
         SITE_RECORDS[doctype][0],
     )
     return list(
@@ -759,7 +919,7 @@ def index_site_record(doc, method=None):
         return
     try:
         frappe.db.delete(ak.ENTRY, {"record_doctype": doc.doctype, "record_name": doc.name})
-        if method != "on_trash" and doc.get("enabled", 1):
+        if method != "on_trash" and _record_is_active(doc.doctype, doc):
             values = {f: doc.get(f) for f in _record_fields(doc.doctype)}
             app, rows = record_rows(doc.doctype, values, _module_apps())
             _insert(app, "", rows)
@@ -832,13 +992,21 @@ def rebuild(full: bool = False) -> dict:
 
 
 def refetch(custom_only: bool = True, full: bool = False) -> dict:
-    """Background job: re-read the apps people edit (everything outside KNOWLEDGE_SECONDARY_APPS).
+    """Background job: re-read custom apps plus Desk customisations (Workflow, scripts, …).
 
-    Unchanged files are skipped unless `full`. Site records are kept current by their save hook.
+    Unchanged app files are skipped unless `full`. Site records are always re-synced so
+    Workflow/Notification/etc. appear even after fixture imports that skipped doc_events.
     """
     installed = frappe.get_installed_apps()
     apps = [a for a in installed if not custom_only or ak.is_custom_app(a)]
     totals = _index_apps(apps, full)
+    try:
+        totals["records"] = index_site_records()
+    except Exception:
+        frappe.db.rollback()
+        frappe.log_error(title="Lumen app index: site records failed", message=frappe.get_traceback())
+        totals["records"] = 0
+    frappe.db.commit()
     _record_status("Refetch of custom apps" if custom_only else "Refetch", totals)
     return totals
 

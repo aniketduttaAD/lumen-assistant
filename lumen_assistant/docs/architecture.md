@@ -176,9 +176,9 @@ Indexer: `chat/engine/app_knowledge/indexer.py`
 |---------|-----------|
 | `after_migrate` | `enqueue_after_migrate` — incremental apps (migrated/custom) + incremental site records; ensure FULLTEXT index |
 | Daily scheduler | Incremental rebuild |
-| **Refetch Custom Apps** | Custom apps only, `full=False` |
+| **Refetch Custom Apps** | Custom apps (`full=False`) **+** all site customisation DocTypes |
 | **Rebuild Full** | Wipe file rows / full reparse — corruption / major schema only |
-| Desk `on_update` / `on_trash` | Site records (Page, Script, Custom Field, …) |
+| Desk `on_update` / `on_trash` | Site records: Workflow, custom DocType, Notification, Web Form, scripts, Custom Field, Property Setter, Webhook, Assignment Rule, Letter Head, dashboards, … |
 
 Search: `search_app_knowledge` → FULLTEXT (`lumen_ak_content_ft`) when present, else LIKE; custom apps ranked first.
 

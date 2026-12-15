@@ -35,8 +35,12 @@ Indexing is incremental by file `file_hash` (unchanged files are skipped).
 4. Optional: open list **Lumen App Knowledge Sync** — per-app Idle/Running/Error, `last_synced`, counts.
 
 That refetches every installed app that is not `frappe` / `erpnext` / `lumen_assistant`
-(customer apps and most marketplace apps). Site customisations (Client Script, Custom Field, …)
-update on save via DocType hooks; they are also refreshed on migrate/rebuild.
+(customer apps and most marketplace apps) **and** re-syncs Desk customisations:
+Workflow (states/transitions), custom DocTypes, Notification, Web Form, Client/Server Script,
+Custom Field, Property Setter, Webhook, Assignment Rule, Letter Head, dashboards/charts/cards,
+Email Template, Auto Email Report, Scheduled Job Type, Auto Repeat, Pages/Workspaces, etc.
+
+Those site records also update on save via DocType hooks, and on migrate / daily rebuild.
 
 From a bench shell:
 

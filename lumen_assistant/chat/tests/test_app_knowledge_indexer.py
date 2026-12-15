@@ -9,6 +9,8 @@ import frappe
 
 from lumen_assistant.chat.engine import app_knowledge as ak
 from lumen_assistant.chat.engine.app_knowledge.indexer import (
+    RICH_SITE_RECORDS,
+    SITE_RECORDS,
     _record_digest,
     index_app,
     index_site_records,
@@ -59,15 +61,32 @@ class TestAppKnowledgeIndexer(BaseAssistantTest):
         gone = mock_delete_paths.call_args[0][1]
         self.assertEqual(sorted(gone), ["removed.py", "stays.py"])
 
+    @patch("lumen_assistant.chat.engine.app_knowledge.indexer.index_site_records", return_value=0)
     @patch("lumen_assistant.chat.engine.app_knowledge.indexer._record_status")
     @patch("lumen_assistant.chat.engine.app_knowledge.indexer._index_apps")
-    def test_refetch_custom_only_indexes_non_secondary_apps(self, mock_index, _status):
+    def test_refetch_custom_only_indexes_non_secondary_apps(self, mock_index, _status, mock_site):
         mock_index.return_value = {"apps": 0, "parsed": 0, "removed": 0}
         refetch(custom_only=True, full=False)
         apps = mock_index.call_args[0][0]
         installed = frappe.get_installed_apps()
         expected = [a for a in installed if ak.is_custom_app(a)]
         self.assertEqual(apps, expected)
+        mock_site.assert_called_once()
+
+    def test_site_records_cover_workflow_and_desk_customs(self):
+        for doctype in (
+            "Workflow",
+            "DocType",
+            "Notification",
+            "Web Form",
+            "Webhook",
+            "Assignment Rule",
+            "Letter Head",
+            "Client Script",
+            "Server Script",
+        ):
+            self.assertIn(doctype, SITE_RECORDS)
+        self.assertIn("Workflow", RICH_SITE_RECORDS)
 
     def test_record_digest_unchanged_when_content_unchanged(self):
         doc = {"name": "CF-1", "label": "Test", "module": "Custom", "fieldname": "test_field"}
