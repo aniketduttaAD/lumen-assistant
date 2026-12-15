@@ -263,7 +263,7 @@ def authorization_server_metadata():
     metadata["userinfo_endpoint"] = f"{frappe_url}/api/method/frappe.integrations.oauth2.openid_profile"
 
     # Add/override custom service documentation
-    metadata["service_documentation"] = "https://github.com/aniketdutta318/lumen"
+    metadata["service_documentation"] = "https://github.com/aniketduttaAD/lumen-assistant"
 
     # Add client_secret_post as an additional auth method (Frappe V16 only has client_secret_basic)
     if "client_secret_post" not in metadata.get("token_endpoint_auth_methods_supported", []):

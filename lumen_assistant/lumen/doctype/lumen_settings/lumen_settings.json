@@ -321,7 +321,7 @@
    "label": "Resource Name"
   },
   {
-   "default": "https://github.com/aniketdutta318/lumen",
+   "default": "https://github.com/aniketduttaAD/lumen-assistant",
    "description": "Documentation URL for developers",
    "fieldname": "resource_documentation",
    "fieldtype": "Data",

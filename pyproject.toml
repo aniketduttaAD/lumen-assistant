@@ -61,9 +61,9 @@ pdf-tables = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/aniketdutta318/lumen"
-Repository = "https://github.com/aniketdutta318/lumen.git"
-"Bug Tracker" = "https://github.com/aniketdutta318/lumen/issues"
+Homepage = "https://github.com/aniketduttaAD/lumen-assistant"
+Repository = "https://github.com/aniketduttaAD/lumen-assistant.git"
+"Bug Tracker" = "https://github.com/aniketduttaAD/lumen-assistant/issues"
 
 [tool.setuptools]
 include-package-data = true

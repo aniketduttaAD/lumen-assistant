@@ -133,7 +133,7 @@ def _get_default_oauth_settings():
             "show_protected_resource_metadata": True,
             "show_social_login_key_as_authorization_server": False,
             "resource_name": "Lumen Assistant",
-            "resource_documentation": "https://github.com/aniketdutta318/lumen",
+            "resource_documentation": "https://github.com/aniketduttaAD/lumen-assistant",
             "resource_policy_uri": "",
             "resource_tos_uri": "",
             "scopes_supported": "",
