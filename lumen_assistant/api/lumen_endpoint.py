@@ -450,6 +450,14 @@ def handle_mcp():
     # answers only its own browser tool calls.
     frappe.local.ar_client_type = frappe.request.headers.get("X-AR-Client-Type") or None
 
+    # Callers: MCP HTTP clients via handle_mcp. Reads site_config lumen_enabled and Lumen Settings.server_enabled. User instruction: Implement the plan as specified.
+    from lumen_assistant.chat.host_gate import host_switched_off, mcp_server_enabled
+    from lumen_assistant.chat.request_id import bind
+
+    bind()
+    if host_switched_off() or not mcp_server_enabled():
+        frappe.throw(_("The assistant server is switched off."), frappe.PermissionError)
+
     # Check if user has assistant access enabled
     if not _check_assistant_enabled(authenticated_user):
         frappe.throw(

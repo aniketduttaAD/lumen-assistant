@@ -378,6 +378,15 @@ class DocumentUpdate(BaseTool):
     def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
         """Update one document, several of one DocType from ``names`` or ``records``, or, with
         ``documents``, records of several DocTypes in one call"""
+        # Called by ToolRegistry.execute_tool. Binds party writes and refuses another party's record. Schema: doctype/name/data. User instruction: Implement the plan as specified.
+        from lumen_assistant.chat.party_bind import apply_write_arguments, assert_readable
+
+        refused = apply_write_arguments(arguments)
+        if refused:
+            return refused
+        readable = assert_readable(arguments.get("doctype"), arguments.get("name"))
+        if readable:
+            return readable
         if document_batch.given(arguments.get("documents")):
             return self._execute_many(arguments)
 

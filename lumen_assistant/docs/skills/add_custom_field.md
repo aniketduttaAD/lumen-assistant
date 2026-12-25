@@ -17,7 +17,8 @@ after). Never in `records` or `documents`: they refuse a customisation.
 
 - "Add a field for X on Y", "we need to capture X on every Y", "can Y have a place to enter X?"
 
-**Not for** changing a standard field's label, default, mandatory flag or visibility. That's a `Property Setter`, which the user can set in **Customize Form**. Not for a whole new document type.
+**Not for** changing a standard field's label, default, mandatory flag or visibility. Load `property-setter` and write a Property Setter. Not for a whole new document type.
+<!-- Loaded by load_skill. Points label/default/reqd/hidden changes at property-setter. User instruction: Implement the plan as specified. -->
 
 ## Workflow
 

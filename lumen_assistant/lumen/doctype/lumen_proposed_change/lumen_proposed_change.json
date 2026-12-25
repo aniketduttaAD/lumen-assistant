@@ -1,0 +1,26 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-25 00:00:00",
+ "description": "Pending customisation proposals. Read by customisation_queue.approve_proposal. No secrets.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": ["status", "summary", "preview_html", "records_json", "approved_by", "rejected_reason", "error", "idempotency_key"],
+ "fields": [
+  {"fieldname": "status", "fieldtype": "Select", "label": "Status", "options": "Pending\nApplying\nApplied\nFailed\nRejected\nExpired", "default": "Pending", "in_list_view": 1},
+  {"fieldname": "summary", "fieldtype": "Small Text", "label": "Summary"},
+  {"fieldname": "preview_html", "fieldtype": "HTML Editor", "label": "Preview"},
+  {"fieldname": "records_json", "fieldtype": "Long Text", "label": "Records"},
+  {"fieldname": "approved_by", "fieldtype": "Link", "label": "Approved By", "options": "User", "read_only": 1},
+  {"fieldname": "rejected_reason", "fieldtype": "Small Text", "label": "Rejected Reason"},
+  {"fieldname": "error", "fieldtype": "Small Text", "label": "Error", "read_only": 1},
+  {"fieldname": "idempotency_key", "fieldtype": "Data", "label": "Idempotency Key"}
+ ],
+ "module": "Lumen",
+ "name": "Lumen Proposed Change",
+ "permissions": [
+  {"role": "System Manager", "read": 1, "write": 1, "create": 1, "report": 1}
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC"
+}

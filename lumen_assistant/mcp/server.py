@@ -476,8 +476,36 @@ class MCPServer:
 
         tool = tool_registry[tool_name]
         fn = tool["fn"]
+        # Callers: handle_mcp tools/call. Reads MCP write policy and arguments. User instruction: Implement the plan as specified.
+        from lumen_assistant.chat.write_policy import log_mcp_write, mcp_write_decision
+
+        decision, reason = mcp_write_decision(tool_name, arguments if isinstance(arguments, dict) else {})
+        if decision == "deny":
+            log_mcp_write(tool_name, arguments if isinstance(arguments, dict) else {}, "Refused", reason)
+            return {"content": [{"type": "text", "text": str(reason)}], "isError": True}
+        if decision == "ask":
+            log_mcp_write(tool_name, arguments if isinstance(arguments, dict) else {}, "Asked", reason)
+            asked = dict(tool)
+            asked["confirmation"] = lambda _args, question=reason: question
+            asked["confirmationVerb"] = tool.get("confirmationVerb") or "Confirm"
+            if (instead := confirmation.gate(tool_name, asked, params)) is not None:
+                return instead
+            import frappe as _frappe
+
+            if getattr(_frappe.local, "mcp_era", "handshake") != "modern":
+                log_mcp_write(tool_name, arguments if isinstance(arguments, dict) else {}, "Refused", reason)
+                return {"content": [{"type": "text", "text": str(reason)}], "isError": True}
         if (instead := confirmation.gate(tool_name, tool, params)) is not None:
             return instead
+        if decision == "allow" and tool_name in {
+            "create_document",
+            "update_document",
+            "delete_document",
+            "document_action",
+            "run_workflow",
+            "send_email",
+        }:
+            log_mcp_write(tool_name, arguments if isinstance(arguments, dict) else {}, "Allowed", reason)
 
         try:
             frappe.logger().info(f"MCP Executing tool: {tool_name}")
@@ -492,6 +520,8 @@ class MCPServer:
         except Exception as e:
             frappe.logger().error(f"MCP Tool Execution Error: {tool_name}: {e}\n{traceback.format_exc()}")
             reason = _safe_error(e, "Lumen MCP Tool Error", default="The tool failed. See the site error log.")
+            if decision in {"allow", "ask"}:
+                log_mcp_write(tool_name, arguments if isinstance(arguments, dict) else {}, "Failed", reason)
             error_text = f"Error executing {tool_name}: {reason}"
 
             return {"content": [{"type": "text", "text": error_text}], "isError": True}

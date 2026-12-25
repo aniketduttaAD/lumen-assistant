@@ -96,6 +96,9 @@ def export_my_data() -> dict:
     memories = list_memories(user)
     for project in lumen_data["lumen_projects"]:
         project["memory_count"] = sum(1 for m in memories if m.get("project") == project["name"])
+    conversation_fields = ["name", "title", "project", "started", "last_activity", "is_archived"]
+    if frappe.db.has_column("Lumen Chat Conversation", "chat_memory"):
+        conversation_fields.append("chat_memory")
     lumen_data["lumen_conversations"] = [
         {
             "session_id": row.name,
@@ -104,11 +107,12 @@ def export_my_data() -> dict:
             "started": row.started,
             "last_activity": row.last_activity,
             "is_archived": row.is_archived,
+            "chat_memory": row.get("chat_memory"),
         }
         for row in frappe.get_all(
             "Lumen Chat Conversation",
             filters={"user": user},
-            fields=["name", "title", "project", "started", "last_activity", "is_archived"],
+            fields=conversation_fields,
             order_by="creation asc",
             limit_page_length=0,
         )

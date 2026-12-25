@@ -48,6 +48,7 @@ TURN_TOOL_TOKENS = 6_000
 HISTORY_TOKENS = 24_000
 HISTORY_TARGET_TOKENS = 12_000  # compact down to this, in one step, so the prefix stays stable
 SUMMARY_TOKENS = 2_000
+CHAT_MEMORY_TOKENS = 700
 FIXED_PREFIX_TOKENS = 10_000  # rules and user block; skills, then memories, give way
 FILE_TOKENS = 8_000
 FILES_TOTAL_TOKENS = 12_000

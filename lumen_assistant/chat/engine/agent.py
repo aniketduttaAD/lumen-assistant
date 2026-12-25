@@ -82,10 +82,13 @@ class Turn:
         thinking_enabled: bool | None,
         reasoning_effort: str | None,
         approval_mode: str | None,
+        client_type: str | None = None,
     ):
         self.provider = provider
         self.session_id = session_id
         self.user = user
+        # Callers: LocalAssistantEngine.stream_chat. API turns must not see browser tools. User instruction: Implement the plan as specified.
+        self.client_type = client_type or "api"
         self.addendum = addendum
         self.page_context = page_context or {}
         self.web_search = web_search
@@ -114,6 +117,16 @@ class Turn:
         self.sources: list[dict] = []
         self.thinking_open = False
         self.tool_calls_log: list[dict] = []
+        # Callers: Turn.run and _loop. Holds leak filter, repeat guard, and turn evidence. User instruction: Implement the plan as specified.
+        from lumen_assistant.chat.loop_guards import LeakFilter, RepeatGuard
+
+        self.leak = LeakFilter()
+        self.repeats = RepeatGuard()
+        self.evidence = ""
+        self.doctype_briefs: set[str] = set()
+        self.data_quality = "high"
+        self.promised_write_nudged = False
+        self.stopped_early = False
 
     # ── entry points ─────────────────────────────────────────────────────────
 
@@ -129,6 +142,7 @@ class Turn:
         from lumen_assistant.chat.api.chat import conversation_files
 
         user_content, has_images = context.user_contents(message, attachments)
+        self.evidence = message or ""
         new_files = conversation_files.latest_files(self.session_id, self.user)
         stable, volatile = assemble.split_addendum(self.addendum)
         chat = _chat_row(self.session_id)
@@ -207,6 +221,12 @@ class Turn:
             return
         self.message_id = state["message_id"]
         self.tier, self.model = state["tier"], state["model"]
+        if state.get("args_hash") and state["args_hash"] != _args_hash(state.get("calls") or []):
+            yield _error(_("This approval no longer matches the paused action. Send your message again."), "INTERRUPT_EXPIRED")
+            return
+        if _resume_args_changed(state.get("calls") or [], interrupt_response or []):
+            yield _error(_("This approval no longer matches the paused action. Send your message again."), "INTERRUPT_EXPIRED")
+            return
         if model_id not in (None, "", constants.AUTO) and model_id in constants.MODELS:
             if policy.may_use_model(self.user, model_id):
                 self.model = router.first_available(model_id)
@@ -224,7 +244,7 @@ class Turn:
         yield _event("stream_start", message_id=self.message_id, model_id=self.model, zero_retention=False)
 
         answers = {r.get("interruptId"): (r.get("response") or "").lower() for r in interrupt_response or []}
-        available = tools.available_tools(self.user)
+        available = self._available()
         results = []
         for call in state["calls"]:
             if call.get("interrupt_id"):
@@ -280,7 +300,7 @@ class Turn:
         self.turn_contents = assemble.repair_pairs(self.turn_contents)
 
     def _loop(self, *, resumed: bool = False) -> Iterator[dict]:
-        available = tools.available_tools(self.user)
+        available = self._available()
         chat = _chat_row(self.session_id)
         if not resumed:
             initial = tools.initial_tool_names(
@@ -291,18 +311,30 @@ class Turn:
             self.loaded = list(dict.fromkeys([*initial, *kept]))
 
         history, summary = context.history(self.session_id, self.message_id)
+        # Fold this chat's own history into its memory before older turns can be summarised away.
+        from lumen_assistant.chat.engine import chat_memory
+
+        memory_text = chat_memory.prepare(self.session_id, self.user, history, summary)
         older, recent = assemble.split_for_compaction(history)
         if older:
-            history, summary = yield from self._compact(older, recent, summary)
+            history, summary = yield from self._compact(older, recent, summary, memory_text)
+            memory_text = chat_memory.prepare(self.session_id, self.user, history, summary)
+        self.memory_text = memory_text
         has_files = bool(self.signals and self.signals.has_attachment) or any(
             "file_id" in json.dumps(t, default=str) for t in (*history, self.current)
         )
         history = assemble.replayable(history, self.provider.name)
         system = self._system_prompt(available, refresh=self.compacted)
+        from lumen_assistant.chat.loop_guards import LeakFilter
+
+        self.leak = LeakFilter(system)
 
         while True:
             if self._timed_out():
-                yield from self._finish(note=_("Stopped: the turn took too long."))
+                from lumen_assistant.chat.loop_guards import failure_line
+
+                self.data_quality = "low"
+                yield from self._finish(note=failure_line("timeout"))
                 return
             limit = policy.turn_cost_limit(self.tier)
             if self.turn_cost >= limit:
@@ -326,6 +358,7 @@ class Turn:
                     history=history,
                     current=self.current,
                     this_turn=self.turn_contents,
+                    memory=getattr(self, "memory_text", None),
                 )
             except assemble.Overflow:
                 # A request that does not fit its tier moves up; it errors only above the top one.
@@ -362,6 +395,10 @@ class Turn:
                 compacted=self.compacted,
             )
             if self._cancelled():
+                from lumen_assistant.chat.loop_guards import failure_line
+
+                if failure_line("stopped") not in (self.full_response or ""):
+                    self.full_response = (self.full_response + "\n\n" if self.full_response else "") + failure_line("stopped")
                 yield _event("stream_cancelled", full_response=self.full_response)
                 return
             try:
@@ -386,6 +423,10 @@ class Turn:
                 yield _error(_provider_message(exc), code, retry_after=exc.retry_after)
                 return
             if self._cancelled():
+                from lumen_assistant.chat.loop_guards import failure_line
+
+                if failure_line("stopped") not in (self.full_response or ""):
+                    self.full_response = (self.full_response + "\n\n" if self.full_response else "") + failure_line("stopped")
                 yield _event("stream_cancelled", full_response=self.full_response)
                 return
 
@@ -394,18 +435,36 @@ class Turn:
                 self.turn_contents.append({**call.content, "_provider": self.provider.name})
             if not calls:
                 if call.finish == gateway.LENGTH:
+                    from lumen_assistant.chat.loop_guards import failure_line
+
+                    self.data_quality = "low"
                     if call.text:
                         yield from self._finish(truncated=True)
                     else:
-                        yield from self._finish(
-                            note=_("The answer was too long and was cut off. Ask for a smaller part.")
-                        )
+                        yield from self._finish(note=failure_line("cutoff"))
                     return
                 if not call.text:
                     if (yield from self._escalate("empty_answer")):
                         continue
-                    yield from self._finish(note=_("The model returned no answer. Please try again."))
+                    from lumen_assistant.chat.loop_guards import failure_line
+
+                    yield from self._finish(note=failure_line("failed"))
                     return
+                from lumen_assistant.chat.loop_guards import looks_like_promised_write
+
+                wrote = any(
+                    entry.get("name") in ("create_document", "update_document", "delete_document")
+                    for entry in self.tool_calls_log
+                )
+                if looks_like_promised_write(self.full_response) and not wrote and not self.promised_write_nudged:
+                    self.promised_write_nudged = True
+                    self.turn_contents.append(
+                        context.text_content(
+                            "user",
+                            "You said you would create or update a record. Call the write tool now, or say you will not.",
+                        )
+                    )
+                    continue
                 yield from self._finish()
                 return
 
@@ -432,18 +491,28 @@ class Turn:
                 if prefs.get(name) == "block":
                     item["blocked"] = True
                     continue
+                item.setdefault("args", {})
                 checks = code_checks.check_call(name, item["args"])
                 if checks["errors"]:
                     # Broken code goes back to the model to fix before any card shows (§5.5).
                     item["code_errors"] = checks["errors"]
                     continue
+                gate_error = self._preflight(name, item["args"])
+                if gate_error:
+                    item["code_errors"] = [gate_error]
+                    continue
                 item["code_warnings"] = checks["warnings"]
+                from lumen_assistant.chat.write_policy import chat_mode, hop_allowed
+
+                auto = self.auto_approve and hop_allowed(self.session_id)
+                if self.auto_approve and chat_mode() == "Auto-approve all changes" and hop_allowed(self.session_id):
+                    auto = True
                 reason = tools.approval_reason(
                     available[name],
                     item["args"],
                     read_only=read_only.get(name, False),
                     preference=prefs.get(name),
-                    auto=self.auto_approve,
+                    auto=auto,
                 )
                 if reason and checks["warnings"]:
                     reason["code_warnings"] = checks["warnings"]
@@ -458,6 +527,8 @@ class Turn:
 
             for item in calls:
                 yield from self._run_tool(item, available, results)
+                if self.stopped_early:
+                    return
             self.turn_contents.append({"role": "user", "parts": results})
 
     # ── one model call ───────────────────────────────────────────────────────
@@ -473,8 +544,10 @@ class Turn:
                     yield _event("thinking", content=chunk["text"])
                 elif kind == "text":
                     yield from self._close_thinking()
-                    self.full_response += chunk["text"]
-                    yield _event("stream_chunk", content=chunk["text"])
+                    piece = self.leak.feed(chunk["text"])
+                    if piece:
+                        self.full_response += piece
+                        yield _event("stream_chunk", content=piece)
                 elif kind == "grounding":
                     self.sources.extend(chunk["sources"])
                 elif kind == "fallback":
@@ -544,6 +617,12 @@ class Turn:
             requested = policy.TIERS[self.tier].thinking
         return router.thinking_level(self.model, requested, self.thinking_enabled)
 
+    def _available(self) -> dict:
+        found = tools.available_tools(self.user)
+        if self.client_type in ("spa", "widget"):
+            return found
+        return {name: tool for name, tool in found.items() if not name.startswith("browser_")}
+
     def _system_prompt(self, available: dict, *, refresh: bool) -> str:
         include_skills = self.route_reason != "small_talk"
         signature = context.prompt_signature(
@@ -568,6 +647,34 @@ class Turn:
 
     def _response(self, call: dict, text: str) -> dict:
         return {"function_response": {"id": call["id"], "name": call["name"], "response": {"result": text}}}
+
+    def _preflight(self, name: str, args: dict) -> str | None:
+        """Send a write back before the approval card when it cannot succeed."""
+        from lumen_assistant.chat.skill_gate import missing_skill
+        from lumen_assistant.chat.write_policy import chat_write_blocked
+        from lumen_assistant.chat.write_review import review
+
+        blocked = chat_write_blocked(name)
+        if blocked:
+            return blocked
+        if name in ("create_document", "update_document"):
+            from lumen_assistant.chat.party_bind import apply_write_arguments
+
+            refused = apply_write_arguments(args)
+            if refused:
+                return refused.get("error") or "This party write is not allowed."
+        skill_id = missing_skill(name, args)
+        if skill_id:
+            body = tools.load_skill(skill_id)
+            return f"Load skill {skill_id} before this write.\n{body}"
+        if name == "create_document":
+            doctype = args.get("doctype")
+            if isinstance(doctype, str) and doctype not in self.doctype_briefs:
+                return f"Call get_doctype_info for {doctype} before creating it."
+        problems = review(name, args, self.evidence)
+        if problems:
+            return " ".join(problems)
+        return None
 
     def _run_tool(self, call: dict, available: dict, results: list) -> Iterator[dict]:
         name, args = call["name"], call.get("args") or {}
@@ -611,6 +718,9 @@ class Turn:
             )
         elif name == tools.LOAD_SKILL:
             status, text = "success", tools.load_skill(args.get("skill_id", ""))
+            from lumen_assistant.chat.skill_gate import mark_loaded
+
+            mark_loaded(args.get("skill_id", ""))
         elif name == tools.SAVE_MEMORY:
             from lumen_assistant.chat.engine.local import save_memory
 
@@ -627,7 +737,31 @@ class Turn:
         text, added = assemble.cap_tool_result(text, self.tool_tokens)
         self.tool_tokens += added
         duration = int((time.monotonic() - started) * 1000)
-        self.tool_calls_log.append({"id": call["id"], "name": name, "input": args, "status": status})
+        self.tool_calls_log.append(
+            {"id": call["id"], "name": name, "input": args, "status": status, "result": (text or "")[:2000]}
+        )
+        self.evidence += "\n" + (text or "")
+        if name == "get_doctype_info" and status == "success":
+            doctype = args.get("doctype") or args.get("name")
+            if isinstance(doctype, str):
+                self.doctype_briefs.add(doctype)
+        if status == "error":
+            self.data_quality = "low"
+        if self.repeats.observe(name, args):
+            from lumen_assistant.chat.loop_guards import failure_line
+
+            results.append(self._response(call, json.dumps({"error": "Stopped: the same call made no progress."})))
+            yield _event(
+                "tool_result",
+                tool_id=call["id"],
+                tool_name=name,
+                result=text,
+                status=status,
+                duration_ms=duration,
+            )
+            yield from self._finish(note=failure_line("failed"))
+            self.stopped_early = True
+            return
         yield _event(
             "tool_result",
             tool_id=call["id"],
@@ -637,6 +771,10 @@ class Turn:
             duration_ms=duration,
         )
         if status == "success":
+            if self.auto_approve and name in ("create_document", "update_document", "delete_document"):
+                from lumen_assistant.chat.write_policy import note_auto_write
+
+                note_auto_write(self.session_id)
             change = _change_from(name, args, text, restore)
             if change:
                 yield _event("changes_made", changes=[change])
@@ -675,6 +813,7 @@ class Turn:
                 "full_response": self.full_response,
                 "calls": calls,
                 "events": events,
+                "args_hash": _args_hash(calls),
                 "expires_at": expires.isoformat(),
             },
         )
@@ -712,6 +851,7 @@ class Turn:
         if replies:
             yield _event("suggested_replies", replies=replies)
         self._remember_chat()
+        self._remember_turn_memory()
         totals = self._store_provider_turn()
         done = {
             "full_response": self.full_response,
@@ -724,12 +864,39 @@ class Turn:
         }
         if truncated:
             done["truncated"] = True  # the client offers Continue
+        done["data_quality"] = self.data_quality
         yield _event("stream_complete", **done)
 
     def _say_after(self, note: str) -> Iterator[dict]:
         note = "\n\n" + note
         self.full_response += note
         yield _event("stream_chunk", content=note)
+
+    def _remember_turn_memory(self) -> None:
+        """Keep this turn's records and decisions on this chat only."""
+        from lumen_assistant.chat.engine import chat_memory
+
+        user_text = self.signals.message if self.signals and self.signals.message else ""
+        if not user_text:
+            user_text = self._current_user_text()
+        try:
+            chat_memory.remember(
+                self.session_id,
+                self.user,
+                user_text=user_text,
+                assistant_text=self.full_response,
+                tools=self.tool_calls_log,
+            )
+        except Exception:
+            frappe.logger("lumen.engine").warning("chat memory update failed")
+
+    def _current_user_text(self) -> str:
+        parts = []
+        for content in self.current or []:
+            for part in content.get("parts") or []:
+                if isinstance(part, dict) and isinstance(part.get("text"), str):
+                    parts.append(part["text"])
+        return "\n".join(parts)
 
     def _remember_chat(self) -> None:
         """The tier and tools this chat has reached, for its next turn."""
@@ -832,10 +999,10 @@ class Turn:
         except Exception:
             return []
 
-    def _compact(self, older: list, recent: list, summary: str | None):
+    def _compact(self, older: list, recent: list, summary: str | None, memory: str | None = None):
         """Summarise ``older`` into the conversation's summary. When that is not possible, ``older``
         is dropped from the request, the user is told, and ``recent`` is kept."""
-        prompt = assemble.summary_prompt(older, summary)
+        prompt = assemble.summary_prompt(older, summary, memory)
         try:
             text = gateway.short(
                 "compaction",
@@ -967,6 +1134,32 @@ def _without_images(contents: list[dict], text: str | None = None) -> list[dict]
     return [
         {**c, "parts": [note if p.get("inline_data") else p for p in c.get("parts") or []]} for c in contents
     ]
+
+
+def _resume_args_changed(calls: list[dict], interrupt_response: list[dict]) -> bool:
+    """True when a resume payload tries to replace the paused tool arguments."""
+    by_id = {call.get("interrupt_id"): call for call in calls if call.get("interrupt_id")}
+    for row in interrupt_response:
+        if not isinstance(row, dict):
+            continue
+        incoming = row.get("args") or row.get("input")
+        if incoming is None:
+            continue
+        call = by_id.get(row.get("interruptId") or row.get("interrupt_id"))
+        if not call or incoming != (call.get("args") or {}):
+            return True
+    return False
+
+
+def _args_hash(calls: list[dict]) -> str:
+    payload = json.dumps(
+        [{"id": c.get("id"), "name": c.get("name"), "args": c.get("args")} for c in calls],
+        sort_keys=True,
+        default=str,
+    )
+    import hashlib
+
+    return hashlib.sha256(payload.encode()).hexdigest()
 
 
 def _route_note(code: str) -> str:

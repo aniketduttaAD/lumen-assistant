@@ -703,6 +703,11 @@ def send_message(
             dict: Acknowledgment that processing has started; ``conversation`` is the caller's
             sidebar row (None when nothing is persisted, e.g. a restricted user)
     """
+    # Callers: SPA, widget, and public.send_message. Reads inbound X-Request-ID. User instruction: Implement the plan as specified.
+    from lumen_assistant.chat.request_id import bind
+
+    bind()
+
     # An existing row keeps its own project, so the client's value only matters (and is
     # only checked) for a chat that has no row yet.
     if (

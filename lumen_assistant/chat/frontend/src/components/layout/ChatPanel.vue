@@ -2,7 +2,8 @@
 	<section class="chat-panel" :aria-label="__('Chats')">
 		<div class="panel-brand">
 			<img :src="logoSrc" alt="" class="panel-logo" />
-			<span class="panel-brand-name">{{ __("Lumen") }}</span>
+			<span class="panel-brand-name">{{ brandName }}</span>
+			<span v-if="brandByline" class="panel-brand-byline">{{ brandByline }}</span>
 		</div>
 
 		<ConversationSearch
@@ -70,9 +71,12 @@ defineEmits(["session-selected", "new-chat", "delete-session", "continue-archive
 
 const conversationsStore = useConversationsStore();
 const projectsSectionRef = ref(null);
+const branding = () => (typeof window !== "undefined" && window.branding) || {};
 const logoSrc = computed(
-	() => (typeof window !== "undefined" && window.app_logo) || "/assets/lumen_assistant/images/LUMEN_mark.svg"
+	() => branding().logo || (typeof window !== "undefined" && window.app_logo) || "/assets/lumen_assistant/images/LUMEN_mark.svg"
 );
+const brandName = computed(() => branding().name || "Lumen");
+const brandByline = computed(() => branding().byline || "");
 
 function createProjectFor(sessionId) {
 	projectsSectionRef.value?.startCreate({ moveSessionId: sessionId });

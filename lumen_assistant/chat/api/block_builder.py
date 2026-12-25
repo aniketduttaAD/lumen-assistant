@@ -577,7 +577,36 @@ class BlockBuilder:
 
     def snapshot(self) -> list[dict]:
         """Return a deep copy of the blocks array for persistence."""
+        # Callers: relay persistence of Lumen Chat Message.blocks. Lifts chart/metric/table/status-list fences. User instruction: Implement the plan as specified.
+        self.persist_rich_blocks()
         return copy.deepcopy(self.blocks)
+
+    def persist_rich_blocks(self) -> None:
+        import json
+        import re
+
+        fence = re.compile(r"```(chart|metric|metrics|table|status-list|status_list)\n([\s\S]*?)```")
+        extra = []
+        for block in self.blocks:
+            if block.get("type") != "text":
+                continue
+            for kind, body in fence.findall(block.get("content") or ""):
+                try:
+                    payload = json.loads(body)
+                except ValueError:
+                    continue
+                extra.append(
+                    {
+                        "type": "metric" if kind == "metrics" else ("status-list" if kind == "status_list" else kind),
+                        "id": _generate_id(kind),
+                        "data": payload,
+                    }
+                )
+        for block in extra:
+            if not any(
+                existing.get("type") == block["type"] and existing.get("data") == block["data"] for existing in self.blocks
+            ):
+                self.blocks.append(block)
 
     @property
     def active_thinking_id(self) -> str | None:

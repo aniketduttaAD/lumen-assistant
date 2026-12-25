@@ -1,0 +1,26 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-25 00:00:00",
+ "description": "Undeletable MCP write decisions. Read by Desk list and write_policy.log_mcp_write. No secrets.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": ["user", "client", "tool", "target_doctype", "target_name", "outcome", "reason"],
+ "fields": [
+  {"fieldname": "user", "fieldtype": "Link", "label": "User", "options": "User", "read_only": 1, "in_list_view": 1},
+  {"fieldname": "client", "fieldtype": "Data", "label": "Client", "read_only": 1, "in_list_view": 1},
+  {"fieldname": "tool", "fieldtype": "Data", "label": "Tool", "read_only": 1, "in_list_view": 1},
+  {"fieldname": "target_doctype", "fieldtype": "Data", "label": "DocType", "read_only": 1},
+  {"fieldname": "target_name", "fieldtype": "Data", "label": "Name", "read_only": 1},
+  {"fieldname": "outcome", "fieldtype": "Select", "label": "Outcome", "options": "Allowed\nRefused\nAsked\nFailed", "read_only": 1, "in_list_view": 1},
+  {"fieldname": "reason", "fieldtype": "Small Text", "label": "Reason", "read_only": 1}
+ ],
+ "module": "Lumen",
+ "name": "Lumen MCP Write Log",
+ "permissions": [
+  {"role": "System Manager", "read": 1, "report": 1, "export": 1}
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "track_changes": 0
+}

@@ -15,6 +15,9 @@ import MetricBlock from "./MetricBlock.vue";
 import StepsBlock from "./StepsBlock.vue";
 import AccordionBlock from "./AccordionBlock.vue";
 import TabsBlock from "./TabsBlock.vue";
+// Callers: parser.js. StatusListBlock and TableBlock. User instruction: Implement the plan as specified.
+import StatusListBlock from "./StatusListBlock.vue";
+import TableBlock from "./TableBlock.vue";
 
 const ChartRenderer = defineAsyncComponent(() => import("../ChartRenderer.vue"));
 const MermaidDiagram = defineAsyncComponent(() => import("../MermaidDiagram.vue"));
@@ -190,8 +193,28 @@ export const blockRegistry = {
 			body: body,
 		}),
 	},
+
+	"status-list": {
+		component: StatusListBlock,
+		parseBody: (body) => {
+			const parsed = parseJsonBody(body);
+			const items = Array.isArray(parsed) ? parsed : parsed?.items;
+			return Array.isArray(items) && items.length ? { items } : null;
+		},
+	},
+
+	table: {
+		component: TableBlock,
+		parseBody: (body) => {
+			const parsed = parseJsonBody(body);
+			if (!parsed || !Array.isArray(parsed.columns) || !Array.isArray(parsed.rows)) return null;
+			return { columns: parsed.columns, rows: parsed.rows };
+		},
+	},
 };
 
 // The model also names a KPI row's fence `metrics` (plural); read it exactly as `metric`, or
 // the row shows as raw JSON in a code block.
 blockRegistry.metrics = blockRegistry.metric;
+// Callers: parser.js. Agent-style status_list fence uses the same block as status-list. User instruction: Implement the plan as specified.
+blockRegistry.status_list = blockRegistry["status-list"];

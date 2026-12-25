@@ -43,6 +43,8 @@ class LocalAssistantEngine:
         session user the relay has already switched to, so tool permissions are that user's.
         ``session_state``, ``client_type`` and ``confirm_low_balance`` were hosted-service concerns.
         """
+        # Callers: chat/api/chat/relay.py stream_chat. Browser tools read frappe.local.ar_client_type. User instruction: Implement the plan as specified.
+        frappe.local.ar_client_type = client_type or "api"
         turn = agent.Turn(
             get_provider(),
             session_id=session_id,
@@ -53,6 +55,7 @@ class LocalAssistantEngine:
             thinking_enabled=thinking_enabled,
             reasoning_effort=reasoning_effort,
             approval_mode=approval_mode,
+            client_type=client_type,
         )
         if interrupt_response is not None:
             return turn.resume(interrupt_response, model_id)

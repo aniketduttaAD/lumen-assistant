@@ -50,8 +50,27 @@ SENSITIVE_DOCTYPES = frozenset(
         "Connected App",
         "Data Import",
         "Auto Repeat",
+        "Client Script",
+        "Server Script",
+        "Webhook",
+        "Scheduled Job Type",
+        "Custom HTML Block",
+        "Website Theme",
+        "Website Script",
+        "DocPerm",
+        "Custom DocPerm",
+        "Workflow",
+        "DocType",
+        "Module Def",
+        "System Settings",
+        "Lumen Settings",
+        "Lumen Chat Settings",
+        "Customer",
+        "Supplier",
+        "Stock Entry",
     }
 )
+# Callers: approval_reason via chat/engine/tools.py and agent.py. Reads tool args and DocType names. No other always-ask union exists. User instruction: Implement the plan as specified.
 SENSITIVE_KINDS = frozenset({"user_admin", "customisation"})
 
 # Tools that send a message out of the site. They always ask, so text in a file, an email or a web
@@ -72,12 +91,17 @@ def approval_reason(tool, args: dict, *, read_only: bool, preference: str | None
     facts, risk = ({}, None) if read_only else _assess(tool.name, args)
     if not risk and tool.name in OUTBOUND_TOOLS:
         risk = "outbound_message"
-    hard = bool(question or risk)
+    from lumen_assistant.chat.write_policy import chat_mode, session_auto_approve_allowed
+
+    auto_all = chat_mode() == "Auto-approve all changes"
+    hard = bool(risk or (question and not (auto_all and auto)))
 
     if not hard:
-        if preference == "always_allow" or read_only:
+        if (preference == "always_allow" and session_auto_approve_allowed()) or read_only:
             return None
         if auto and not _is_privileged(tool):
+            return None
+        if auto_all and auto:
             return None
 
     reason = {

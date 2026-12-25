@@ -58,6 +58,8 @@ Empty defaults on Selling/Buying Settings → **Note**. Default price list disab
 ## F. System (System Manager only; skip quietly otherwise)
 
 `System Health Report` if present: scheduler Inactive/Process Not Found → **Critical**; Dormant → **Note**; failing jobs / failed emails / no onsite backups → **Warning**. No default outgoing Email Account → **Warning**.
+Also check, still read-only: scheduler enabled; background workers; Email Queue Error/Not Sent in the last day → **Warning**; Error Log rows from today → **Note** with count; last backup older than 2 days → **Warning**.
+<!-- Loaded by load_skill. Adds operational scheduler/email/error/backup checks. User instruction: Implement the plan as specified. -->
 
 ## G. Stale drafts
 

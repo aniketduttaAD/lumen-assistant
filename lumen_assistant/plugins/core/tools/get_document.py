@@ -126,6 +126,12 @@ class DocumentGet(BaseTool):
         """Retrieve a specific document"""
         doctype = arguments.get("doctype")
         name = arguments.get("name")
+        # Called by ToolRegistry.execute_tool. Refuses another party's record in customer mode. Schema: doctype/name. User instruction: Implement the plan as specified.
+        from lumen_assistant.chat.party_bind import assert_readable
+
+        refused = assert_readable(doctype, name)
+        if refused:
+            return refused
 
         # SECURITY: Prevent hardcoded Administrator access attempts
 

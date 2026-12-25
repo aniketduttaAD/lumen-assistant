@@ -98,6 +98,12 @@ def get_boot():
         or "/assets/lumen_assistant/images/LUMEN_mark.svg"
     )
     bootinfo["app_logo"] = app_logo
+    # Called by /copilot get_context. Reads branding.resolve. Schema: name/byline/logo/accent. User instruction: Implement the plan as specified.
+    from lumen_assistant.chat.branding import resolve as branding
+
+    bootinfo["branding"] = branding()
+    if bootinfo["branding"].get("logo"):
+        bootinfo["app_logo"] = bootinfo["branding"]["logo"]
 
     # Lumen SPA has no translation files and doesn't use __translations
     bootinfo["__translations"] = {}
