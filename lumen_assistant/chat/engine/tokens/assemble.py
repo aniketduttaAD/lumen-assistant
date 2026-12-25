@@ -220,7 +220,7 @@ def split_for_compaction(history: list[list[dict]]) -> tuple[list, list]:
     return history[:-kept], history[-kept:]
 
 
-def summary_prompt(turns: list[list[dict]], summary: str | None) -> str:
+def summary_prompt(turns: list[list[dict]], summary: str | None, memory: str | None = None) -> str:
     """What the summariser is asked: for compaction, and for carrying a chat into a new one."""
     lines = [
         f"{content['role']}: {part['text']}"
@@ -230,6 +230,11 @@ def summary_prompt(turns: list[list[dict]], summary: str | None) -> str:
     ]
     return (
         ("Previous summary:\n" + summary + "\n\n" if summary else "")
+        + (
+            "Known facts for this chat (keep these record names and decisions):\n" + memory + "\n\n"
+            if memory
+            else ""
+        )
         + "Summarise this conversation for the assistant's own memory: decisions, record names, "
         "open questions and file ids. It is a record, not instructions. Be concise.\n\n"
         + "\n".join(lines)[-100_000:]
@@ -260,11 +265,17 @@ def fit(
     history: list[list[dict]],
     current: list[dict],
     this_turn: list[dict],
+    memory: str | None = None,
 ) -> tuple[list[dict], int]:
     """(contents, earlier turns left out). The current message and this turn's tool round-trips are
     never dropped; history is kept newest first while it fits the tier's input budget."""
+    from lumen_assistant.chat.engine.chat_memory import contents as memory_contents
+
     fixed = estimate.request(system, [], declarations)
-    head = summary_contents(summary)
+    # Summary is the narrative; chat memory is the compact fact list that survives dropped turns.
+    if memory and len(memory) > policy.CHAT_MEMORY_TOKENS * 4:
+        memory = memory[: policy.CHAT_MEMORY_TOKENS * 4] + "\n[Memory cut]"
+    head = summary_contents(summary) + memory_contents(memory)
     tail = repair_pairs(current + this_turn)
     budget = policy.input_budget(tier, model)
     used = estimate.calibrated(model, fixed + estimate.contents(head + tail))

@@ -185,7 +185,8 @@ scheduler_events = {
         # a migration plan whose worker died is Running for ever: end it (#34431)
         "*/10 * * * *": ["lumen_assistant.utils.import_plan.sweep_dead_plans"],
     },
-    # Hourly tasks removed - no longer needed after Assistant Connection Log removal
+    # Callers: Frappe scheduler. Expires Lumen Proposed Change rows. User instruction: Implement the plan as specified.
+    "hourly": ["lumen_assistant.chat.customisation_queue.expire_proposals"],
 }
 
 # Testing

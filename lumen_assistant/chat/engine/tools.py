@@ -382,6 +382,13 @@ def execute(name: str, args: dict, tools: dict) -> tuple[str, str]:
         return "error", _("Unknown tool {0}. Call find_tools to look for one.").format(name)
     savepoint = f"lumen_tool_{frappe.generate_hash(length=8)}"
     frappe.db.savepoint(savepoint)
+    from lumen_assistant.chat.customisation_queue import maybe_queue, snapshot_before
+
+    queued = maybe_queue(name, args or {})
+    if queued:
+        status = "success" if queued.get("success") else "error"
+        return status, json.dumps(queued, default=str, ensure_ascii=False)
+    frappe.local.lumen_change_before = snapshot_before(name, args or {})
     failed_rows: list[dict] = []
     frappe.local.lumen_deferred_audit = failed_rows
     try:
@@ -402,6 +409,16 @@ def execute(name: str, args: dict, tools: dict) -> tuple[str, str]:
             result = fence_fields(result, fields)
         result = with_notice(result)
     text = result if isinstance(result, str) else json.dumps(result, default=str, ensure_ascii=False)
+    # Customisation change log. Called after a successful chat/MCP-backed tool run. User instruction: Implement the plan as specified.
+    if status == "success":
+        try:
+            from lumen_assistant.chat.customisation_queue import record_change, snapshot_before
+
+            before = getattr(frappe.local, "lumen_change_before", None)
+            record_change(name, args or {}, text, before)
+            frappe.local.lumen_change_before = None
+        except Exception:
+            frappe.logger("lumen_assistant").warning("change log skipped", exc_info=True)
     return status, text
 
 

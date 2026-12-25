@@ -950,5 +950,91 @@
     "visibility": "Public",
     "content_file": "debug_customisation.md",
     "category": "Admin/Setup"
+  },
+  {
+    "skill_id": "letter-head",
+    "title": "Letter Head",
+    "description": "Use when asked to create or change a Letter Head, logo on prints, or the default letter head.",
+    "skill_type": "Workflow",
+    "status": "Published",
+    "visibility": "Public",
+    "content_file": "letter_head.md",
+    "category": "Admin/Setup",
+    "governs": ["Letter Head"]
+  },
+  {
+    "skill_id": "user-create",
+    "title": "Creating a User",
+    "description": "Use when asked to create a user, invite someone, or add a login.",
+    "skill_type": "Workflow",
+    "status": "Published",
+    "visibility": "Public",
+    "content_file": "user_create.md",
+    "category": "Admin/Setup",
+    "governs": ["create_document:User"]
+  },
+  {
+    "skill_id": "user-access",
+    "title": "User Access",
+    "description": "Use when asked to change roles, permissions, or lock a user out.",
+    "skill_type": "Workflow",
+    "status": "Published",
+    "visibility": "Public",
+    "content_file": "user_access.md",
+    "category": "Admin/Setup",
+    "governs": ["update_document:User", "User Permission"]
+  },
+  {
+    "skill_id": "password-reset",
+    "title": "Password Reset",
+    "description": "Use when asked to reset a password or when a password is pasted into chat.",
+    "skill_type": "Workflow",
+    "status": "Published",
+    "visibility": "Public",
+    "content_file": "password_reset.md",
+    "category": "Admin/Setup"
+  },
+  {
+    "skill_id": "lead-create",
+    "title": "Creating an ERPNext Lead",
+    "description": "Use when asked to create a Lead in ERPNext, not a CRM Lead.",
+    "skill_type": "Workflow",
+    "status": "Published",
+    "visibility": "Public",
+    "content_file": "lead_create.md",
+    "category": "Admin/Setup",
+    "governs": ["create_document:Lead"]
+  },
+  {
+    "skill_id": "web-research",
+    "title": "Web Research",
+    "description": "Use when asked to look up a company website or public organisation details.",
+    "skill_type": "Workflow",
+    "status": "Published",
+    "visibility": "Public",
+    "content_file": "web_research.md",
+    "category": "Admin/Setup"
+  },
+  {
+    "skill_id": "financial-reports",
+    "title": "Financial Reports",
+    "description": "Use when asked for profit and loss, balance sheet, cash flow, trial balance, general ledger, gross profit, receivables or payables.",
+    "skill_type": "Workflow",
+    "status": "Published",
+    "visibility": "Public",
+    "content_file": "financial_reports.md",
+    "category": "Admin/Setup",
+    "governs": ["generate_report"]
+  },
+  {
+    "skill_id": "property-setter",
+    "title": "Property Setter",
+    "description": "Use when asked to change a standard field's label, default, mandatory flag or visibility.",
+    "skill_type": "Workflow",
+    "status": "Published",
+    "visibility": "Public",
+    "content_file": "property_setter.md",
+    "category": "Admin/Setup",
+    "governs": ["Property Setter"]
   }
 ]

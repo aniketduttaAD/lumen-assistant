@@ -87,6 +87,21 @@ class LumenChatMessage(Document):
             is_archived=self.is_archived or 0,
             message_name=self.name,
         )
+        # Callers: Frappe after_insert on Lumen Chat Message. Fans the saved row to the user's other tabs. User instruction: Implement the plan as specified.
+        try:
+            frappe.publish_realtime(
+                event="lumen_chat_message",
+                message={
+                    "session_id": self.session_id,
+                    "name": self.name,
+                    "role": self.role,
+                    "content": self.content,
+                    "message_id": self.message_id,
+                },
+                user=self.user,
+            )
+        except Exception:
+            frappe.logger("lumen_assistant").warning("chat message fan-out failed", exc_info=True)
 
     @staticmethod
     def get_session_messages(session_id, limit=30, offset=0, user=None):

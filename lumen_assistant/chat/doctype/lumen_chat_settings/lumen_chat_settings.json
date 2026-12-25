@@ -32,6 +32,14 @@
   "assistant_policy_section",
   "read_only_doctypes",
   "always_ask_doctypes",
+  "write_approval",
+  "external_mcp_writes",
+  "allow_session_auto_approve",
+  "customisation_autonomy",
+  "assistant_name",
+  "assistant_byline",
+  "assistant_logo",
+  "accent_color",
   "retention_tab",
   "enable_retention_cleanup",
   "message_retention_days",
@@ -237,6 +245,58 @@
    "fieldtype": "Small Text",
    "label": "Always Ask DocTypes",
    "description": "One DocType per line. A change to these always shows an approval card, whatever the user has chosen."
+  },
+  {
+   "fieldname": "write_approval",
+   "fieldtype": "Select",
+   "label": "Chat Write Approval",
+   "options": "Ask every time\nAuto-approve creates and updates\nAuto-approve all changes\nRead only",
+   "default": "Auto-approve creates and updates",
+   "description": "Site ceiling. A user cannot pick a looser mode than this."
+  },
+  {
+   "fieldname": "external_mcp_writes",
+   "fieldtype": "Select",
+   "label": "MCP Writes",
+   "options": "Read only\nAsk\nAllow creates and updates\nAllow all changes",
+   "default": "Read only",
+   "description": "Writes from other MCP clients. A browser session still cannot write through MCP."
+  },
+  {
+   "fieldname": "allow_session_auto_approve",
+   "fieldtype": "Check",
+   "label": "Allow Auto-approve In This Conversation",
+   "default": "1"
+  },
+  {
+   "fieldname": "customisation_autonomy",
+   "fieldtype": "Select",
+   "label": "Customisation Autonomy",
+   "options": "Approve each change\nApply skill-covered",
+   "default": "Apply skill-covered",
+   "description": "Scripts, web forms and notifications always wait for a System Manager."
+  },
+  {
+   "fieldname": "assistant_name",
+   "fieldtype": "Data",
+   "label": "Assistant Name",
+   "default": "Lumen"
+  },
+  {
+   "fieldname": "assistant_byline",
+   "fieldtype": "Data",
+   "label": "Assistant Byline"
+  },
+  {
+   "fieldname": "assistant_logo",
+   "fieldtype": "Data",
+   "label": "Assistant Logo URL"
+  },
+  {
+   "fieldname": "accent_color",
+   "fieldtype": "Data",
+   "label": "Accent Color",
+   "description": "Hex color such as #1F4B99. Host site_config keys win."
   },
   {
    "fieldname": "retention_tab",

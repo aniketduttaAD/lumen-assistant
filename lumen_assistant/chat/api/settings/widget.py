@@ -84,11 +84,15 @@ def get_widget_settings() -> dict:
     try:
         settings = frappe.get_single("Lumen Chat Settings")
 
+        # Callers: Desk widget launcher. Adds branding name/logo/accent. User instruction: Implement the plan as specified.
+        from lumen_assistant.chat.branding import resolve as branding
+
         return {
             "privacy": {
                 "enable_dom_extraction": bool(getattr(settings, "enable_dom_extraction", True)),
                 "enable_browser_diagnostics": bool(getattr(settings, "enable_browser_diagnostics", True)),
             },
+            "branding": branding(),
         }
 
     except Exception as e:

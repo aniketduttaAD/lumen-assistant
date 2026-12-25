@@ -518,6 +518,13 @@ export function useStreaming() {
 		if (window.frappe?.realtime) {
 			frappe.realtime.on("lumen_message_stream", handleStreamEvent);
 			frappe.realtime.on("ar_interrupt_event", handleArInterruptEvent);
+			// Callers: the user's other tabs. Reloads this session when a saved message arrives. User instruction: Implement the plan as specified.
+			frappe.realtime.on("lumen_chat_message", (payload) => {
+				if (payload?.session_id && payload.session_id === chatStore.currentSessionId) {
+					chatStore.recoverLiveTurn?.(payload.session_id);
+					if (!chatStore.isStreaming) chatStore.loadMessages?.(payload.session_id);
+				}
+			});
 			usingFrappeRealtime.value = true;
 			// Frappe's realtime handles its own connection state
 			chatStore.setSocketConnected(true);

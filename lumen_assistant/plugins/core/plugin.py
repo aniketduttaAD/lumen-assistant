@@ -58,6 +58,9 @@ class CorePlugin(BasePlugin):
             # ChatGPT-compatible tools (wrappers for ChatGPT MCP requirements)
             "chatgpt_search",
             "chatgpt_fetch",
+            # First-party web tools. Called by plugin discovery get_tools. Schema: query / url. User instruction: Implement the plan as specified.
+            "web_search",
+            "fetch_web_page",
             # Metadata tools
             "get_doctype_info",
             # Report tools (individual classes)

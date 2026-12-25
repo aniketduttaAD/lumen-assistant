@@ -81,6 +81,8 @@ def initialize_spa() -> dict:
         # the largest chat attachment, so the composer can say so before uploading (#33987)
         "upload_limit": _upload_limit(),
         "approval_mode": _approval_mode_state(),
+        # Callers: SPA initialize_spa. Returns branding name/logo/accent. User instruction: Implement the plan as specified.
+        "branding": __import__("lumen_assistant.chat.branding", fromlist=["resolve"]).resolve(),
     }
 
 

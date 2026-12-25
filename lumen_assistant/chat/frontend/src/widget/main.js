@@ -31,6 +31,12 @@ async function loadWidgetSettings() {
 		// would read as "extraction on", so only a response carrying `privacy` counts.
 		const message = r.message;
 		widgetSettings = message && typeof message.privacy === "object" && message.privacy ? message : null;
+		// Callers: Desk widget boot. Applies branding from get_widget_settings. User instruction: Implement the plan as specified.
+		if (message?.branding) {
+			window.branding = message.branding;
+			if (message.branding.logo) window.app_logo = message.branding.logo;
+			if (message.branding.accent) document.documentElement.style.setProperty("--ql-accent", message.branding.accent);
+		}
 	} catch (err) {
 		logger.error("[Lumen widget] settings", err);
 	}

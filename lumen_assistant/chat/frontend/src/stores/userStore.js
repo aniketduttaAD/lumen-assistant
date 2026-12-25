@@ -287,6 +287,13 @@ export const useUserStore = defineStore("user", () => {
 			outstanding.value = data.outstanding || null;
 			setUploadLimit(data.upload_limit);
 			useApprovalModeStore().apply(data.approval_mode);
+			// Callers: App.vue userStore.init. Applies branding from initialize_spa. User instruction: Implement the plan as specified.
+			if (data.branding) {
+				window.branding = data.branding;
+				if (data.branding.logo) window.app_logo = data.branding.logo;
+				if (data.branding.accent) document.documentElement.style.setProperty("--ql-accent", data.branding.accent);
+				if (data.branding.name) document.title = data.branding.name;
+			}
 
 			// Hydrate capabilities
 			if (data.capabilities) {

@@ -34,6 +34,13 @@ def is_chat_enabled() -> bool:
     if cached is not None:
         return cached
 
+    # Called by assert_chat_access, www/copilot.py, widget embed. Reads site_config lumen_enabled. User instruction: Implement the plan as specified.
+    from lumen_assistant.chat.host_gate import host_switched_off
+
+    if host_switched_off():
+        frappe.local._lumen_chat_enabled = False
+        return False
+
     try:
         value = frappe.db.get_single_value("Lumen Settings", "enable_lumen_chat")
     except Exception:

@@ -36,13 +36,16 @@ import VChart from "vue-echarts";
 import { use, init as echartsInit } from "echarts/core";
 import ExpandableArtifact from "./artifact/ExpandableArtifact.vue";
 import { useChartTheme } from "@/composables/useChartTheme";
-import { BarChart, LineChart, PieChart, ScatterChart } from "echarts/charts";
+// Callers: richBlocks/registry.js chart. Adds funnel, heatmap, calendar. User instruction: Implement the plan as specified.
+import { BarChart, LineChart, PieChart, ScatterChart, FunnelChart, HeatmapChart } from "echarts/charts";
 import {
 	GridComponent,
 	TooltipComponent,
 	LegendComponent,
 	TitleComponent,
 	DatasetComponent,
+	VisualMapComponent,
+	CalendarComponent,
 } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
 
@@ -53,11 +56,15 @@ use([
 	LineChart,
 	PieChart,
 	ScatterChart,
+	FunnelChart,
+	HeatmapChart,
 	GridComponent,
 	TooltipComponent,
 	LegendComponent,
 	TitleComponent,
 	DatasetComponent,
+	VisualMapComponent,
+	CalendarComponent,
 ]);
 
 const props = defineProps({
@@ -88,7 +95,7 @@ onMounted(async () => {
 });
 
 // Valid chart types
-const VALID_CHART_TYPES = ["bar", "line", "pie", "scatter"];
+const VALID_CHART_TYPES = ["bar", "line", "pie", "scatter", "funnel", "heatmap", "calendar"];
 
 // Models also write the Chart.js shape (top-level labels / datasets[].data); read both.
 function normalizeConfig(config) {
@@ -163,7 +170,22 @@ const chartOption = computed(() => {
 				  }
 				: undefined,
 			tooltip: {
-				trigger: type === "pie" ? "item" : "axis",
+				trigger: type === "pie" || type === "funnel" ? "item" : "axis",
+				valueFormatter: config.currency
+					? (value) => {
+							const currency =
+								(typeof window !== "undefined" && window.frappe?.boot?.sysdefaults?.currency) || "";
+							const amount = Number(value);
+							if (Number.isNaN(amount)) return String(value);
+							try {
+								return new Intl.NumberFormat(undefined, currency ? { style: "currency", currency } : {}).format(
+									amount
+								);
+							} catch {
+								return String(value);
+							}
+					  }
+					: undefined,
 				backgroundColor: card || "rgba(255, 255, 255, 0.95)",
 				borderColor: border || "#e5e7eb",
 				borderWidth: 1,
@@ -193,7 +215,7 @@ const chartOption = computed(() => {
 		};
 
 		// Add axes for non-pie charts
-		if (type !== "pie") {
+		if (type !== "pie" && type !== "funnel" && type !== "calendar") {
 			option.xAxis = {
 				type: "category",
 				data: data.categories,
@@ -221,7 +243,7 @@ const chartOption = computed(() => {
 				type: type,
 			};
 
-			if (type === "pie") {
+			if (type === "pie" || type === "funnel") {
 				// Pie chart data format
 				seriesConfig.radius = ["40%", "70%"];
 				seriesConfig.center = ["50%", "50%"];
@@ -255,10 +277,41 @@ const chartOption = computed(() => {
 				if (type === "bar") {
 					seriesConfig.barMaxWidth = 40;
 				}
+				if (config.stacked && (type === "bar" || type === "line")) {
+					seriesConfig.stack = "total";
+				}
 			}
 
+			if (type === "heatmap") {
+				seriesConfig.data = data.categories.flatMap((cat, x) =>
+					data.series.map((row, y) => [x, y, row.values[x]])
+				);
+			}
+			if (type === "calendar") {
+				seriesConfig.coordinateSystem = "calendar";
+				seriesConfig.data = data.categories.map((day, i) => [day, s.values[i]]);
+			}
 			return seriesConfig;
 		});
+
+		if (type === "heatmap") {
+			option.yAxis = {
+				type: "category",
+				data: data.series.map((s) => s.name),
+			};
+			option.visualMap = { min: 0, max: Math.max(...data.series.flatMap((s) => s.values), 1), calculable: true, orient: "horizontal", left: "center", bottom: 0 };
+			option.series = [
+				{
+					type: "heatmap",
+					data: data.categories.flatMap((cat, x) => data.series.map((row, y) => [x, y, row.values[x]])),
+				},
+			];
+		}
+		if (type === "calendar") {
+			const days = data.categories.filter(Boolean).sort();
+			option.calendar = { range: days.length ? [days[0], days[days.length - 1]] : undefined };
+			option.visualMap = { min: 0, max: Math.max(...(data.series[0]?.values || [1])), calculable: true, orient: "horizontal", left: "center", bottom: 0 };
+		}
 
 		return option;
 	} catch (e) {

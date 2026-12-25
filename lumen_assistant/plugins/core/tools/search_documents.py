@@ -114,10 +114,15 @@ class SearchDocuments(BaseTool):
         try:
             from .search_tools import SearchTools
 
+            # Called by ToolRegistry.execute_tool. Scopes customer-mode search filters. Schema: query/doctype/filters. User instruction: Implement the plan as specified.
+            from lumen_assistant.chat.party_bind import scope_list
+
             query = arguments.get("query")
             doctype = arguments.get("doctype")
             purpose = arguments.get("purpose") or "documents"
-            filters = arguments.get("filters") or {}
+            filters, scoped = scope_list(doctype, arguments.get("filters") or {})
+            if scoped:
+                return scoped
             limit = self._clamp_limit(arguments.get("limit"))
 
             if purpose == "link_value":
@@ -139,7 +144,21 @@ class SearchDocuments(BaseTool):
                     "error": _("Filters require a doctype. Omit filters for a global search."),
                 }
 
-            return SearchTools.global_search(query=query, limit=limit)
+            found = SearchTools.global_search(query=query, limit=limit)
+            from lumen_assistant.chat.caller_profile import resolve
+            from lumen_assistant.chat.party_bind import assert_readable
+
+            profile = resolve()
+            if profile["mode"] == "customer" and isinstance(found, dict) and isinstance(found.get("results"), list):
+                kept = []
+                for row in found["results"]:
+                    if not isinstance(row, dict):
+                        continue
+                    refused = assert_readable(row.get("doctype"), row.get("name"))
+                    if not refused:
+                        kept.append(row)
+                found = {**found, "results": kept, "count": len(kept)}
+            return found
 
         except Exception as e:
             frappe.log_error(

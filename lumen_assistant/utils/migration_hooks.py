@@ -444,7 +444,11 @@ def _install_system_skills():
                 "category": skill_data.get("category"),
                 "source_app": "lumen_assistant",
                 "requires_app": skill_data.get("requires_app"),
+                "risk": skill_data.get("risk"),
+                "governs": skill_data.get("governs"),
+                "disabled": existing.get("disabled") or skill_data.get("disabled") or 0,
             }
+            # Callers: after_migrate. Reads system_skills.json. User instruction: Implement the plan as specified.
 
         settings_store.save_skills(stored)
         frappe.db.commit()

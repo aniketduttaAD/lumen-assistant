@@ -75,6 +75,9 @@ def extend_bootinfo(bootinfo, manifest_path: str | None = None) -> None:
     try:
         entry = widget_entry(manifest_path)
         if entry:
-            bootinfo.lumen_widget = entry
+            # Callers: Desk extend_bootinfo. Adds branding to the widget boot payload. User instruction: Implement the plan as specified.
+            from lumen_assistant.chat.branding import resolve as branding
+
+            bootinfo.lumen_widget = {**entry, "branding": branding()}
     except Exception:
         frappe.logger("lumen_assistant").warning("Lumen widget boot info skipped", exc_info=True)

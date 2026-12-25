@@ -282,12 +282,15 @@ def continue_in_new_chat(session_id: str) -> dict:
     history, summary = context.history(session_id, None)
     if not history and not summary:
         return {"success": False, "error": _("There is nothing to carry over yet.")}
+    from lumen_assistant.chat.engine import chat_memory
+
+    memory_text = chat_memory.prepare(session_id, user, history, summary)
     try:
         meter.check_rate(user)
         text = gateway.short(
             "compaction",
             user=user,
-            prompt=assemble.summary_prompt(history, summary),
+            prompt=assemble.summary_prompt(history, summary, memory_text),
             session_id=session_id,
         )
     except meter.LimitReached as exc:
@@ -311,6 +314,7 @@ def continue_in_new_chat(session_id: str) -> dict:
             "last_activity": now,
             "message_count": 0,
             "history_summary": text,
+            "chat_memory": chat_memory.copy_to(session_id, user, new_id),
         }
     ).insert(ignore_permissions=True)
     return {"success": True, "session_id": new_id}

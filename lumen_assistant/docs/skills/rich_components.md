@@ -64,7 +64,8 @@ Prefer the attribute form. A metric fence with neither a title nor a value rende
 
 Interactive chart for numerical comparisons and trends. Use for 2+ data points; prefer a markdown table for 2–3 raw values, prefer a chart when proportions, trends, or distributions matter.
 
-**Supported types:** `bar`, `line`, `pie`, `scatter`.
+**Supported types:** `bar`, `line`, `pie`, `scatter`, `funnel`, `heatmap`, `calendar`. Set `"stacked": true` to stack series. Currency tooltips use the site currency when `"currency": true`.
+<!-- Loaded by load_skill. Adds funnel/heatmap/calendar plus status-list and table. User instruction: Implement the plan as specified. -->
 
 ### Schema
 
@@ -217,5 +218,21 @@ Revenue: ₹1,02,50,000 | Orders: 384 | Average Order: ₹26,692
 | `steps` | Sequential processes | Invoice creation workflow |
 | `accordion` | Dense info users can expand | FAQ, detailed breakdowns |
 | `tabs` | Side-by-side comparisons | This month vs last month |
+| `status-list` | Label, status, colour, optional form route | Order fulfilment states |
+| `table` | Sortable typed columns; row click opens the form | Invoice list with currency |
+
+## Status list
+
+```status-list
+{"items":[{"label":"SO-0001","status":"To Deliver","color":"orange","doctype":"Sales Order","name":"SO-0001"}]}
+```
+
+## Table
+
+```table
+{"columns":[{"key":"name","label":"Invoice","type":"text"},{"key":"grand_total","label":"Total","type":"currency"}],"rows":[{"name":"SINV-0001","grand_total":1200,"doctype":"Sales Invoice"}]}
+```
+
+Column `type` is `text`, `currency`, `percent`, or `date`. A row with `doctype` and `name` opens that form. Markdown tables stay the fallback.
 
 **Default to plain markdown.** Use rich components only when they genuinely improve clarity — a bullet list is often better than an accordion, and bold text is often better than a callout.

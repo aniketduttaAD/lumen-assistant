@@ -602,8 +602,13 @@ class DocumentList(BaseTool):
 
     def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
         """List documents with filters"""
+        # Called by ToolRegistry.execute_tool. Narrows customer-mode list filters via party_bind.scope_list. Schema: doctype/filters. User instruction: Implement the plan as specified.
+        from lumen_assistant.chat.party_bind import scope_list
+
         doctype = arguments.get("doctype")
-        filters = arguments.get("filters", {})
+        filters, scoped = scope_list(doctype, arguments.get("filters", {}))
+        if scoped:
+            return scoped
         fields = arguments.get("fields", ["name", "creation", "modified"])
         limit = arguments.get("limit", 20)
         # Guard against empty string from API clients.

@@ -176,6 +176,12 @@ class DocumentCreate(BaseTool):
     def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
         """Create one document from ``data``, several of one DocType from ``records``, or, with
         ``documents``, records of several DocTypes in one call"""
+        # Called by ToolRegistry.execute_tool for chat and MCP. Binds party fields via party_bind.apply_write_arguments. Schema: doctype/data/documents/records. No existing create path binds Customer. User instruction: Implement the plan as specified.
+        from lumen_assistant.chat.party_bind import apply_write_arguments
+
+        refused = apply_write_arguments(arguments)
+        if refused:
+            return refused
         if (
             arguments.get("documents") == []
             and not arguments.get("doctype")

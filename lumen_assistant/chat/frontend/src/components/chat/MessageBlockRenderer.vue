@@ -129,6 +129,14 @@
 			<div v-else-if="segment.type === 'page_chips'" class="page-chips">
 				<LumenPageChip v-for="chip in segment.chips" :key="chip.name" :chip="chip" />
 			</div>
+
+			<!-- Callers: ChatMessage groupedContent. Renders persisted chart/metric/table/status-list blocks. Schema: {type,data}. User instruction: Implement the plan as specified. -->
+			<component
+				v-else-if="persistedRich(segment)"
+				:is="persistedRich(segment).component"
+				v-bind="persistedRich(segment).props"
+				:is-streaming="isStreaming"
+			/>
 		</template>
 
 		<!-- Streaming indicator when actively streaming text -->
@@ -172,6 +180,7 @@ import { usePagePanel } from "@/composables/usePagePanel";
 import { chipsForMessage } from "@/utils/pageChips";
 import CitationPill from "./CitationPill.vue";
 import { parseRichBlocks } from "./richBlocks/parser";
+import { blockRegistry } from "./richBlocks/registry";
 import { renderMarkdown as renderMd, ensureHljs } from "@/utils/markdown.js";
 import "@/styles/hljs-theme.css";
 import { shouldShowProcessingIndicator } from "./indicatorVisibility";
@@ -358,6 +367,15 @@ const groupedContent = computed(() => {
 			if (!block.content || !block.content.trim()) continue;
 			currentGroup = null;
 			sealedByApproval = false;
+			const persisted = props.blocks.some((row) => ["chart", "metric", "table", "status-list", "status_list"].includes(row.type));
+			segments.push(
+				persisted
+					? { ...block, content: block.content.replace(/```(chart|metric|metrics|table|status-list|status_list)\n[\s\S]*?```/g, "") }
+					: block
+			);
+		} else if (["chart", "metric", "table", "status-list", "status_list"].includes(block.type)) {
+			currentGroup = null;
+			sealedByApproval = false;
 			segments.push(block);
 		}
 	}
@@ -415,6 +433,29 @@ function renderMarkdown(content) {
 function parseTextBlock(content) {
 	return parseRichBlocks(content, renderMarkdown);
 }
+
+const persistedRich = (block) => {
+	if (!block || !["chart", "metric", "table", "status-list", "status_list"].includes(block.type)) return null;
+	const entry = blockRegistry[block.type];
+	if (!entry) return null;
+	const data = block.data && typeof block.data === "object" ? block.data : {};
+	if (block.type === "chart") return { component: entry.component, props: { config: data } };
+	if (block.type === "table") return { component: entry.component, props: { columns: data.columns || [], rows: data.rows || [] } };
+	if (block.type === "status-list" || block.type === "status_list") {
+		const items = Array.isArray(data) ? data : data.items || [];
+		return { component: entry.component, props: { items } };
+	}
+	return {
+		component: entry.component,
+		props: {
+			title: data.title || data.label || "",
+			value: data.value || "",
+			change: data.change || data.delta || "",
+			trend: data.trend || "",
+			description: data.description || data.note || "",
+		},
+	};
+};
 
 // Highest valid citation index in this message, derived from the sources block.
 // -1 when there are no sources attached — in that case every [N] is invalid.
