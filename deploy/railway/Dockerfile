@@ -13,7 +13,7 @@ COPY --chown=frappe:frappe . /home/frappe/lumen-src
 RUN bash -lc 'set -euo pipefail; \
   if [ -s "$HOME/.nvm/nvm.sh" ]; then . "$HOME/.nvm/nvm.sh"; fi; \
   node -v; \
-  bench get-app lumen_assistant /home/frappe/lumen-src; \
+  bench get-app /home/frappe/lumen-src; \
   rm -rf /home/frappe/lumen-src'
 
 USER root
