@@ -7,14 +7,8 @@ USER frappe
 WORKDIR /home/frappe/frappe-bench
 
 COPY --chown=frappe:frappe . /home/frappe/lumen-src
-
-# Build Lumen Chat with the image Node, then drop the source copy. get-app writes
-# apps.txt here; the next step saves that list where the volume cannot hide it.
-RUN bash -lc 'set -euo pipefail; \
-  if [ -s "$HOME/.nvm/nvm.sh" ]; then . "$HOME/.nvm/nvm.sh"; fi; \
-  node -v; \
-  bench get-app /home/frappe/lumen-src; \
-  rm -rf /home/frappe/lumen-src'
+COPY --chown=frappe:frappe --chmod=0755 deploy/railway/install-lumen.sh /tmp/install-lumen.sh
+RUN /tmp/install-lumen.sh && rm -f /tmp/install-lumen.sh
 
 USER root
 
