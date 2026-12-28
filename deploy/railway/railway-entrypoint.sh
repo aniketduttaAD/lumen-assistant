@@ -29,6 +29,10 @@ chown frappe: sites
 cp /home/frappe/apps.txt /home/frappe/apps.json sites/
 rm -rf sites/assets
 ln -s "$BENCH/assets" sites/assets
+# Lumen's public files are served from assets/lumen_assistant.
+if [ -d "$BENCH/apps/lumen_assistant/lumen_assistant/public" ]; then
+  ln -sfn "$BENCH/apps/lumen_assistant/lumen_assistant/public" "$BENCH/assets/lumen_assistant"
+fi
 mkdir -p sites/.redis
 chown frappe: sites/apps.txt sites/apps.json sites/.redis
 

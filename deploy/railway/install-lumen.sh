@@ -32,5 +32,9 @@ path.write_text(json.dumps(data, indent=4) + "\n")
 PY
 
 bench build --app lumen_assistant
+# This image keeps built assets in assets/, outside the sites volume.
+ln -sfn "$PWD/apps/lumen_assistant/lumen_assistant/public" assets/lumen_assistant
 test -f apps/lumen_assistant/lumen_assistant/www/lumen.html
 test -d apps/lumen_assistant/lumen_assistant/public/chat/widget-app
+test -f assets/lumen_assistant/images/lumen-animated.svg
+test -f assets/lumen_assistant/chat/spa/index.html
