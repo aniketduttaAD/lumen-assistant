@@ -2,7 +2,7 @@
     "name": "Inventory Management Dashboard",
     "description": "Comprehensive inventory monitoring including stock levels, movement trends, warehouse utilization, and ABC analysis for optimal inventory control",
     "category": "Inventory",
-    "doctype": "Stock Ledger Entry", 
+    "doctype": "Stock Ledger Entry",
     "icon": "warehouse",
     "tags": ["inventory", "stock", "warehouse", "movement", "abc_analysis"],
     "charts": [
@@ -107,7 +107,7 @@
             "chart_options": {
                 "color_categories": {
                     "A": "#dc3545",
-                    "B": "#ffc107", 
+                    "B": "#ffc107",
                     "C": "#28a745"
                 },
                 "show_categories": true,
@@ -172,7 +172,7 @@
         {
             "field": "posting_date",
             "type": "date_range",
-            "label": "Date Range", 
+            "label": "Date Range",
             "default": "current_month"
         },
         {
@@ -183,7 +183,7 @@
         },
         {
             "field": "item_group",
-            "type": "multiselect", 
+            "type": "multiselect",
             "label": "Item Group",
             "options_from": "item_group"
         },
@@ -218,7 +218,7 @@
             "recipients": ["stock_manager@company.com"]
         },
         {
-            "name": "Overstock Alert", 
+            "name": "Overstock Alert",
             "condition": "stock_qty > max_stock_level",
             "notification_method": "dashboard",
             "severity": "warning"

@@ -12,7 +12,7 @@ Stop Migration Plan Tool for Core Plugin (#33995).
 Stops a running migration plan once the file importing now is done. What is imported stays.
 """
 
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -41,7 +41,7 @@ class StopMigrationPlan(BaseTool):
             "required": ["plan"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         plan_name = arguments.get("plan")
         try:
             plan = import_plan.load_plan(plan_name)

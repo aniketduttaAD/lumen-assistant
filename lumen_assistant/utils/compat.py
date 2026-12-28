@@ -20,7 +20,7 @@ New code asks here instead of reading ``frappe.__version__`` inline. A helper is
 needs one, with a test on both versions.
 """
 
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 
 import frappe
 
@@ -40,7 +40,7 @@ CHART_NODE_KEYS = frozenset(
 )
 
 
-def _major(version: Optional[str]) -> Optional[int]:
+def _major(version: str | None) -> int | None:
     """The major number of a version string such as ``16.52.0``, or None when there is none."""
     try:
         return int(str(version).split(".")[0])
@@ -53,7 +53,7 @@ def frappe_major() -> int:
     return _major(frappe.__version__) or 0
 
 
-def erpnext_major() -> Optional[int]:
+def erpnext_major() -> int | None:
     """The ERPNext major version, or None when ERPNext is not installed."""
     if "erpnext" not in frappe.get_installed_apps():
         return None
@@ -73,14 +73,14 @@ def has_field(doctype: str, fieldname: str) -> bool:
     return bool(frappe.get_meta(doctype).has_field(fieldname))
 
 
-def prepare_chart(forest: Dict[str, Any], currency: str) -> Dict[str, Any]:
+def prepare_chart(forest: dict[str, Any], currency: str) -> dict[str, Any]:
     """A chart for ERPNext's ``create_charts(custom_chart=..., from_coa_importer=True)``, the same
     on both versions: every account node carries ``account_name`` (that call reads it from the node,
     not from the key) and ``account_currency`` (v16 doesn't fall back to the company currency for a
     custom chart; v15 does). The chart passed in is not changed.
     """
 
-    def fill(children: Dict[str, Any]) -> Dict[str, Any]:
+    def fill(children: dict[str, Any]) -> dict[str, Any]:
         filled = {}
         for key, child in children.items():
             if key in CHART_NODE_KEYS or not isinstance(child, dict):
@@ -95,7 +95,7 @@ def prepare_chart(forest: Dict[str, Any], currency: str) -> Dict[str, Any]:
     return fill(forest)
 
 
-def create_charts(company: str, forest: Dict[str, Any]) -> None:
+def create_charts(company: str, forest: dict[str, Any]) -> None:
     """Create ``company``'s accounts from ``forest`` through ERPNext's own chart code, on v15 and v16.
 
     ERPNext inserts the accounts with ``ignore_permissions``: the caller checks that the user may

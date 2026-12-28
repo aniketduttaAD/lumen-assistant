@@ -378,7 +378,7 @@ describe("live-turn gate on the realtime dispatcher", () => {
 		expect(store.messages[1].content).toBe("There are 12.");
 	});
 
-	// Live round 3 (L4): AR sends the resume's stream_start before it waits on
+	// Live round 3 (L4): Lumen Chat sends the resume's stream_start before it waits on
 	// the session lock, so the paused turn's own stream_complete(interrupted)
 	// arrives after the resume began. Finishing the streaming state on it
 	// stopped the watchdog and opened the send queue while the resume ran.

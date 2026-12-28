@@ -28,7 +28,7 @@ ChatGPT Requirements:
 """
 
 import json
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -62,7 +62,7 @@ class ChatGPTFetch(BaseTool):
             "required": ["id"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """
         Retrieve document and format for ChatGPT.
 
@@ -143,7 +143,7 @@ class ChatGPTFetch(BaseTool):
             # "Invalid document ID format", ...) — surface as-is.
             raise
 
-    def _format_document_as_text(self, doc_dict: Dict, doctype: str, name: str) -> str:
+    def _format_document_as_text(self, doc_dict: dict, doctype: str, name: str) -> str:
         """
         Format document data as readable text for ChatGPT.
 

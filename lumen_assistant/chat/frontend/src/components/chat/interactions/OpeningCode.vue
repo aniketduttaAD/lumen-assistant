@@ -59,24 +59,24 @@ load();
 	flex-direction: column;
 	gap: 6px;
 	padding: 10px 12px;
-	border-radius: var(--ql-radius-md, 8px);
-	background: var(--ql-gold-soft);
+	border-radius: var(--lumen-radius-md, 8px);
+	background: var(--lumen-gold-soft);
 }
 
 .opening-title {
 	margin: 0;
 	font-size: 13px;
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .opening-note {
 	margin: 0;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 
 .opening-missing {
 	margin: 0;
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 }
 </style>

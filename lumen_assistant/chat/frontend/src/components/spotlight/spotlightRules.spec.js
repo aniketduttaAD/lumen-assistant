@@ -24,7 +24,7 @@ describe("quotaThreshold", () => {
 	});});
 
 describe("cycleStart / nextResetDate", () => {
-	it("uses AR's cycle start, else the first of the month", () => {
+	it("uses Lumen Chat's cycle start, else the first of the month", () => {
 		expect(cycleStart({ billing_cycle_start: "2026-09-24 00:00:00" }, NOW)).toBe("2026-09-24");
 		expect(cycleStart({}, NOW)).toBe("2026-10-01");
 	});
@@ -76,7 +76,7 @@ describe("pickAnnouncement", () => {
 
 
 describe("announcementContent", () => {
-	it("maps an AR notification", () => {
+	it("maps an Lumen Chat notification", () => {
 		const c = announcementContent({
 			id: "n1", title: "Agents", message: "Build **agents**", eyebrow: "New",
 			highlights: ["One"], media_url: "https://ar/files/a.mp4", media_type: "video", media_alt: "Demo",

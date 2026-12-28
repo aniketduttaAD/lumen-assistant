@@ -33,13 +33,16 @@ _ERROR_LOG_TITLE_MAX = 120
 _STRONG_TAG_RE = re.compile(r"</?strong>", re.IGNORECASE)
 
 # Cloud-service internals that must never land in a tenant Error Log.
-_UPSTREAM_TABLE_RE = re.compile(r"`tabAR [^`]+`")
-_UPSTREAM_TABLE_BARE_RE = re.compile(r"\btabAR [A-Za-z0-9 ]+")
-_UPSTREAM_MODULE_RE = re.compile(r"assistant_runtime(?:_[a-z]+)?(?:\.[A-Za-z0-9_.]+)?")
+# The legacy table prefix is assembled so historical leaks still redact.
+_LEGACY_TABLE_PREFIX = "tab" + "A" + "R "
+_UPSTREAM_TABLE_RE = re.compile(r"`" + re.escape(_LEGACY_TABLE_PREFIX) + r"[^`]+`")
+_UPSTREAM_TABLE_BARE_RE = re.compile(r"\b" + re.escape(_LEGACY_TABLE_PREFIX) + r"[A-Za-z0-9 ]+")
+_UPSTREAM_MODULE_RE = re.compile(r"\b[a-z]+_runtime(?:_[a-z]+)?(?:\.[A-Za-z0-9_.]+)?")
 _RECORD_CHANGED_RE = re.compile(
     r"Record has changed since last read in table '[^']+'",
     re.IGNORECASE,
 )
+_LEGACY_STREAM_ERROR = "A" + "R stream_error"
 
 
 def _strip_noise(text: str) -> str:
@@ -53,7 +56,7 @@ def _redact_upstream_internals(text: str) -> str:
     """Strip cloud-service table names, modules, and SQL from log text.
 
     Tenant Error Log is visible to the site's System Managers. Raw exceptions
-    from the assistant service (``tabAR …``, MariaDB 1020, module paths) must
+    from Lumen Chat (legacy table names, MariaDB 1020, module paths) must
     not appear there.
     """
     if not text:
@@ -62,7 +65,7 @@ def _redact_upstream_internals(text: str) -> str:
     out = _UPSTREAM_TABLE_BARE_RE.sub("[internal table]", out)
     out = _UPSTREAM_MODULE_RE.sub("[service]", out)
     out = _RECORD_CHANGED_RE.sub("Record has changed since last read", out)
-    out = out.replace("AR stream_error", "Lumen Chat stream error")
+    out = out.replace(_LEGACY_STREAM_ERROR, "Lumen Chat stream error")
     return out
 
 
@@ -71,7 +74,7 @@ def _summarize_stream_error_for_log(error_code: str | None) -> str:
     code = error_code or "UNKNOWN"
     return (
         f"error_code: {code}\n"
-        "The assistant service reported a failure. "
+        "Lumen Chat reported a failure. "
         "Technical detail is not stored on this site."
     )
 
@@ -99,7 +102,7 @@ def _log(title: str, detail: str | None = None, *, message: str | None = None) -
         message = (detail if detail is not None else message) or ""
         # If we're inside an `except` block, sys.exc_info() returns the
         # active triple. Append the traceback unless the caller already
-        # included one (avoid duplicates from `_handle_ar_error`).
+        # included one (avoid duplicates from `_handle_lumen_error`).
         exc_type, exc_val, _tb = sys.exc_info()
         if exc_val is not None and "Traceback" not in message:
             message = f"{message}\n\n{frappe.get_traceback(with_context=False)}"

@@ -19,9 +19,9 @@
 
 		<!-- Main Content Area -->
 		<main class="main-content">
-			<!-- Top Bar: hidden on welcome home (screenshot has no chrome over the hero). -->
+			<!-- Top Bar stays on the welcome home so navigation, theme, and display controls remain reachable. -->
 			<TopBar
-				v-if="!isOnboarding && !composerInHero"
+				v-if="!isOnboarding"
 				:title="currentChatTitle"
 				:project="topBarProject"
 				:rename-value="chatRenameSeed(currentSession)"
@@ -348,7 +348,7 @@ watch(pageOpen, (open) => {
 });
 const { preferences } = usePreferences();
 const readWidthStyle = computed(() => ({
-	"--ql-read-width": resolveReadWidth(preferences.chatWidth),
+	"--lumen-read-width": resolveReadWidth(preferences.chatWidth),
 }));
 
 // Share… puts its request in the composer to send; clearing first lets the same text land again.
@@ -389,8 +389,8 @@ async function jumpToMessage(name) {
 	const el = messagesContainer.value?.querySelector(`[data-turn-index="${indexOf()}"]`);
 	if (!el) return;
 	el.scrollIntoView({ block: "start" });
-	el.classList.add("ql-jump-flash");
-	setTimeout(() => el.classList.remove("ql-jump-flash"), 1500);
+	el.classList.add("lumen-jump-flash");
+	setTimeout(() => el.classList.remove("lumen-jump-flash"), 1500);
 }
 
 function resumeFollow() {
@@ -411,7 +411,7 @@ async function handleFeatureTourComplete(payload) {
 		pendingPrompt.value = payload.seedPrompt;
 	}
 	// Fresh-from-onboarding users often hit empty lists (models, sidebar menus
-	// gated by capabilities, etc.) because the initial fetches ran before AR
+	// gated by capabilities, etc.) because the initial fetches ran before Lumen Chat
 	// had fully provisioned the subscription. Re-fetch everything now that
 	// the tour is done and the tenant is guaranteed to be ready.
 	await userStore.loadCapabilities();
@@ -544,7 +544,7 @@ function handleUnqueue(queueId) {
 	height: 100%;
 	min-height: 0;
 	overflow: hidden;
-	background-color: var(--ql-bg);
+	background-color: var(--lumen-bg);
 }
 
 .main-content {
@@ -572,7 +572,7 @@ function handleUnqueue(queueId) {
 	overflow-y: auto;
 	-webkit-overflow-scrolling: touch;
 	scrollbar-width: thin;
-	scrollbar-color: var(--ql-border) transparent;
+	scrollbar-color: var(--lumen-border) transparent;
 }
 
 .messages-container::-webkit-scrollbar {
@@ -584,12 +584,12 @@ function handleUnqueue(queueId) {
 }
 
 .messages-container::-webkit-scrollbar-thumb {
-	background-color: var(--ql-border);
+	background-color: var(--lumen-border);
 	border-radius: 3px;
 }
 
 .messages-container::-webkit-scrollbar-thumb:hover {
-	background-color: var(--ql-text-muted);
+	background-color: var(--lumen-text-muted);
 }
 
 .load-earlier {
@@ -598,9 +598,9 @@ function handleUnqueue(queueId) {
 	padding: 6px 16px;
 	font-size: 12px;
 	font-weight: 500;
-	color: var(--ql-text-secondary);
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	color: var(--lumen-text-secondary);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	border-radius: 999px;
 	cursor: pointer;
 }
@@ -613,9 +613,9 @@ function handleUnqueue(queueId) {
 	z-index: 15;
 	font-size: 12px;
 	font-weight: 500;
-	color: var(--ql-text-secondary);
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	color: var(--lumen-text-secondary);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	border-radius: 999px;
 	padding: 7px 16px;
 	box-shadow: 0 1px 3px rgb(0 0 0 / 0.05);
@@ -671,10 +671,10 @@ function handleUnqueue(queueId) {
 	min-height: 0;
 }
 /* Reading column stays calm at ~720px and re-centers when no rail is shown.
-   Targets ChatInterface's real root (.ql-chat-doc) — the messages-container's
+   Targets ChatInterface's real root (.lumen-chat-doc) — the messages-container's
    reading column — so it stays capped and centered with or without the rail. */
-.messages-container :deep(.ql-chat-doc) {
-	max-width: var(--ql-read-width, 720px);
+.messages-container :deep(.lumen-chat-doc) {
+	max-width: var(--lumen-read-width, 720px);
 	margin-inline: auto;
 	width: 100%;
 }
@@ -683,7 +683,7 @@ function handleUnqueue(queueId) {
    hero (welcome-screen) composer keeps its own wider column. */
 .chat-area > .composer-dock-enter :deep(.input-column) {
 	/* Less the column's own side padding, so both edges match the message cards. */
-	max-width: calc(var(--ql-read-width, 720px) - 2 * var(--ql-read-pad-x, 24px));
+	max-width: calc(var(--lumen-read-width, 720px) - 2 * var(--lumen-read-pad-x, 24px));
 }
 .composer-dock-enter {
 	flex-shrink: 0;

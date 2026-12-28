@@ -15,7 +15,7 @@ def get_tool_configurations() -> dict:
     Returns a list of tools with their configuration status, category,
     and role access settings.
     """
-    frappe.only_for(["System Manager", "Assistant Admin"])
+    frappe.only_for(["System Manager", "Lumen Admin"])
     from lumen_assistant.core.tool_registry import get_tool_registry
     from lumen_assistant.utils import settings_store
     from lumen_assistant.utils.plugin_manager import get_plugin_manager
@@ -98,7 +98,7 @@ def toggle_tool(tool_name: str, enabled: bool):
     Returns:
         Success status and message
     """
-    frappe.only_for(["System Manager", "Assistant Admin"])
+    frappe.only_for(["System Manager", "Lumen Admin"])
     from lumen_assistant.core.tool_registry import get_tool_registry
     from lumen_assistant.utils.plugin_manager import get_plugin_manager
     from lumen_assistant.utils.tool_category_detector import detect_tool_category
@@ -166,7 +166,7 @@ def bulk_toggle_tools(tool_names: list, enabled: bool):
     Returns:
         Success status with details
     """
-    frappe.only_for(["System Manager", "Assistant Admin"])
+    frappe.only_for(["System Manager", "Lumen Admin"])
     if isinstance(tool_names, str):
         import json
 
@@ -204,7 +204,7 @@ def bulk_toggle_tools_by_category(category: str = None, enabled: bool = True, pl
     Returns:
         {"success": bool, "toggled": [...], "failed": [...], "total": int, "message": str}
     """
-    frappe.only_for(["System Manager", "Assistant Admin"])
+    frappe.only_for(["System Manager", "Lumen Admin"])
 
     # Parse JSON if passed as string
     if isinstance(enabled, str):
@@ -294,7 +294,7 @@ def update_tool_category(tool_name: str, category: str, override: bool = True):
     Returns:
         Success status and message
     """
-    frappe.only_for(["System Manager", "Assistant Admin"])
+    frappe.only_for(["System Manager", "Lumen Admin"])
     from lumen_assistant.core.tool_registry import get_tool_registry
     from lumen_assistant.utils.plugin_manager import get_plugin_manager
     from lumen_assistant.utils.tool_category_detector import detect_tool_category
@@ -373,7 +373,7 @@ def update_tool_role_access(
     Returns:
         Success status and message
     """
-    frappe.only_for(["System Manager", "Assistant Admin"])
+    frappe.only_for(["System Manager", "Lumen Admin"])
     from lumen_assistant.core.tool_registry import get_tool_registry
     from lumen_assistant.utils import settings_store
     from lumen_assistant.utils.plugin_manager import get_plugin_manager
@@ -479,7 +479,7 @@ def get_available_roles() -> dict:
     Returns:
         List of roles with names
     """
-    frappe.only_for(["System Manager", "Assistant Admin"])
+    frappe.only_for(["System Manager", "Lumen Admin"])
     try:
         roles = frappe.get_all(
             "Role",

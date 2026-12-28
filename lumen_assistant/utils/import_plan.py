@@ -25,7 +25,7 @@ import datetime
 import hashlib
 import json
 import re
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -66,11 +66,11 @@ class Plan:
     """A migration plan, as its first session's plan_settings hold it. save() writes them alone,
     so the plan's saves and its files' own saves never overwrite each other."""
 
-    def __init__(self, name: str, settings: Dict[str, Any]):
+    def __init__(self, name: str, settings: dict[str, Any]):
         self.name = name
         self._read(settings)
 
-    def _read(self, settings: Dict[str, Any]) -> None:
+    def _read(self, settings: dict[str, Any]) -> None:
         self.title = settings.get("title") or ""
         self.status = settings.get("status") or "Planning"
         self.failure_rule = settings.get("failure_rule") or "leave_out"
@@ -136,12 +136,12 @@ class Plan:
         _write(self.name, settings, shown)
 
 
-def _settings(name: str, for_update: bool = False) -> Dict[str, Any]:
+def _settings(name: str, for_update: bool = False) -> dict[str, Any]:
     raw = frappe.db.get_value(SESSION_DOCTYPE, name, "plan_settings", for_update=for_update)
     return frappe.parse_json(raw or "{}") or {}
 
 
-def _write(name: str, settings: Dict[str, Any], shown: Optional[Dict[str, Any]] = None) -> None:
+def _write(name: str, settings: dict[str, Any], shown: dict[str, Any] | None = None) -> None:
     """Write the plan's settings, and the fields that show them in Desk (the stop flag always)."""
     values = {
         "plan_settings": frappe.as_json(settings),
@@ -161,7 +161,7 @@ def get_plan(name: str) -> Plan:
     return Plan(name, frappe.parse_json(row.plan_settings) or {})
 
 
-def plan_status(name: str) -> Optional[str]:
+def plan_status(name: str) -> str | None:
     """The plan's status, or None when ``name`` keeps no plan."""
     try:
         return get_plan(name).status
@@ -169,7 +169,7 @@ def plan_status(name: str) -> Optional[str]:
         return None
 
 
-def new_plan(sessions: List[Any]) -> Plan:
+def new_plan(sessions: list[Any]) -> Plan:
     """A new plan, kept on the first of ``sessions`` that keeps no other. The caller links the
     sessions to it, then saves it."""
     lead = next((s for s in sessions if not s.get("plan_settings")), None)
@@ -185,7 +185,7 @@ def request_stop(plan_name: str, stop: int = 1) -> None:
     _write(plan_name, settings)
 
 
-def imported_by_its_plan(session) -> Optional[str]:
+def imported_by_its_plan(session) -> str | None:
     """Why ``session``'s file isn't imported on its own, or None: while its plan is open or
     running, the plan imports it, in its order, after the one approval."""
     plan = session.get("migration_plan")
@@ -206,7 +206,7 @@ def load_plan(name: str):
     return get_plan(name)
 
 
-def children(plan) -> List[Any]:
+def children(plan) -> list[Any]:
     """The plan's sessions in its order; one not ordered yet goes last, oldest first. Only its
     user's: another user's session is never imported under this plan's approval (#34429)."""
     rows = frappe.get_all(
@@ -224,7 +224,7 @@ def children(plan) -> List[Any]:
     return [dry_run.engine_session(name) for name in names]
 
 
-def _set_order(ordered: List[Dict[str, Any]]) -> None:
+def _set_order(ordered: list[dict[str, Any]]) -> None:
     """Keep each session's place in the order, and why, on the session itself."""
     for entry in ordered:
         frappe.db.set_value(
@@ -235,7 +235,7 @@ def _set_order(ordered: List[Dict[str, Any]]) -> None:
         )
 
 
-def join_problems(plan_name: str, sessions: List[Any]) -> List[str]:
+def join_problems(plan_name: str, sessions: list[Any]) -> list[str]:
     """Why any of ``sessions`` can't join the plan: in another plan, or past being planned."""
     problems = []
     for session in sessions:
@@ -250,7 +250,7 @@ def join_problems(plan_name: str, sessions: List[Any]) -> List[str]:
     return problems
 
 
-def leave_out(plan, names: List[str]) -> Plan:
+def leave_out(plan, names: list[str]) -> Plan:
     """Take the sessions ``names`` out of the plan, so a file that can't be imported now doesn't
     hold the others back: each can then be imported on its own, or planned again. Their planned
     masters go with them. Returns the plan, on the first file that stays when its own first file
@@ -292,7 +292,7 @@ def leave_out(plan, names: List[str]) -> Plan:
 # -- what the plan's files create ----------------------------------------------------------------
 
 
-def _created_names(session) -> List[str]:
+def _created_names(session) -> list[str]:
     """The names the rows of the session's last check create, or mean to: a failing row whose
     name is one of its fields counts too, as its file is fixed or imported without it before any
     later file is."""
@@ -305,7 +305,7 @@ def _created_names(session) -> List[str]:
     ]
 
 
-def _created_old_ids(session) -> List[str]:
+def _created_old_ids(session) -> list[str]:
     """The old IDs of the records the session's last check creates (#34244): a later file of the plan
     refers to them by those IDs before the records, and so their names, exist."""
     from lumen_assistant.utils import import_key_setup, import_run
@@ -336,7 +336,7 @@ def _translate_earlier_old_ids(session) -> None:
     if session.status not in JOINABLE or not session.target_doctype:
         return
     _plan, before, _after = _split(session)
-    ids: Dict[str, Dict[str, Set[str]]] = {}  # DocType → source system → old IDs
+    ids: dict[str, dict[str, set[str]]] = {}  # DocType → source system → old IDs
     for earlier in before:
         kept = import_keys.source_key(earlier)
         if kept and earlier.target_doctype:
@@ -378,12 +378,12 @@ def _translate_earlier_old_ids(session) -> None:
     session.save()
 
 
-def masters(plan) -> List[Dict[str, Any]]:
+def masters(plan) -> list[dict[str, Any]]:
     """The records the plan creates before any file is imported."""
     return frappe.parse_json(plan.masters or "[]") or []
 
 
-def add_masters(session, items: List[Dict[str, Any]]) -> None:
+def add_masters(session, items: list[dict[str, Any]]) -> None:
     """Add masters the session's rows need to its plan, once each across the plan."""
     from lumen_assistant.utils import import_fixes
 
@@ -401,13 +401,13 @@ def add_masters(session, items: List[Dict[str, Any]]) -> None:
     plan.save_open()
 
 
-def create_planned(plan) -> List[Dict[str, Any]]:
+def create_planned(plan) -> list[dict[str, Any]]:
     """Create the plan's masters not in ERPNext yet, each listed on the session whose rows need
     it. Raises PlanProblem if ERPNext refuses one."""
     from lumen_assistant.utils import import_fixes
 
-    made: List[Dict[str, Any]] = []
-    by_session: Dict[str, List[Dict[str, Any]]] = {}
+    made: list[dict[str, Any]] = []
+    by_session: dict[str, list[dict[str, Any]]] = {}
     for entry in masters(plan):
         if not frappe.db.exists(entry["doctype"], entry["name"]):
             by_session.setdefault(entry["session"], []).append(entry)
@@ -433,8 +433,8 @@ def create_planned(plan) -> List[Dict[str, Any]]:
     return made
 
 
-def _names(sessions: List[Any], plan=None) -> Dict[str, Dict[str, str]]:
-    names: Dict[str, Dict[str, str]] = {}
+def _names(sessions: list[Any], plan=None) -> dict[str, dict[str, str]]:
+    names: dict[str, dict[str, str]] = {}
     for session in sessions:
         if session.status in IMPORTED:  # its records are in ERPNext now, or genuinely missing
             continue
@@ -449,7 +449,7 @@ def _names(sessions: List[Any], plan=None) -> Dict[str, Dict[str, str]]:
     return names
 
 
-def _split(session) -> Tuple[Any, List[Any], List[Any]]:
+def _split(session) -> tuple[Any, list[Any], list[Any]]:
     """The session's plan, and its files before and after the session."""
     try:
         plan = get_plan(session.migration_plan) if session.get("migration_plan") else None
@@ -462,14 +462,14 @@ def _split(session) -> Tuple[Any, List[Any], List[Any]]:
     return plan, files[:at], files[at + 1 :]
 
 
-def planned_names(session) -> Dict[str, Dict[str, str]]:
+def planned_names(session) -> dict[str, dict[str, str]]:
     """DocType → casefolded name → the file that creates it, for the records the files before the
     session in its plan, and the plan itself, will have created by the time it is imported."""
     plan, before, _after = _split(session)
     return _names(before, plan) if plan else {}
 
 
-def planned_titles(session, doctype: str) -> List[str]:
+def planned_titles(session, doctype: str) -> list[str]:
     """The names of the ``doctype`` records that the files before the session in its plan, and
     the plan itself, create, as they spell them: what a value of the session can be mapped to."""
     plan, before, _after = _split(session)
@@ -485,13 +485,13 @@ def planned_titles(session, doctype: str) -> List[str]:
     return list(dict.fromkeys(cstr(name).strip() for name in names if cstr(name).strip()))
 
 
-def later_names(session) -> Dict[str, Dict[str, str]]:
+def later_names(session) -> dict[str, dict[str, str]]:
     """The same for the files imported after the session: a link to one is an order problem."""
     plan, _before, after = _split(session)
     return _names(after) if plan else {}
 
 
-def arrange(plan) -> List[str]:
+def arrange(plan) -> list[str]:
     """Order the plan's sessions and store the order. Returns the order's problems. An order the
     user set (plan_migration's order) is kept: files not in it go after, in their own order."""
     files = children(plan)
@@ -508,7 +508,7 @@ def arrange(plan) -> List[str]:
     return problems
 
 
-def describe(plan) -> Dict[str, Any]:
+def describe(plan) -> dict[str, Any]:
     """The plan as Lumen shows it: its files in order, each with why it's there and its state."""
     files = []
     for session in children(plan):
@@ -533,7 +533,7 @@ def describe(plan) -> Dict[str, Any]:
 # -- the order ---------------------------------------------------------------------------------
 
 
-def dependencies(doctype: str) -> Set[str]:
+def dependencies(doctype: str) -> set[str]:
     """The DocTypes ``doctype``'s records link to, its child tables' links included."""
     meta = frappe.get_meta(doctype)
     linked = {df.options for df in meta.fields if df.fieldtype == "Link" and df.options}
@@ -544,7 +544,7 @@ def dependencies(doctype: str) -> Set[str]:
     return linked
 
 
-def _links(session) -> Set[str]:
+def _links(session) -> set[str]:
     """The DocTypes the session's mapped columns link to; all its DocType's links before it is
     mapped. A column mapped to Don't Import doesn't make its file wait for another."""
     from lumen_assistant.utils.import_mapping import DONT_IMPORT, session_mapping
@@ -581,7 +581,7 @@ def _engine_rank(session) -> int:
     return {None: 0, stock: 1, invoices: 2, balances: 3}.get(engine, 3)
 
 
-def order(sessions: List[Any]) -> Tuple[List[Dict[str, Any]], List[str]]:
+def order(sessions: list[Any]) -> tuple[list[dict[str, Any]], list[str]]:
     """The sessions in the order they are imported, each with its position and the reason, and a
     problem for every pair of files that link to each other. Among files free to go, the one given
     first goes first."""
@@ -640,7 +640,7 @@ CUT_OFF_ID = "plan:cut_off"
 CHECKED = ("Dry Run Failed", "Ready to Import")
 
 
-def _bring_up_to_date(plan, session) -> Optional[Dict[str, Any]]:
+def _bring_up_to_date(plan, session) -> dict[str, Any] | None:
     """Check the session again unless its last check is of it as it is now, in a plan whose files
     create what they did then. A question when it can't be checked here: still running, too
     large for this request, or not checkable yet. Keeps what the check depended on in the plan
@@ -685,7 +685,7 @@ LEAVE_OUT_HINT = (
 UNCHECKED = ("checking", "blocked", "structure")
 
 
-def _file_questions(plan, session) -> List[Dict[str, Any]]:
+def _file_questions(plan, session) -> list[dict[str, Any]]:
     from lumen_assistant.utils import import_fixes
     from lumen_assistant.utils.import_mapping import session_headers
 
@@ -729,7 +729,7 @@ def _file_questions(plan, session) -> List[Dict[str, Any]]:
     return questions
 
 
-def _columns_question(session, about: Dict[str, Any]) -> List[Dict[str, Any]]:
+def _columns_question(session, about: dict[str, Any]) -> list[dict[str, Any]]:
     """The file's columns no field was given, asked about in one question of the plan's list
     (#34415): left to the model, each was a card of its own, before and after the plan's list."""
     from lumen_assistant.utils.import_mapping import unplaced_columns
@@ -754,11 +754,11 @@ def _columns_question(session, about: Dict[str, Any]) -> List[Dict[str, Any]]:
     ]
 
 
-def open_questions(plan) -> Dict[str, Any]:
+def open_questions(plan) -> dict[str, Any]:
     """Every open question of the plan, the files checked first in the plan's order (an earlier
     file's records count for the later ones). The plan is Ready to Run once none is left and every
     file is ready."""
-    questions: List[Dict[str, Any]] = []
+    questions: list[dict[str, Any]] = []
     for problem in arrange(plan):
         questions.append({"id": f"plan:order:{len(questions)}", "kind": "order", "message": problem})
     first_unchecked = None
@@ -837,7 +837,7 @@ def open_questions(plan) -> Dict[str, Any]:
     return result
 
 
-def suggested_fix(question: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+def suggested_fix(question: dict[str, Any]) -> dict[str, Any] | None:
     """The answer "Apply all suggested answers" gives a fix question: map to the name the value is
     most likely a misspelling of, else create the missing record, else leave the rows out. None
     when no fix fits (an answer the user must give on a card of its own), and when the rows can
@@ -859,7 +859,7 @@ def suggested_fix(question: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     return None
 
 
-def questions_table(files: List[Dict[str, Any]], questions: List[Dict[str, Any]]) -> str:
+def questions_table(files: list[dict[str, Any]], questions: list[dict[str, Any]]) -> str:
     """The plan's files in order and every open question with its suggested answer, as markdown:
     what the user reads before choosing "Apply all suggested answers"."""
     lines = [
@@ -883,7 +883,7 @@ def questions_table(files: List[Dict[str, Any]], questions: List[Dict[str, Any]]
     return "\n".join(lines)
 
 
-def _question_text(question: Dict[str, Any]) -> str:
+def _question_text(question: dict[str, Any]) -> str:
     if question["kind"] == "cut_off":
         return _("The cut-off date of the opening files")
     if question["kind"] == "failure_rule":
@@ -893,7 +893,7 @@ def _question_text(question: Dict[str, Any]) -> str:
     return question.get("explanation") or question.get("message") or ""
 
 
-def _answer_text(question: Dict[str, Any]) -> str:
+def _answer_text(question: dict[str, Any]) -> str:
     from lumen_assistant.utils import import_fixes
 
     kind = question["kind"]
@@ -920,7 +920,7 @@ def _cell(text: Any) -> str:
     return " ".join(str(text or "").split()).replace("|", "\\|")
 
 
-def _add_needed_by(questions: List[Dict[str, Any]], files: List[Any]) -> None:
+def _add_needed_by(questions: list[dict[str, Any]], files: list[Any]) -> None:
     """A fix question whose rows create records a later file of the plan needs says which later
     rows need them: leaving those rows out leaves the later ones without their record (an invoice
     without its customer), which the user must know before choosing."""
@@ -956,7 +956,7 @@ COLUMNS_QUESTION = "columns"  # the id of a file's question about its unplaced c
 FIX_DESCRIPTION_KEYS = ("doctype", "name", "closest", "likely", "rows", "use", "note", "cause", "label")
 
 
-def _check_keys(question: str, answer: Dict[str, Any], keys, described=()) -> None:
+def _check_keys(question: str, answer: dict[str, Any], keys, described=()) -> None:
     """Refuse an answer with a key it doesn't take, naming the ones it does: a wrong key was taken
     for no answer, and asked again (#34547)."""
     unknown = sorted(set(answer) - {"id", *keys, *described})
@@ -968,14 +968,14 @@ def _check_keys(question: str, answer: Dict[str, Any], keys, described=()) -> No
         )
 
 
-def apply_answers(plan, answers: List[Dict[str, Any]]) -> List[str]:
+def apply_answers(plan, answers: list[dict[str, Any]]) -> list[str]:
     """Apply the user's answers, each to the question it names, all or none. Returns what was done.
     Raises PlanProblem, or import_fixes.FixProblem(s) for a fix the session refuses."""
     from lumen_assistant.utils import import_fixes
 
     files = {session.name: session for session in children(plan)}
-    fixes: Dict[str, List[Dict[str, Any]]] = {}
-    left_columns: List[str] = []
+    fixes: dict[str, list[dict[str, Any]]] = {}
+    left_columns: list[str] = []
     rule = cut_off = None
     for answer in answers:
         if not isinstance(answer, dict):
@@ -1019,7 +1019,7 @@ def apply_answers(plan, answers: List[Dict[str, Any]]) -> List[str]:
     if cut_off:
         _check_cut_off(list(files.values()), cut_off)
 
-    done: List[str] = []
+    done: list[str] = []
     frappe.db.savepoint(ANSWERS_SAVEPOINT)
     try:
         for session_name, session_fixes in fixes.items():
@@ -1067,7 +1067,7 @@ def _leave_columns_out(session) -> str:
     return _("{0}: these columns aren't imported: {1}.").format(session.file_name, left)
 
 
-def cut_offs(files: List[Any]) -> Dict[str, str]:
+def cut_offs(files: list[Any]) -> dict[str, str]:
     """Each opening file of the plan (stock, invoices, balances) → the cut-off date it is set up
     with."""
     from lumen_assistant.utils import import_opening_stock
@@ -1092,7 +1092,7 @@ def as_date(value) -> str:
         raise PlanProblem(_("The cut-off date is a date, YYYY-MM-DD: '{0}' isn't.").format(value))
 
 
-def _check_cut_off(files: List[Any], cut_off: str) -> None:
+def _check_cut_off(files: list[Any], cut_off: str) -> None:
     """The user's cut-off date is what every opening file is set up with. Raises PlanProblem."""
     dates = cut_offs(files)
     if not dates:
@@ -1122,11 +1122,11 @@ STEP_SAVEPOINT = "lumen_plan_step"
 MASTERS_SAVEPOINT = "lumen_plan_masters"
 
 
-def _progress(plan) -> Dict[str, Any]:
+def _progress(plan) -> dict[str, Any]:
     return frappe.parse_json(plan.progress or "{}") or {}
 
 
-def _update(plan_name: str, status: Optional[str] = None, step: Optional[Tuple[str, str]] = None, **progress):
+def _update(plan_name: str, status: str | None = None, step: tuple[str, str] | None = None, **progress):
     """Change the plan as it is in the database now. The run and stop_migration_plan both write to
     it, so nothing saves a copy read before a long step."""
     plan = get_plan(plan_name)
@@ -1147,7 +1147,7 @@ def plan_digest(session) -> str:
     return hashlib.sha256(json.dumps(planned_names(session), sort_keys=True).encode()).hexdigest()
 
 
-def card_figures(plan) -> Dict[str, Any]:
+def card_figures(plan) -> dict[str, Any]:
     """What the approval card shows, and run_migration_plan is given: files, rows ready to import,
     masters to create, the cut-off date and every decision the answers made, so the user approves
     what they can read rather than what Lumen decided out of sight."""
@@ -1164,7 +1164,7 @@ def card_figures(plan) -> Dict[str, Any]:
     }
 
 
-def _opening_entry(session) -> List[str]:
+def _opening_entry(session) -> list[str]:
     """An opening balances file's entry as its own card shows it (#34433): its totals and the line
     to Temporary Opening that balances it, which the plan's card left out."""
     from lumen_assistant.utils import import_opening_balances as opening_balances
@@ -1199,7 +1199,7 @@ def _opening_entry(session) -> List[str]:
     return lines
 
 
-def decisions(plan, files: List[Any], new: List[Dict[str, Any]]) -> List[str]:
+def decisions(plan, files: list[Any], new: list[dict[str, Any]]) -> list[str]:
     """Each decision of the plan, one plain line each: the records it creates, each file's fixes
     and left-out rows, a file name whose date isn't the cut-off, and the failure rule."""
     from lumen_assistant.utils import import_fixes
@@ -1257,7 +1257,7 @@ NAME_DATE = re.compile(
 )
 
 
-def name_dates(files: List[Any]) -> Dict[str, str]:
+def name_dates(files: list[Any]) -> dict[str, str]:
     """The opening files whose name gives a day and month (Closing Stock 30-Sep) other than their
     cut-off date: file → the date as its name gives it. Not a guess at the cut-off: a check."""
     dates, found = cut_offs(files), {}
@@ -1273,7 +1273,7 @@ def name_dates(files: List[Any]) -> Dict[str, str]:
     return found
 
 
-def opening_setup(plan) -> Dict[str, Any]:
+def opening_setup(plan) -> dict[str, Any]:
     """What the plan's opening files (stock, invoices, balances) are set up with, asked once at the
     start rather than file by file: the company (the site's only one: nothing to ask) and the
     cut-off date, the user's once given, else dates to offer on one choice card."""
@@ -1281,7 +1281,7 @@ def opening_setup(plan) -> Dict[str, Any]:
         return {}
     companies = frappe.get_all("Company", pluck="name", order_by="name")
     if len(companies) == 1:
-        setup: Dict[str, Any] = {"company": companies[0]}
+        setup: dict[str, Any] = {"company": companies[0]}
     else:
         setup = {"companies": companies, "suggested_company": frappe.defaults.get_user_default("Company")}
     cut_off = _progress(plan).get("cut_off")
@@ -1292,7 +1292,7 @@ def opening_setup(plan) -> Dict[str, Any]:
     return setup
 
 
-def cut_off_choices(files: List[Any], on: Optional[str] = None) -> List[str]:
+def cut_off_choices(files: list[Any], on: str | None = None) -> list[str]:
     """Dates to offer for the cut-off, newest first: a day a file's name gives (Closing Stock 30-Sep,
     the last one by then when it has no year), the last month end and the last fiscal year end,
     none after today. Choices the user picks from, never a date taken without asking."""
@@ -1323,7 +1323,7 @@ def cut_off_choices(files: List[Any], on: Optional[str] = None) -> List[str]:
     return [str(d) for d in sorted(dates, reverse=True)]
 
 
-def run_problem(plan) -> Optional[str]:
+def run_problem(plan) -> str | None:
     """Why the plan can't run now, or None."""
     from lumen_assistant.utils import import_fixes, import_run
 
@@ -1568,7 +1568,7 @@ def _next_file(plan_name: str) -> None:
         frappe.local.lumen_plan_running = None
 
 
-def _prepare(plan, child) -> Optional[str]:
+def _prepare(plan, child) -> str | None:
     """Check the file again just before its import and apply the failure rule. Returns why the plan
     stops, or None."""
     from lumen_assistant.utils import import_fixes
@@ -1700,7 +1700,7 @@ def _end(plan_name: str, status: str, message: str) -> None:
     import_notify.plan_ended(get_plan(plan_name), status, message)
 
 
-def result(plan) -> Dict[str, Any]:
+def result(plan) -> dict[str, Any]:
     """The run as Lumen reports it: each file's state and counts, and what the plan says."""
     from lumen_assistant.utils import import_failures, import_fixes
 

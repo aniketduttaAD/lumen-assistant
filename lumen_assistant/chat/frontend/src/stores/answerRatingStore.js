@@ -8,16 +8,16 @@ import { useUserStore } from "./userStore";
  * The caller's 👍/👎 on assistant answers, keyed by message_id.
  *
  * Optimistic: state changes on click. Calls for one message are serialised so
- * AR receives them in click order; only the latest call's outcome drives a
- * revert, and it reverts to the last state AR confirmed. A locked rating
+ * Lumen Chat receives them in click order; only the latest call's outcome drives a
+ * revert, and it reverts to the last state Lumen Chat confirmed. A locked rating
  * (support already triaged it) is re-read from the server so the UI never
- * shows a state AR didn't store.
+ * shows a state Lumen Chat didn't store.
  */
 export const useAnswerRatingStore = defineStore("answerRating", () => {
 	const userStore = useUserStore();
 	const ratings = ref({});
 	let loadedSessionId = null;
-	// What AR last confirmed per message; revert target for a failed call.
+	// What Lumen Chat last confirmed per message; revert target for a failed call.
 	let confirmed = {};
 	const chains = {};
 	const latestCall = {};
@@ -113,7 +113,7 @@ export const useAnswerRatingStore = defineStore("answerRating", () => {
 	}
 
 	function withdraw(messageId) {
-		// withdrawn: false means AR kept it; the user's view stays cleared.
+		// withdrawn: false means Lumen Chat kept it; the user's view stays cleared.
 		return enqueue(messageId, null, () => api.feedback.withdrawAnswerRating(messageId));
 	}
 

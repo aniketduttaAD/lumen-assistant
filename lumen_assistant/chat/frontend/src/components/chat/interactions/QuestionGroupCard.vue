@@ -157,9 +157,9 @@ function send() {
 <style scoped>
 .qgroup {
 	margin: 8px 0;
-	border-radius: var(--ql-radius-xl);
-	border: 1px solid var(--ql-gold-soft);
-	background: var(--ql-surface);
+	border-radius: var(--lumen-radius-xl);
+	border: 1px solid var(--lumen-gold-soft);
+	background: var(--lumen-surface);
 	overflow: hidden;
 }
 
@@ -169,13 +169,13 @@ function send() {
 	justify-content: space-between;
 	gap: 10px;
 	padding: 10px 14px;
-	background: var(--ql-gold-soft);
+	background: var(--lumen-gold-soft);
 }
 
 .qg-title {
 	font-size: 13px;
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .qg-dots {
@@ -187,13 +187,13 @@ function send() {
 	width: 7px;
 	height: 7px;
 	border-radius: 50%;
-	background: var(--ql-text-muted);
+	background: var(--lumen-text-muted);
 	opacity: 0.35;
 	transition: background 0.2s ease, opacity 0.2s ease;
 }
 
 .qg-dot.on {
-	background: var(--ql-accent);
+	background: var(--lumen-accent);
 	opacity: 1;
 }
 
@@ -204,7 +204,7 @@ function send() {
 }
 
 .qg-item + .qg-item {
-	border-top: 1px solid var(--ql-subtle);
+	border-top: 1px solid var(--lumen-subtle);
 }
 
 .qg-open,
@@ -239,7 +239,7 @@ function send() {
 	min-width: 14px;
 	font-size: 11px;
 	font-weight: 600;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	line-height: 1.9;
 }
 
@@ -256,7 +256,7 @@ function send() {
 .qg-q {
 	flex: 1 1 12rem;
 	min-width: 0;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -264,19 +264,19 @@ function send() {
 
 .qg-a {
 	font-weight: 600;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	overflow-wrap: anywhere;
 }
 
 .qg-none {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .qg-change {
 	flex-shrink: 0;
 	padding: 2px 4px;
 	font-size: 12px;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	background: none;
 	border: none;
 	text-decoration: underline;
@@ -290,12 +290,12 @@ function send() {
 	justify-content: space-between;
 	gap: 10px;
 	padding: 10px 14px;
-	background: var(--ql-subtle);
+	background: var(--lumen-subtle);
 }
 
 .qg-count {
 	font-size: 12px;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 
 .qg-send {
@@ -303,15 +303,15 @@ function send() {
 	font-size: 12px;
 	font-weight: 600;
 	color: #fff;
-	background: var(--ql-accent);
+	background: var(--lumen-accent);
 	border: none;
-	border-radius: var(--ql-radius-md);
+	border-radius: var(--lumen-radius-md);
 	cursor: pointer;
 	white-space: nowrap;
 }
 
 .qg-send:hover:not(:disabled) {
-	background: var(--ql-accent-hover);
+	background: var(--lumen-accent-hover);
 }
 
 .qg-send:disabled {

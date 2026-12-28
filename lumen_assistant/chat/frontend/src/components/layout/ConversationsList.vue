@@ -4,7 +4,7 @@
 			<!-- Loading State -->
 			<div v-if="loading" class="flex items-center justify-center py-8">
 				<div
-					class="animate-spin w-5 h-5 border-2 border-ql-accent border-t-transparent rounded-full"
+					class="animate-spin w-5 h-5 border-2 border-lumen-accent border-t-transparent rounded-full"
 				></div>
 			</div>
 
@@ -37,6 +37,9 @@
 			<div v-else-if="groupedSessions.length === 0" class="empty-conversations">
 				<p>{{ __("No conversations yet") }}</p>
 				<p class="empty-hint">{{ __("Start a new chat to begin") }}</p>
+				<button type="button" class="empty-new-chat" @click="$emit('new-chat')">
+					{{ __("New chat") }}
+				</button>
 			</div>
 
 			<!-- Sessions by Date -->
@@ -101,7 +104,7 @@ const props = defineProps({
 	},
 });
 
-defineEmits(["select-session", "continue-archived", "load-archived"]);
+defineEmits(["select-session", "continue-archived", "load-archived", "new-chat"]);
 
 const chatStore = useChatStore();
 const conversations = useConversationsStore();
@@ -171,7 +174,7 @@ const groupedSessions = computed(() => {
 .date-label {
 	font-size: 0.75rem;
 	font-weight: 600;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	padding: 0.5rem 0.5rem 0.25rem;
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
@@ -180,7 +183,7 @@ const groupedSessions = computed(() => {
 .search-status {
 	text-align: center;
 	padding: 1rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .load-more {
@@ -189,22 +192,22 @@ const groupedSessions = computed(() => {
 	padding: 0.4rem;
 	font-size: 0.8rem;
 	font-weight: 500;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	background: none;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
 	cursor: pointer;
 }
 
 .load-more:hover:not(:disabled) {
-	color: var(--ql-text);
-	background-color: var(--ql-subtle);
+	color: var(--lumen-text);
+	background-color: var(--lumen-subtle);
 }
 
 .empty-conversations {
 	text-align: center;
 	padding: 2rem 1rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .empty-conversations p {
@@ -217,6 +220,17 @@ const groupedSessions = computed(() => {
 	opacity: 0.7;
 }
 
+.empty-new-chat {
+	margin-top: 0.75rem;
+	padding: 0.4rem 0.85rem;
+	border: 1px solid var(--lumen-border);
+	border-radius: 0.5rem;
+	background: var(--lumen-accent);
+	color: #fff;
+	font-size: 0.8125rem;
+	cursor: pointer;
+}
+
 /* Scrollbar styling */
 .conversations-list::-webkit-scrollbar {
 	width: 4px;
@@ -227,11 +241,11 @@ const groupedSessions = computed(() => {
 }
 
 .conversations-list::-webkit-scrollbar-thumb {
-	background-color: var(--ql-border);
+	background-color: var(--lumen-border);
 	border-radius: 4px;
 }
 
 .conversations-list::-webkit-scrollbar-thumb:hover {
-	background-color: var(--ql-text-muted);
+	background-color: var(--lumen-text-muted);
 }
 </style>

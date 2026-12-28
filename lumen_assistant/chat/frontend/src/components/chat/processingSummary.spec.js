@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { processingSummary } from "./processingSummary";
 
-// The shape AR's delegate tool produces: one task in, one "— done" section out.
+// The shape Lumen Chat's delegate tool produces: one task in, one "— done" section out.
 const runningDelegate = {
 	type: "tool_call",
 	tool_name: "delegate",
@@ -21,7 +21,7 @@ describe("processingSummary — live", () => {
 	});
 
 	it("falls back to Preparing... for other internal tools", () => {
-		const block = { type: "tool_call", tool_name: "get_skill", isInternal: true, status: "running" };
+		const block = { type: "tool_call", tool_name: "load_skill", isInternal: true, status: "running" };
 		expect(processingSummary([block], true)).toBe("Preparing...");
 	});
 
@@ -62,8 +62,8 @@ describe("processingSummary — completed", () => {
 		expect(processingSummary(blocks, false)).toBe("Checked system data");
 	});
 
-	it("keeps get_skill phrasing untouched", () => {
-		const block = { type: "tool_call", tool_name: "get_skill", isInternal: true, status: "success" };
+	it("keeps load_skill phrasing untouched", () => {
+		const block = { type: "tool_call", tool_name: "load_skill", isInternal: true, status: "success" };
 		expect(processingSummary([block], false)).toBe("Prepared answer");
 	});
 });
@@ -72,14 +72,14 @@ describe("processingSummary — thinking", () => {
 	const thinking = { type: "thinking", content: "Working it out…" };
 	const getSkill = {
 		type: "tool_call",
-		tool_name: "get_skill",
+		tool_name: "load_skill",
 		isInternal: true,
 		status: "success",
 	};
 
-	it("does not let one internal get_skill hide that the model thought", () => {
+	it("does not let one internal load_skill hide that the model thought", () => {
 		// The live gpt-5.x shape with Thinking on: thinking, an internal
-		// get_skill, more thinking, then text. This read "Loaded skill
+		// load_skill, more thinking, then text. This read "Loaded skill
 		// documentation", so the toggle's only visible payoff was invisible
 		// unless the card was expanded.
 		const blocks = [thinking, getSkill, thinking, { type: "text", content: "Done." }];

@@ -5,7 +5,7 @@
 """Everything that runs on a DocType, in one read (plan §5.2): scripts, field conditions,
 automations, app hooks and controller code."""
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -18,7 +18,7 @@ RECORD_KINDS = (
     ("Server Script", "reference_doctype", ["name", "script_type", "doctype_event", "disabled"], ["script"]),
     ("Client Script", "dt", ["name", "view", "enabled"], ["script"]),
     ("Property Setter", "doc_type", ["name", "field_name", "property", "value"], []),
-    ("Workflow", "document_type", ["name", "is_active", "workflow_state_field"], []),
+    ("Workflow", "document_type", ["name", "is_active", "workflow_state_field", "states", "transitions"], []),
     ("Notification", "document_type", ["name", "event", "channel", "enabled"], ["condition", "message"]),
     ("Webhook", "webhook_doctype", ["name", "webhook_docevent", "enabled", "request_url"], ["condition"]),
     ("Assignment Rule", "document_type", ["name", "disabled", "rule"], ["assign_condition"]),
@@ -32,13 +32,14 @@ HOOK_KEYS = (
     "doctype_list_js",
     "doctype_tree_js",
     "override_doctype_class",
+    "override_whitelisted_methods",
     "permission_query_conditions",
     "has_permission",
 )
 MAX_ROWS = 100
 
 
-def _records(doctype: str, link: str, value: str, fields: List[str], limit: int = MAX_ROWS) -> Optional[list]:
+def _records(doctype: str, link: str, value: str, fields: list[str], limit: int = MAX_ROWS) -> list | None:
     """Rows the user may read, or None when they cannot read that kind at all."""
     if not frappe.db.exists("DocType", doctype):
         return []
@@ -50,7 +51,30 @@ def _records(doctype: str, link: str, value: str, fields: List[str], limit: int 
         return None
 
 
-def _hook_entries(doctype: str) -> Dict[str, Any]:
+def _workflow_detail(row: dict) -> dict:
+    """Child-table states and transitions, which get_list cannot return."""
+    detail = dict(row)
+    try:
+        doc = frappe.get_doc("Workflow", row["name"])
+    except Exception:
+        return detail
+    detail["states"] = [
+        {"state": s.state, "doc_status": s.doc_status, "allow_edit": s.allow_edit} for s in (doc.states or [])
+    ]
+    detail["transitions"] = [
+        {
+            "state": t.state,
+            "action": t.action,
+            "next_state": t.next_state,
+            "allowed": t.allowed,
+            "condition": t.condition,
+        }
+        for t in (doc.transitions or [])
+    ]
+    return detail
+
+
+def _hook_entries(doctype: str) -> dict[str, Any]:
     events = frappe.get_hooks("doc_events") or {}
     out = {
         "doc_events": events.get(doctype) or {},
@@ -92,7 +116,7 @@ class GetDoctypeLogic(BaseTool):
             "required": ["doctype"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         from lumen_assistant.chat.engine import app_knowledge as ak
         from lumen_assistant.utils.field_code import code_on_doctype
 
@@ -105,7 +129,7 @@ class GetDoctypeLogic(BaseTool):
         manager = is_system_manager()
         meta = frappe.get_meta(doctype)
 
-        result: Dict[str, Any] = {
+        result: dict[str, Any] = {
             "success": True,
             "doctype": doctype,
             "module": meta.module,
@@ -136,6 +160,27 @@ class GetDoctypeLogic(BaseTool):
                 if source and manager:
                     item["source"] = row["content"]
                 code.append(item)
+        overrides = (result["app_hooks"].get("override_doctype_class") or [])
+        if isinstance(overrides, str):
+            overrides = [overrides]
+        for dotted in overrides:
+            module_path = str(dotted).rsplit(".", 1)[0].replace(".", "/")
+            for row in ak.entries_for(kind="controller"):
+                path = row.get("path") or ""
+                if module_path not in path:
+                    continue
+                summary = row["summary"] if source else (row["summary"] or "")[:240]
+                item = {
+                    "cite": ak.cite(row),
+                    "kind": "controller",
+                    "title": row["title"],
+                    "summary": summary,
+                    "override": dotted,
+                }
+                if source and manager:
+                    item["source"] = row["content"]
+                if item not in code:
+                    code.append(item)
         result["app_code"] = code
 
         rec_limit = MAX_ROWS if source else 12
@@ -144,6 +189,8 @@ class GetDoctypeLogic(BaseTool):
             if rows is None:
                 result["not_permitted"].append(kind)
             elif rows:
+                if kind == "Workflow":
+                    rows = [_workflow_detail(row) for row in rows]
                 result[frappe.scrub(kind) + "s"] = rows
 
         field_code = code_on_doctype(doctype)

@@ -5,7 +5,7 @@
 """Check a create or update before the approval card: required fields, links, evidence.
 
 Callers: chat/engine/agent.py before approval_reason. Reads DocType meta and Link existence.
-User instruction: Implement the plan as specified.
+
 """
 
 from __future__ import annotations

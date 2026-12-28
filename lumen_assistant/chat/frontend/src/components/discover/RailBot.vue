@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { __ } from "@/utils/i18n";
 
 /** The Lumen mark at the top of the rail: the link home. */
-const appLogo = computed(() => (typeof window !== "undefined" && window.app_logo) || "/assets/lumen_assistant/images/LUMEN_mark.svg");
+const appLogo = computed(() => (typeof window !== "undefined" && window.app_logo) || "/assets/lumen_assistant/images/lumen-animated.svg");
 </script>
 
 <template>
@@ -15,16 +15,16 @@ const appLogo = computed(() => (typeof window !== "undefined" && window.app_logo
 <style scoped>
 .rail-bot {
 	position: relative; display: flex; align-items: center; justify-content: center;
-	width: 2.5rem; height: 2.5rem; padding: 4px; border: 1px solid var(--ql-border);
-	border-radius: 10px; background: var(--ql-surface); cursor: pointer;
+	width: 2.5rem; height: 2.5rem; padding: 4px; border: 1px solid var(--lumen-border);
+	border-radius: 10px; background: var(--lumen-surface); cursor: pointer;
 	box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
 }
 .rail-brand-logo {
-	width: 1.75rem; height: 1.75rem; object-fit: contain; border-radius: 6px;
+	width: 1.75rem; height: 1.75rem; object-fit: contain;
 }
-.rail-bot:focus-visible { outline: 2px solid var(--ql-accent); outline-offset: 2px; }
+.rail-bot:focus-visible { outline: 2px solid var(--lumen-accent); outline-offset: 2px; }
 .bot-ring circle { fill: none; stroke-width: 3; }
-.ring-seg { stroke: var(--ql-subtle); transition: stroke 0.4s ease; }
+.ring-seg { stroke: var(--lumen-subtle); transition: stroke 0.4s ease; }
 .ring-seg.done { stroke: var(--power-color); }
 .unlocked { animation: bot-pop 0.6s ease 2; }
 @keyframes bot-pop { 50% { transform: scale(1.12); } }

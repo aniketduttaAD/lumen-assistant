@@ -142,7 +142,7 @@ export function startClaimResponder(getSessionId) {
 
 /**
  * A session id names a conversation and is handed between the widget, the SPA
- * and AR, so it should not be predictable from the clock. Unlike
+ * and Lumen Chat, so it should not be predictable from the clock. Unlike
  * crypto.randomUUID, getRandomValues needs no secure context, so this works on
  * an http:// dev bench too.
  */
@@ -199,7 +199,7 @@ export async function resolveWidgetSession({ isClaimed = makeClaimProbe() } = {}
 	return { session_id: outcome.session_id, restored: outcome.restored };
 }
 
-/** Same-tab hand-off read by Lumen Chat when "Open full assistant" is clicked. */
+/** Same-tab hand-off read by Lumen Chat when Open Lumen Chat is used. */
 export function handOffToFullPage(sessionId) {
 	try {
 		sessionStorage.setItem(ACTIVE_KEY, encode(sessionId, currentUser()));

@@ -126,7 +126,7 @@ export function renderMarkdown(content) {
  * tenant boundary, where an <img src> is a tracking-pixel/content-injection
  * vector, not a feature. Do not use this for chat message rendering.
  *
- * assistant_runtime_admin's NotificationPreviewBanner.vue duplicates this
+ * A Desk notification preview duplicates this
  * sanitize config (separate package, can't import this file) to preview
  * notifications as tenants will actually see them. Changing the config here
  * without updating that file re-breaks the preview.

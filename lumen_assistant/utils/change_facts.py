@@ -20,7 +20,7 @@ Booleans and enums only: no field values and no record names ever leave this mod
 treats a missing key, or an empty dict, as "Lumen cannot say" and asks the user.
 """
 
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe.utils import cint
@@ -93,7 +93,7 @@ GO_LIVE_FIELDS = (
 )
 
 
-def change_facts(tool_name: str, tool_input: Any) -> Dict[str, Any]:
+def change_facts(tool_name: str, tool_input: Any) -> dict[str, Any]:
     """The facts about one write, or ``{}`` when the doctype is unknown or anything goes wrong."""
     try:
         return _facts(tool_name, tool_input)
@@ -103,7 +103,7 @@ def change_facts(tool_name: str, tool_input: Any) -> Dict[str, Any]:
         return {}
 
 
-def _facts(tool_name: str, tool_input: Any) -> Dict[str, Any]:
+def _facts(tool_name: str, tool_input: Any) -> dict[str, Any]:
     if not isinstance(tool_input, dict):
         return {}
     doctype = tool_input.get("doctype")
@@ -155,7 +155,7 @@ def _doctype_kind(doctype: str, meta) -> str:
     return "business"
 
 
-def _submits(tool_name: str, tool_input: Dict[str, Any], doctype: str) -> bool:
+def _submits(tool_name: str, tool_input: dict[str, Any], doctype: str) -> bool:
     if tool_name in ("document_action", "run_workflow"):
         # Submit, cancel, amend and every workflow transition move the document's docstatus.
         return True
@@ -188,7 +188,7 @@ def _already_live(tool_name: str, doctype: str, name: Any, meta) -> bool:
     return any(cint(stored.get(field)) for field in fields)
 
 
-def _affects_others(doctype: str, tool_input: Dict[str, Any]) -> bool:
+def _affects_others(doctype: str, tool_input: dict[str, Any]) -> bool:
     if doctype in GO_LIVE_DOCTYPES:
         return True
     field_sets = [tool_input["data"]] if "data" in tool_input else []
@@ -202,7 +202,7 @@ def _affects_others(doctype: str, tool_input: Dict[str, Any]) -> bool:
     return any(not isinstance(fields, dict) or _sets_go_live_field(fields) for fields in field_sets)
 
 
-def _sets_go_live_field(fields: Dict[str, Any]) -> bool:
+def _sets_go_live_field(fields: dict[str, Any]) -> bool:
     return any(cint(fields.get(field)) for field in GO_LIVE_FIELDS)
 
 

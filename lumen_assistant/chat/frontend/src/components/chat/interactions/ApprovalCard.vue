@@ -40,7 +40,7 @@
 
 			<button
 				v-else-if="message.blockedReason.value !== null"
-				class="ql-btn ql-btn-reject"
+				class="lumen-btn lumen-btn-reject"
 				:disabled="submitting"
 				@click="handleReject"
 			>
@@ -54,7 +54,7 @@
 				</label>
 				<button
 					v-if="!message.failed.value"
-					class="ql-btn ql-btn-approve"
+					class="lumen-btn lumen-btn-approve"
 					:disabled="submitting || message.loading.value || codeLoading || syntaxErrors.length > 0"
 					:aria-busy="clicked === 'approve' && submitting ? 'true' : null"
 					@click="handleApprove(dontAskAgain && trustAllowed ? 'trust' : 'approve')"
@@ -62,7 +62,7 @@
 					{{ approveLabel }}
 				</button>
 				<button
-					class="ql-btn ql-btn-reject"
+					class="lumen-btn lumen-btn-reject"
 					:disabled="submitting"
 					:aria-busy="clicked === 'reject' && submitting ? 'true' : null"
 					@click="handleReject"
@@ -98,9 +98,9 @@ const props = defineProps({
 const emit = defineEmits(["approve", "reject"]);
 
 const hasDecision = computed(() => Boolean(props.block.decision));
-// AR always asks about customisation and R3 writes, so they get no "don't ask again".
+// Lumen Chat always asks about customisation and R3 writes, so they get no "don't ask again".
 const trustAllowed = computed(() => canTrust(props.block));
-// Ticked, the approve button also stops this tool asking again (AR Tool Trust "always").
+// Ticked, the approve button also stops this tool asking again (Lumen Chat Tool Trust "always").
 const dontAskAgain = ref(false);
 // True while the stored code a switch-on would run is loading; approving it unseen is the hole.
 const codeLoading = ref(false);
@@ -192,7 +192,7 @@ function handleReject() {
 	margin: 0;
 	padding: 0 16px 4px;
 	font-size: 13px;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 	line-height: 1.5;
 }
 
@@ -206,11 +206,11 @@ function handleReject() {
 
 .decided-label {
 	font-weight: 600;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 }
 
 .decided-batch {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .trust-choice {
@@ -220,7 +220,7 @@ function handleReject() {
 	gap: 8px;
 	padding: 2px 0 6px;
 	font-size: 12.5px;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 	cursor: pointer;
 }
 
@@ -228,7 +228,7 @@ function handleReject() {
 	margin: 0;
 	width: 14px;
 	height: 14px;
-	accent-color: var(--ql-accent);
+	accent-color: var(--lumen-accent);
 }
 
 .trust-choice:has(input:disabled) {

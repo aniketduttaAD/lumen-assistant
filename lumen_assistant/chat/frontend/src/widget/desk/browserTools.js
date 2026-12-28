@@ -57,7 +57,7 @@ let deps = {
 // the panel's useStreaming handles `approval_required` events emitted by the Strands
 // `ApprovalHook` and renders an approval card. Browser tools can't
 // go through that path because execution happens client-side and the
-// server never sees the tool call until the result is submitted — the AR
+// server never sees the tool call until the result is submitted — the Lumen Chat
 // side literally cannot know what's on the user's screen to judge
 // sensitivity. So we intercept at the browser-tool boundary, but we
 // render the **same** `.lumen-interaction-card` markup so users see one
@@ -731,7 +731,7 @@ const dispatcher = createDispatcher({
 	},
 	handlers: LumenBrowserTools.handlers,
 	// The chat app can hold the same conversation; its calls are not the widget's to answer. An older
-	// AR names no client, and its calls are the widget's, as before.
+	// Lumen Chat names no client, and its calls are the widget's, as before.
 	ownsCall: (call) => !call?.client_type || call.client_type === WIDGET_CLIENT_TYPE,
 	confirmTools: TOOLS_REQUIRING_CONFIRMATION,
 	// "Allow on this page in this chat": this chat, the current Desk route, this tool. Without a chat

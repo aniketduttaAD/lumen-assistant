@@ -10,6 +10,7 @@ from unittest.mock import MagicMock, patch
 import frappe
 
 from lumen_assistant.chat import server_setup
+from lumen_assistant.chat.hooks.install import seed_missing
 from lumen_assistant.chat.server_setup import (
     DEFAULT_EXPECTED_CHATTERS,
     RECOMMENDED_FIX,
@@ -18,7 +19,6 @@ from lumen_assistant.chat.server_setup import (
     parse_gunicorn_cmdline,
     read_web_server_config,
 )
-from lumen_assistant.chat.hooks.install import seed_missing
 from lumen_assistant.tests.base_test import BaseAssistantTest
 
 

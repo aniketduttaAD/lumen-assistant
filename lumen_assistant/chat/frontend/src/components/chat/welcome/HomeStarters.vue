@@ -43,22 +43,22 @@ const areaLabel = computed(() => (AREA_LABELS[props.area] || AREA_LABELS.busines
 <style scoped>
 .hs { text-align: left; min-width: 0; }
 .hs-heading {
-	margin: 0 0 var(--ql-space-2);
-	font-size: var(--ql-label-size); font-weight: 600; text-transform: uppercase;
-	letter-spacing: var(--ql-label-tracking); color: var(--ql-text-muted);
+	margin: 0 0 var(--lumen-space-2);
+	font-size: var(--lumen-label-size); font-weight: 600; text-transform: uppercase;
+	letter-spacing: var(--lumen-label-tracking); color: var(--lumen-text-muted);
 }
-.hs-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ql-border); }
+.hs-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--lumen-border); }
 .hs-row {
-	display: flex; align-items: center; justify-content: space-between; gap: var(--ql-space-3);
-	width: 100%; min-height: 44px; padding: var(--ql-space-2) var(--ql-space-1);
-	background: transparent; border: none; border-bottom: 1px solid var(--ql-border);
-	font-family: var(--ql-font-sans); font-size: 13.5px; line-height: 1.35; text-align: left;
-	color: var(--ql-text); cursor: pointer;
+	display: flex; align-items: center; justify-content: space-between; gap: var(--lumen-space-3);
+	width: 100%; min-height: 44px; padding: var(--lumen-space-2) var(--lumen-space-1);
+	background: transparent; border: none; border-bottom: 1px solid var(--lumen-border);
+	font-family: var(--lumen-font-sans); font-size: 13.5px; line-height: 1.35; text-align: left;
+	color: var(--lumen-text); cursor: pointer;
 }
 .hs-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .hs-title { font-weight: 600; }
-.hs-sub { font-size: 12.5px; color: var(--ql-text-muted); }
-.hs-arrow { color: var(--ql-text-muted); transition: color 0.15s ease, transform 0.15s ease; }
-.hs-row:hover .hs-arrow { color: var(--ql-accent); transform: translateX(2px); }
-.hs-row:focus-visible { outline: 2px solid var(--ql-accent); outline-offset: -2px; }
+.hs-sub { font-size: 12.5px; color: var(--lumen-text-muted); }
+.hs-arrow { color: var(--lumen-text-muted); transition: color 0.15s ease, transform 0.15s ease; }
+.hs-row:hover .hs-arrow { color: var(--lumen-accent); transform: translateX(2px); }
+.hs-row:focus-visible { outline: 2px solid var(--lumen-accent); outline-offset: -2px; }
 </style>

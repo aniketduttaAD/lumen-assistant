@@ -1,6 +1,6 @@
 # Property Setter
 
-Loaded by Lumen load_skill before a Property Setter write. Label/default/reqd/hidden via Property Setter, not a duplicate Custom Field. add_custom_field.md does not give this workflow. User instruction: Implement the plan as specified.
+Loaded by Lumen load_skill before a Property Setter write. Label/default/reqd/hidden via Property Setter, not a duplicate Custom Field. add_custom_field.md does not give this workflow.
 
 Use this to change a standard field's label, default, required flag, or hidden flag. Do not add a second Custom Field for that.
 

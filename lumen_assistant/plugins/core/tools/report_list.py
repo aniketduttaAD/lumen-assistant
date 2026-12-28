@@ -19,7 +19,7 @@ Report List Tool for Core Plugin.
 Discover available Frappe reports for business intelligence.
 """
 
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -97,7 +97,7 @@ class ReportList(BaseTool):
             },
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Execute report list discovery"""
         try:
             module = arguments.get("module")

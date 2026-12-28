@@ -31,7 +31,7 @@ class TestChangesUndo(BaseAssistantTest):
         self.message_id = f"msg-{frappe.generate_hash(length=8)}"
         # The order a real turn writes: the user's message, then the record the chat creates
         # while it runs; the assistant row is a shell made at stream_start, before the tools
-        # run, and the relay calls add_changes_made on it when AR sends changes_made.
+        # run, and the relay calls add_changes_made on it when Lumen Chat sends changes_made.
         self._make_message(self.owner, self.sid, f"user-{self.message_id}", "user")
         self.created = self._make_style(self.owner)
         self.message = self._make_message(self.owner, self.sid, self.message_id)

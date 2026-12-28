@@ -6,7 +6,7 @@
 
 Callers: plugins/core/tools/web_search.py and fetch_web_page.py.
 Reads site_config lumen_search_url, lumen_web_block, lumen_web_allow.
-User instruction: Implement the plan as specified.
+
 """
 
 from __future__ import annotations

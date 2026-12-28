@@ -101,7 +101,7 @@ class TestDispatchRelayEvent(unittest.TestCase):
                 {"session_id": "S", "task_id": "t-1", "label": "Reading Item list…"},
                 "SESSION-1",
                 block_builder,
-                ar_message_id="AR-MSG-1",
+                lumen_message_id="Lumen Chat-MSG-1",
             )
         self.assertTrue(handled)
         block_builder.assert_not_called()
@@ -112,7 +112,7 @@ class TestDispatchRelayEvent(unittest.TestCase):
             {
                 "event": "task_activity",
                 "session_id": "SESSION-1",
-                "message_id": "AR-MSG-1",
+                "message_id": "Lumen Chat-MSG-1",
                 "task_id": "t-1",
                 "label": "Reading Item list…",
             },
@@ -130,7 +130,7 @@ class TestMainLoopUsesSharedDispatch(unittest.TestCase):
 
         from lumen_assistant.chat.api.chat import relay
 
-        source = inspect.getsource(relay._relay_ar_stream)
+        source = inspect.getsource(relay._relay_lumen_stream)
         self.assertIn("_dispatch_relay_event(", source)
 
     def test_resume_loop_source_calls_shared_dispatch(self):
@@ -138,7 +138,7 @@ class TestMainLoopUsesSharedDispatch(unittest.TestCase):
 
         from lumen_assistant.chat.api.chat import relay
 
-        source = inspect.getsource(relay._relay_ar_interrupt_resume)
+        source = inspect.getsource(relay._relay_lumen_interrupt_resume)
         self.assertIn("_dispatch_relay_event(", source)
 
 
@@ -148,8 +148,8 @@ if __name__ == "__main__":
 
 class TestRoutingRelay(unittest.TestCase):
     """Keys are copied by name here, and an unnamed key is dropped in silence —
-    so a key AR adds without a matching line below is a no-op that looks like a
-    feature. These pin the routing keys to AR's emits."""
+    so a key Lumen Chat adds without a matching line below is a no-op that looks like a
+    feature. These pin the routing keys to Lumen Chat's emits."""
 
     def _dispatch(self, event_type, data):
         from lumen_assistant.chat.api.chat import relay

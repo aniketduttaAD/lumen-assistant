@@ -113,7 +113,7 @@ class TestTheTurnCarriesTheMode(BaseAssistantTest):
             patch("lumen_assistant.chat.api.chat.relay.is_cancelled", side_effect=[False, True, True])
         )
         stack.enter_context(patch.object(relay_module, "_handle_stream_aborted"))
-        relay_module._relay_ar_stream(
+        relay_module._relay_lumen_stream(
             session_id="s1",
             full_prompt="hi",
             original_message="hi",
@@ -126,6 +126,6 @@ class TestTheTurnCarriesTheMode(BaseAssistantTest):
 
     def _resume(self, stack):
         stack.enter_context(patch("lumen_assistant.chat.api.chat.relay.is_cancelled", return_value=False))
-        relay_module._relay_ar_interrupt_resume(
+        relay_module._relay_lumen_interrupt_resume(
             "s1", [{"interruptId": "i1", "response": "approve"}], "u@x.com", "site", client_type="spa"
         )

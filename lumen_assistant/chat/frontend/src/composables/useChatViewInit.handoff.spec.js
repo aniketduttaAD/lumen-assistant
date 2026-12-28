@@ -4,7 +4,7 @@ import { defineComponent, reactive, ref } from "vue";
 
 import { useChatViewInit } from "./useChatViewInit";
 
-// Open Full Assistant stores the conversation for this tab; the chat app opens it and takes over a
+// Open Lumen Chat stores the conversation for this tab; the chat app opens it and takes over a
 // turn the widget was running, so that turn's browser calls come here (#34535).
 function mountReady({ handoff }) {
 	if (handoff) sessionStorage.setItem("lumen_active_session", JSON.stringify({ id: handoff, user: "avery@x" }));

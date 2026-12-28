@@ -5,7 +5,7 @@
 """The globals and filters a Print Format, Notification, Email Template or Web Page template can
 use, read from this site's Jinja environment (plan §5.5)."""
 
-from typing import Any, Dict
+from typing import Any
 
 from lumen_assistant.core.base_tool import BaseTool
 
@@ -38,7 +38,7 @@ class JinjaReference(BaseTool):
             },
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         from lumen_assistant.chat.engine.app_knowledge.references import jinja_names
 
         data = jinja_names()

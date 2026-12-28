@@ -18,7 +18,7 @@ Build a template when the user says:
 **Don't** build one when:
 - They asked a one-off question — just answer it
 - The prompt has no variable parts — a template with zero arguments is a saved paragraph, which is fine but say so rather than inventing fake parameters
-- They want the *assistant* to know something permanently → that's a **skill**, not a template. Templates are text the user sends; skills are knowledge you load. Call `get_skill("build-skill")`.
+- They want the *assistant* to know something permanently → that's a **skill**, not a template. Templates are text the user sends; skills are knowledge you load. Call `load_skill("build-skill")`.
 
 ## Workflow
 

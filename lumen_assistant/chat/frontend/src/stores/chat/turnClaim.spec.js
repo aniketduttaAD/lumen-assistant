@@ -3,7 +3,7 @@ import { nextTick, ref } from "vue";
 
 import { createTurnClaim } from "./turnClaim";
 
-// Open Full Assistant hands a running widget turn to the chat app (#34535): the claim says the
+// Open Lumen Chat hands a running widget turn to the chat app (#34535): the claim says the
 // chat app now answers that conversation's browser calls.
 function setup(answer = { claimed: true }) {
 	const currentSessionId = ref(null);

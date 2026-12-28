@@ -37,7 +37,7 @@ def get_frappe_port():
         search_dir = current_dir
 
         # Walk up the directory tree to find the bench root (contains sites folder)
-        for _ in range(10):  # Limit iterations
+        for _step in range(10):  # Limit iterations
             sites_path = os.path.join(search_dir, "sites")
             config_file = os.path.join(sites_path, "common_site_config.json")
 
@@ -128,7 +128,7 @@ class assistantServer:
 
 
 # Global server instance
-_server_instance: Optional[assistantServer] = None
+_server_instance: assistantServer | None = None
 
 
 def get_server_instance() -> assistantServer:

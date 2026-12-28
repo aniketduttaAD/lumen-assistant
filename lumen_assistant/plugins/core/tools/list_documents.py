@@ -21,7 +21,7 @@ Lists and searches Frappe documents with filtering capabilities.
 
 import re
 from decimal import Decimal
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -124,7 +124,7 @@ def expand_child_table_filters(doctype: str, filters: Any) -> Any:
         child_doctypes[df.options] = df.options
         child_doctypes[df.fieldname] = df.options
 
-    def condition(target: Optional[str], fieldname: str, value: Any) -> list:
+    def condition(target: str | None, fieldname: str, value: Any) -> list:
         if isinstance(value, (list, tuple)) and len(value) == 2 and isinstance(value[0], str):
             operator, operand = value
         else:
@@ -174,7 +174,7 @@ def apply_default_docstatus(doctype: str, filters: Any) -> tuple:
 MAX_LINK_SUGGESTIONS = 5
 
 
-def equality_filter_pairs(filters: Any) -> List[tuple]:
+def equality_filter_pairs(filters: Any) -> list[tuple]:
     """(fieldname, value) pairs for filters compared to a single value by equality.
 
     Only these can be checked for existence — an operator like `like` or `in`
@@ -205,7 +205,7 @@ def equality_filter_pairs(filters: Any) -> List[tuple]:
     return pairs
 
 
-def link_filter_targets(doctype: str, filters: Any) -> Dict[str, tuple]:
+def link_filter_targets(doctype: str, filters: Any) -> dict[str, tuple]:
     """Map fieldname -> (target DocType, value) for Link fields filtered by equality."""
     pairs = equality_filter_pairs(filters)
     if not pairs:
@@ -228,7 +228,7 @@ def link_filter_targets(doctype: str, filters: Any) -> Dict[str, tuple]:
     return targets
 
 
-def link_suggestions(target_doctype: str, value: str) -> List[str]:
+def link_suggestions(target_doctype: str, value: str) -> list[str]:
     """Ranked candidate names for an unmatched Link value, via search_link resolution.
 
     Falls back to the first word of a multi-word value, since search_link matches
@@ -255,7 +255,7 @@ def link_suggestions(target_doctype: str, value: str) -> List[str]:
     return []
 
 
-def resolve_unmatched_link_filters(doctype: str, filters: Any) -> Dict[str, Dict[str, Any]]:
+def resolve_unmatched_link_filters(doctype: str, filters: Any) -> dict[str, dict[str, Any]]:
     """Explain a zero-row result caused by Link filter values that match no record.
 
     "No records" and "that entity does not exist" are indistinguishable to a
@@ -294,7 +294,7 @@ def resolve_unmatched_link_filters(doctype: str, filters: Any) -> Dict[str, Dict
     return unresolved
 
 
-def parse_offset(value: Any) -> Optional[int]:
+def parse_offset(value: Any) -> int | None:
     """Return the offset as an int, or None when it is not a whole number."""
     if value is None or value == "":
         return 0
@@ -376,7 +376,7 @@ def resolve_queryable_field(doctype: str, fieldname: Any, restricted: set):
     return df
 
 
-def build_aggregate_specs(doctype: str, aggregates: Any, restricted: set) -> List[Dict[str, str]]:
+def build_aggregate_specs(doctype: str, aggregates: Any, restricted: set) -> list[dict[str, str]]:
     """Validated [{function, field, alias}] for the requested aggregates (count of name by default)."""
     if aggregates is None or aggregates == []:
         aggregates = [{"function": "count", "field": "name"}]
@@ -411,7 +411,7 @@ def build_aggregate_specs(doctype: str, aggregates: Any, restricted: set) -> Lis
     return specs
 
 
-def parse_group_order(order_by: Any, specs: List[Dict[str, str]]) -> Optional[str]:
+def parse_group_order(order_by: Any, specs: list[dict[str, str]]) -> str | None:
     """`order_by` for a grouped query: one aggregate alias plus asc/desc, e.g. "sum_grand_total desc".
 
     Returns the validated clause, or None when no order was asked for. Anything that is not
@@ -438,7 +438,7 @@ def frappe_major_version() -> int:
     return int(frappe.__version__.split(".")[0])
 
 
-def aggregate_query_fields(specs: List[Dict[str, str]], group_by: Optional[str], v16_form: bool) -> list:
+def aggregate_query_fields(specs: list[dict[str, str]], group_by: str | None, v16_form: bool) -> list:
     """The `fields` argument for frappe.get_list: v16 dict form, or the v15 SQL-string form."""
     fields = [group_by] if group_by else []
     for spec in specs:
@@ -461,11 +461,11 @@ def aggregate_value(value: Any) -> Any:
 def run_grouped_query(
     doctype: str,
     filters: Any,
-    group_by: Optional[str],
-    specs: List[Dict[str, str]],
+    group_by: str | None,
+    specs: list[dict[str, str]],
     limit: int,
-    order_by: Optional[str] = None,
-) -> List[Dict[str, Any]]:
+    order_by: str | None = None,
+) -> list[dict[str, Any]]:
     """Grouped totals through frappe.get_list, so User Permissions and sharing still apply.
 
     Frappe v16 rejects SQL functions as strings in `fields`, so v16 gets the dict form and
@@ -600,9 +600,9 @@ class DocumentList(BaseTool):
             "required": ["doctype"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """List documents with filters"""
-        # Called by ToolRegistry.execute_tool. Narrows customer-mode list filters via party_bind.scope_list. Schema: doctype/filters. User instruction: Implement the plan as specified.
+        # Called by ToolRegistry.execute_tool. Narrows customer-mode list filters via party_bind.scope_list. Schema: doctype/filters.
         from lumen_assistant.chat.party_bind import scope_list
 
         doctype = arguments.get("doctype")
@@ -645,7 +645,7 @@ class DocumentList(BaseTool):
         user_role = validation_result["role"]
 
         # SECURITY: Special handling for User DocType - non-admins can only see themselves
-        if doctype == "User" and user_role in ["Assistant User", "Default"]:
+        if doctype == "User" and user_role in ["Lumen User", "Default"]:
             # Filter to only show current user
             if not filters:
                 filters = {}
@@ -676,10 +676,10 @@ class DocumentList(BaseTool):
             return self._execute_grouped(doctype, filters, docstatus_defaulted, user_role, arguments)
 
         try:
-            # Filter sensitive fields from requested fields for Assistant Users
+            # Filter sensitive fields from requested fields for Lumen Users
             from lumen_assistant.core.security_config import ADMIN_ONLY_FIELDS, SENSITIVE_FIELDS
 
-            if user_role == "Assistant User":
+            if user_role == "Lumen User":
                 # Get restricted fields
                 restricted_fields = set()
                 restricted_fields.update(SENSITIVE_FIELDS.get("all_doctypes", []))
@@ -794,8 +794,8 @@ class DocumentList(BaseTool):
         filters: Any,
         docstatus_defaulted: bool,
         user_role: str,
-        arguments: Dict[str, Any],
-    ) -> Dict[str, Any]:
+        arguments: dict[str, Any],
+    ) -> dict[str, Any]:
         """Grouped totals; `fields` and `offset` do not apply."""
         from lumen_assistant.core.security_config import ADMIN_ONLY_FIELDS, get_restricted_fields
 
@@ -817,8 +817,8 @@ class DocumentList(BaseTool):
             }
 
         # get_restricted_fields skips a whole-DocType "*" entry (create/update rely on that), but
-        # the plain path hides every field of such a DocType from an Assistant User, so must this.
-        if user_role == "Assistant User" and ADMIN_ONLY_FIELDS.get(doctype) == "*":
+        # the plain path hides every field of such a DocType from an Lumen User, so must this.
+        if user_role == "Lumen User" and ADMIN_ONLY_FIELDS.get(doctype) == "*":
             return {
                 "success": False,
                 "error": _("Access to {0} is restricted for your role.").format(doctype),

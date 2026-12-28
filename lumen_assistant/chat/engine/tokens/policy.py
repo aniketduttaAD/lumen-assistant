@@ -138,7 +138,7 @@ def skills_index_max_chars() -> int:
     if classic():
         return constants.SKILLS_INDEX_MAX_CHARS
     configured = cint(_get("skills_index_max_chars", 0))
-    return max(1_000, min(12_000, configured)) if configured > 0 else constants.SKILLS_INDEX_MAX_CHARS
+    return max(1_000, min(12_000, configured)) if configured > 0 else 6_000
 
 
 def openrouter_model(tier: str) -> str:

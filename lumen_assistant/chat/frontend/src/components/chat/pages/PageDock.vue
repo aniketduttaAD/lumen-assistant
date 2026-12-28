@@ -87,7 +87,7 @@ function onShare(text) {
 	min-width: 420px;
 	height: 100%;
 	overflow: hidden;
-	border-left: 1px solid var(--ql-border);
+	border-left: 1px solid var(--lumen-border);
 }
 .page-dock-panel {
 	flex: 1;
@@ -103,7 +103,7 @@ function onShare(text) {
 		border-left: none;
 		padding-top: env(safe-area-inset-top, 0px);
 		padding-bottom: env(safe-area-inset-bottom, 0px);
-		background: var(--ql-surface);
+		background: var(--lumen-surface);
 	}
 }
 </style>

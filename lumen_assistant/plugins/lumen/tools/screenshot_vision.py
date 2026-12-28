@@ -27,7 +27,7 @@ from typing import Any, Optional
 import frappe
 
 
-def read_image_content(file_url: str) -> Optional[dict[str, Any]]:
+def read_image_content(file_url: str) -> dict[str, Any] | None:
     """Return ``{"format": "jpeg", "data": "<base64>"}`` or None.
 
     Resolves the File document by URL and uses Frappe's own ``get_full_path``

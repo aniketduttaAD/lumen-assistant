@@ -16,9 +16,6 @@
 
 """
 Send Email Tool — queues email via the site's configured Email Account.
-
-Invoked by AR Workflow email nodes via MCP, ensuring emails originate
-from the client's domain/SMTP rather than the AR platform.
 """
 
 from typing import Any
@@ -27,7 +24,7 @@ import frappe
 from frappe import _, _lt
 
 from lumen_assistant.core.base_tool import BaseTool, one_line
-from lumen_assistant.utils.message_body import as_html_body
+from lumen_assistant.utils.message_body import as_html_body, sanitized_html_body
 
 #: How many recipients the confirmation question names before it says "and N more".
 MAX_LISTED_RECIPIENTS = 5
@@ -143,12 +140,18 @@ class SendEmail(BaseTool):
         if not recipients:
             return {"success": False, "error": _("No valid recipients after filtering")}
 
+        if not frappe.has_permission("Communication", "create"):
+            return {"success": False, "error": _("You are not permitted to send email from this site.")}
+
+        send_as_html = arguments.get("send_as_html", True)
+        body = sanitized_html_body(message) if send_as_html else as_html_body(message)
+
         try:
             frappe.sendmail(
                 recipients=recipients,
                 cc=cc or None,
                 subject=subject,
-                message=as_html_body(message),
+                message=body,
                 delayed=True,
             )
             return {

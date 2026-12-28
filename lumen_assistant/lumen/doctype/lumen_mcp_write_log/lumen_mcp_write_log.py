@@ -2,7 +2,7 @@
 # Copyright (C) 2025-2026 Aniket Dutta
 # AGPL-3.0 License
 
-"""Controller for Lumen MCP Write Log. Called by Frappe on trash. User instruction: Implement the plan as specified."""
+"""Controller for Lumen MCP Write Log. Called by Frappe on trash. """
 
 import frappe
 from frappe import _

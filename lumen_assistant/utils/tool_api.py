@@ -25,7 +25,7 @@ Security: All methods maintain permission checks, read-only constraints,
 and user context management.
 """
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 import frappe
 
@@ -64,7 +64,7 @@ class LumenToolAPI:
 
     # ========== REPORT OPERATIONS ==========
 
-    def list_reports(self, module: Optional[str] = None, report_type: Optional[str] = None) -> Dict[str, Any]:
+    def list_reports(self, module: str | None = None, report_type: str | None = None) -> dict[str, Any]:
         """
         Get list of available reports (permission-filtered).
 
@@ -88,7 +88,7 @@ class LumenToolAPI:
         self._ensure_report_tools()
         return self._report_tools.list_reports(module, report_type)
 
-    def get_report_info(self, report_name: str) -> Dict[str, Any]:
+    def get_report_info(self, report_name: str) -> dict[str, Any]:
         """
         Get report metadata and requirements BEFORE executing.
 
@@ -122,8 +122,8 @@ class LumenToolAPI:
         return self._report_tools.get_report_columns(report_name)
 
     def generate_report(
-        self, report_name: str, filters: Optional[Dict[str, Any]] = None, format: str = "json"
-    ) -> Dict[str, Any]:
+        self, report_name: str, filters: dict[str, Any] | None = None, format: str = "json"
+    ) -> dict[str, Any]:
         """
         Execute a Frappe report with automatic prepared report handling.
 
@@ -177,7 +177,7 @@ class LumenToolAPI:
 
     # ========== DOCUMENT OPERATIONS ==========
 
-    def get_document(self, doctype: str, name: str) -> Dict[str, Any]:
+    def get_document(self, doctype: str, name: str) -> dict[str, Any]:
         """
         Get a single document by name (permission-checked).
 
@@ -212,12 +212,12 @@ class LumenToolAPI:
     def get_documents(
         self,
         doctype: str,
-        filters: Optional[Dict[str, Any]] = None,
-        fields: Optional[List[Any]] = None,
+        filters: dict[str, Any] | None = None,
+        fields: list[Any] | None = None,
         limit: int = 100,
-        order_by: Optional[str] = None,
-        group_by: Optional[str] = None,
-    ) -> Dict[str, Any]:
+        order_by: str | None = None,
+        group_by: str | None = None,
+    ) -> dict[str, Any]:
         """
         Get multiple documents with filters (permission-checked).
 
@@ -279,7 +279,7 @@ class LumenToolAPI:
 
     # ========== SEARCH OPERATIONS ==========
 
-    def search(self, query: str, doctype: Optional[str] = None, limit: int = 20) -> Dict[str, Any]:
+    def search(self, query: str, doctype: str | None = None, limit: int = 20) -> dict[str, Any]:
         """
         Search across Frappe (permission-checked).
 
@@ -325,7 +325,7 @@ class LumenToolAPI:
 
     # ========== METADATA OPERATIONS ==========
 
-    def get_doctype_info(self, doctype: str) -> Dict[str, Any]:
+    def get_doctype_info(self, doctype: str) -> dict[str, Any]:
         """
         Get metadata about a doctype (fields, links, permissions).
 
@@ -386,14 +386,14 @@ class LumenToolAPI:
     def list_documents(
         self,
         doctype: str,
-        filters: Optional[Dict[str, Any]] = None,
-        fields: Optional[List[str]] = None,
-        limit: Optional[int] = None,
-        offset: Optional[int] = None,
-        order_by: Optional[str] = None,
-        group_by: Optional[str] = None,
-        aggregate: Optional[List[Dict[str, Any]]] = None,
-    ) -> Dict[str, Any]:
+        filters: dict[str, Any] | None = None,
+        fields: list[str] | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+        order_by: str | None = None,
+        group_by: str | None = None,
+        aggregate: list[dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
         """
         Same as the list_documents MCP tool (docstatus default, paging, group_by/aggregate).
 
@@ -416,11 +416,11 @@ class LumenToolAPI:
 
     def report_list(
         self,
-        query: Optional[str] = None,
-        limit: Optional[int] = None,
-        module: Optional[str] = None,
-        report_type: Optional[str] = None,
-    ) -> Dict[str, Any]:
+        query: str | None = None,
+        limit: int | None = None,
+        module: str | None = None,
+        report_type: str | None = None,
+    ) -> dict[str, Any]:
         """
         Same as the report_list MCP tool: find a report by `query`, or filter by module/type.
 
@@ -436,10 +436,10 @@ class LumenToolAPI:
     def report_requirements(
         self,
         report_name: str,
-        include_metadata: Optional[bool] = None,
-        include_columns: Optional[bool] = None,
-        include_filters: Optional[bool] = None,
-    ) -> Dict[str, Any]:
+        include_metadata: bool | None = None,
+        include_columns: bool | None = None,
+        include_filters: bool | None = None,
+    ) -> dict[str, Any]:
         """
         Same as the report_requirements MCP tool: filters and columns a report needs.
 
@@ -459,11 +459,11 @@ class LumenToolAPI:
     def search_documents(
         self,
         query: str,
-        doctype: Optional[str] = None,
-        purpose: Optional[str] = None,
-        filters: Optional[Dict[str, Any]] = None,
-        limit: Optional[int] = None,
-    ) -> Dict[str, Any]:
+        doctype: str | None = None,
+        purpose: str | None = None,
+        filters: dict[str, Any] | None = None,
+        limit: int | None = None,
+    ) -> dict[str, Any]:
         """
         Same as the search_documents MCP tool.
 
@@ -479,7 +479,7 @@ class LumenToolAPI:
     # ========== INTERNAL HELPERS ==========
 
     @staticmethod
-    def _run_mcp_tool(tool_class, **arguments) -> Dict[str, Any]:
+    def _run_mcp_tool(tool_class, **arguments) -> dict[str, Any]:
         """Run an MCP tool with only the arguments the caller passed (None = use the tool default)."""
         try:
             return tool_class().execute({k: v for k, v in arguments.items() if v is not None})

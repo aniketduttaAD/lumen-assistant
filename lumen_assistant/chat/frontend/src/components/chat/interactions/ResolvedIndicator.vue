@@ -86,7 +86,7 @@ const label = computed(() => {
 	flex-shrink: 0;
 	width: 0.875rem;
 	height: 0.875rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .resolved-icon svg {
@@ -97,7 +97,7 @@ const label = computed(() => {
 .resolved-label {
 	font-size: 12.5px;
 	line-height: 1.4;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 	min-width: 0;
 	overflow-wrap: anywhere;
 }
@@ -108,7 +108,7 @@ const label = computed(() => {
 
 /* The action reads as plain text; only the verb carries the outcome's colour. */
 .resolved-subject {
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 
 /* Positive resolutions — teal check + label */
@@ -116,30 +116,30 @@ const label = computed(() => {
 .resolved-trusted .resolved-icon,
 .resolved-answered .resolved-icon,
 .resolved-resolved .resolved-icon {
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 }
 
 .resolved-approved .resolved-verb,
 .resolved-trusted .resolved-verb,
 .resolved-answered .resolved-verb,
 .resolved-resolved .resolved-verb {
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 }
 
 /* Rejected — danger treatment */
 .resolved-rejected .resolved-icon,
 .resolved-rejected .resolved-verb {
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 }
 
 /* Neutral terminal states — muted, non-italic for legibility */
 .resolved-expired .resolved-icon,
 .resolved-resolved_elsewhere .resolved-icon {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .resolved-expired .resolved-label,
 .resolved-resolved_elsewhere .resolved-label {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 </style>

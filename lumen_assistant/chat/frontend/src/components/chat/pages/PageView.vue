@@ -225,8 +225,8 @@ defineExpose({ printSnapshot, present });
 	overflow: auto;
 	contain: layout paint;
 	isolation: isolate;
-	border: 1px solid var(--ql-border);
-	border-radius: var(--ql-radius-lg);
+	border: 1px solid var(--lumen-border);
+	border-radius: var(--lumen-radius-lg);
 	background: #fff;
 }
 .page-view-dark {

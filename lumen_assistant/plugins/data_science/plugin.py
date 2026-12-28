@@ -19,7 +19,7 @@ Data Science Plugin for Lumen Assistant.
 Provides Python code execution, data analysis, and visualization tools.
 """
 
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -39,7 +39,7 @@ class DataSciencePlugin(BasePlugin):
     - File processing and AI analysis (PDF, images, CSV, documents)
     """
 
-    def get_info(self) -> Dict[str, Any]:
+    def get_info(self) -> dict[str, Any]:
         """Get plugin information"""
         return {
             "name": "data_science",
@@ -51,7 +51,7 @@ class DataSciencePlugin(BasePlugin):
             "requires_restart": False,
         }
 
-    def get_tools(self) -> List[str]:
+    def get_tools(self) -> list[str]:
         """Get list of tools provided by this plugin"""
         return [
             "run_python_code",
@@ -59,7 +59,7 @@ class DataSciencePlugin(BasePlugin):
             "extract_file_content",  # File content extraction tool
         ]
 
-    def get_tool_packs(self) -> List[ToolPack]:
+    def get_tool_packs(self) -> list[ToolPack]:
         # extract_file_content stays in the base set: attachments need it on a plain question.
         return [
             ToolPack(
@@ -70,7 +70,7 @@ class DataSciencePlugin(BasePlugin):
             )
         ]
 
-    def validate_environment(self) -> Tuple[bool, Optional[str]]:
+    def validate_environment(self) -> tuple[bool, str | None]:
         """Validate that required dependencies are available"""
         info = self.get_info()
         dependencies = info["dependencies"]
@@ -93,7 +93,7 @@ class DataSciencePlugin(BasePlugin):
         except Exception as e:
             return False, _("Environment validation failed: {0}").format(str(e))
 
-    def get_capabilities(self) -> Dict[str, Any]:
+    def get_capabilities(self) -> dict[str, Any]:
         """Get plugin capabilities"""
         return {
             "experimental": {

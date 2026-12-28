@@ -143,7 +143,7 @@ onBeforeUnmount(cleanup);
 .coach-hole {
 	position: fixed;
 	border-radius: 12px;
-	box-shadow: 0 0 0 9999px rgba(18, 20, 22, 0.45), 0 0 0 3px var(--ql-gold);
+	box-shadow: 0 0 0 9999px rgba(18, 20, 22, 0.45), 0 0 0 3px var(--lumen-gold);
 	pointer-events: none;
 	transition: all 0.25s ease;
 }
@@ -151,22 +151,22 @@ onBeforeUnmount(cleanup);
 	position: fixed;
 	padding: 13px 14px;
 	border-radius: 12px;
-	background: var(--ql-surface);
-	color: var(--ql-text);
+	background: var(--lumen-surface);
+	color: var(--lumen-text);
 	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
 }
 .coach-card h4 { margin: 0 0 3px; font-size: 14px; }
-.coach-card p { margin: 0; font-size: 13px; color: var(--ql-text-secondary); }
+.coach-card p { margin: 0; font-size: 13px; color: var(--lumen-text-secondary); }
 .coach-foot {
 	display: flex; justify-content: space-between; align-items: center; gap: 8px;
-	margin-top: 10px; font-size: 12px; color: var(--ql-text-muted);
+	margin-top: 10px; font-size: 12px; color: var(--lumen-text-muted);
 }
 .coach-skip { border: 0; background: none; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font-size: 12px; }
 .coach-next {
 	padding: 6px 14px; border: 0; border-radius: 9px; cursor: pointer;
-	background: var(--ql-text); color: var(--ql-bg); font-size: 13px; font-weight: 600;
+	background: var(--lumen-text); color: var(--lumen-bg); font-size: 13px; font-weight: 600;
 }
-.coach-next:focus-visible, .coach-skip:focus-visible { outline: 2px solid var(--ql-accent); outline-offset: 2px; }
+.coach-next:focus-visible, .coach-skip:focus-visible { outline: 2px solid var(--lumen-accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
 	.coach-hole { transition: none; }
 }

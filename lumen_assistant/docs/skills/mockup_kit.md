@@ -74,11 +74,11 @@ frappe.db.get_list("Sales Invoice", {
 });
 ```
 
-For figures a report already computes, read the report with `lumen.report(name, filters)` and chart its rows or period columns instead of recomputing them (`get_skill("page-reports")`).
+For figures a report already computes, read the report with `lumen.report(name, filters)` and chart its rows or period columns instead of recomputing them (`load_skill("page-reports")`).
 
 ## Pages people type into
 
-A page can let people type into records with the page tools. They work in Desk, beside the chat and on a personal page, so use them for anything people edit on a page, never `frappe.ui` dialogs, `frappe.prompt` or a hand-built form. The records belong in a doctype (`get_skill("lumen-page")`); the tools only show and save them.
+A page can let people type into records with the page tools. They work in Desk, beside the chat and on a personal page, so use them for anything people edit on a page, never `frappe.ui` dialogs, `frappe.prompt` or a hand-built form. The records belong in a doctype (`load_skill("lumen-page")`); the tools only show and save them.
 
 **Pages for a meeting.** The user presents a published page with the **Present** button, in Desk or beside the chat: full screen, one `mk-section` at a time, moved with the arrow keys, Esc to leave. Build every page meant for a meeting from `mk-section` blocks, one per screen, each with a short `data-title` such as "Company", "Finance" or "Decathlon". A page without sections presents as one screen.
 
@@ -94,7 +94,7 @@ A page can let people type into records with the page tools. They work in Desk, 
 | `mk-status-done`, `mk-status-pending` | an 8px dot for "filled in" or "still to do"; put a word or `aria-label` beside it |
 
 - **`lumen.canWrite(doctype, name)`** resolves `true` when the viewer may change the record. It only decides whether to show edit controls; the server checks every save.
-- **`lumen.hasRole(role)`** resolves `true` when the viewer holds `role`, asking once per page run. Use it for `canEdit` on a unit's record, from the unit's `editor_role` (`get_skill("lumen-page")`); the record's Server Script still decides every save.
+- **`lumen.hasRole(role)`** resolves `true` when the viewer holds `role`, asking once per page run. Use it for `canEdit` on a unit's record, from the unit's `editor_role` (`load_skill("lumen-page")`); the record's Server Script still decides every save.
 - **`lumen.updated(doc)`** returns "Updated by … · date" from the record's `modified_by` and `modified`.
 - **`lumen.editList(el, { doctype, name, table, columns, canEdit, emptyText })`** shows the record's child table `table` as a list and, for someone who may change the record, an Edit button to edit, add and remove rows. Each column is `{ fieldname, label, fieldtype }` with `fieldtype` `"Data"`, `"Small Text"` or `"Select"` (give `options`), and `badge: true` to show the value as a severity badge. Save keeps every field the page does not show. If someone else changed the record since the page read it, Frappe refuses the save ("modified after you have opened it"): the rows stay as typed with that reason below them, so tell the user to reload the page. Any other refusal shows the same way. Leave `canEdit` out to ask `lumen.canWrite`. Pass `onSaved(doc)` to hear about each save, with the saved record, for example to refresh a `lumen.updated(doc)` line beside the list. Every list and text on a page shares the record's latest saved time, so two lists on one record both save; a change by someone else is still refused. It resolves `{ reload() }`.
 - **`lumen.editText(el, { doctype, name, fieldname, multiline, canEdit, emptyText })`** does the same for one text field.

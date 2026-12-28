@@ -1,8 +1,16 @@
 <template>
 	<Teleport :to="teleportTarget">
-		<div v-if="open" class="modal-overlay" @click.self="$emit('cancel')">
-			<div class="confirm-modal" :class="{ 'is-destructive': destructive }">
-				<h3 class="confirm-title">{{ title }}</h3>
+		<div v-if="open" class="modal-overlay" @click.self="$emit('cancel')" @keydown.esc="$emit('cancel')">
+			<div
+				ref="dialogEl"
+				class="confirm-modal"
+				:class="{ 'is-destructive': destructive }"
+				role="dialog"
+				aria-modal="true"
+				aria-labelledby="confirm-modal-title"
+				tabindex="-1"
+			>
+				<h3 id="confirm-modal-title" class="confirm-title">{{ title }}</h3>
 				<p v-if="message" class="confirm-text">{{ message }}</p>
 				<p v-if="warning" class="confirm-warning">{{ warning }}</p>
 				<div class="confirm-actions">
@@ -24,11 +32,14 @@
 </template>
 
 <script setup>
+import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { useTeleportTarget } from "@/composables/useTeleportTarget";
 
 const teleportTarget = useTeleportTarget();
+const titleId = computed(() => "confirm-modal-title");
+const dialogEl = ref(null);
 
-defineProps({
+const props = defineProps({
 	open: { type: Boolean, default: false },
 	title: { type: String, required: true },
 	message: { type: String, default: "" },
@@ -40,7 +51,32 @@ defineProps({
 	destructive: { type: Boolean, default: false },
 });
 
-defineEmits(["confirm", "cancel"]);
+const emit = defineEmits(["confirm", "cancel"]);
+
+const handleKeyDown = (event) => {
+	if (event.key === "Escape" && props.open) {
+		event.preventDefault();
+		emit("cancel");
+	}
+};
+
+watch(
+	() => props.open,
+	async (open) => {
+		if (open) {
+			window.addEventListener("keydown", handleKeyDown);
+			await nextTick();
+			dialogEl.value?.focus();
+			return;
+		}
+		window.removeEventListener("keydown", handleKeyDown);
+	},
+	{ immediate: true }
+);
+
+onBeforeUnmount(() => {
+	window.removeEventListener("keydown", handleKeyDown);
+});
 </script>
 
 <style scoped>
@@ -56,8 +92,8 @@ defineEmits(["confirm", "cancel"]);
 }
 
 .confirm-modal {
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.75rem;
 	width: 100%;
 	max-width: 420px;
@@ -68,20 +104,20 @@ defineEmits(["confirm", "cancel"]);
 .confirm-title {
 	font-size: 1.0625rem;
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	margin: 0 0 0.75rem;
 }
 
 .confirm-text {
 	font-size: 0.875rem;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	margin: 0 0 0.5rem;
 	line-height: 1.5;
 }
 
 .confirm-warning {
 	font-size: 0.8125rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	margin: 0.5rem 0 1rem;
 	line-height: 1.5;
 }
@@ -97,16 +133,16 @@ defineEmits(["confirm", "cancel"]);
 	padding: 0.5rem 1rem;
 	font-size: 0.875rem;
 	font-weight: 500;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	background: transparent;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.375rem;
 	cursor: pointer;
 	transition: all 0.15s ease;
 }
 
 .btn-secondary:hover:not(:disabled) {
-	background: var(--ql-subtle);
+	background: var(--lumen-subtle);
 }
 
 .btn-secondary:disabled {
@@ -119,7 +155,7 @@ defineEmits(["confirm", "cancel"]);
 	font-size: 0.875rem;
 	font-weight: 500;
 	color: white;
-	background: var(--ql-accent);
+	background: var(--lumen-accent);
 	border: none;
 	border-radius: 0.375rem;
 	cursor: pointer;
@@ -127,7 +163,7 @@ defineEmits(["confirm", "cancel"]);
 }
 
 .btn-primary:hover:not(:disabled) {
-	background: var(--ql-accent-hover);
+	background: var(--lumen-accent-hover);
 }
 
 .btn-primary.is-destructive {

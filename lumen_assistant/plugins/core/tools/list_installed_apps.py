@@ -4,7 +4,7 @@
 
 """List the apps installed on this site: title, description, version and modules."""
 
-from typing import Any, Dict
+from typing import Any
 
 from lumen_assistant.core.base_tool import BaseTool
 
@@ -24,7 +24,7 @@ class ListInstalledApps(BaseTool):
         self.requires_permission = None
         self.inputSchema = {"type": "object", "properties": {}}
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         from lumen_assistant.chat.engine.app_knowledge import installed_apps
 
         return {"success": True, "apps": installed_apps()}

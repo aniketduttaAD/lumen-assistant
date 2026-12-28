@@ -21,7 +21,7 @@ import re
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -36,16 +36,16 @@ PURPOSES_FILE = Path(__file__).resolve().parents[3] / "data" / "standard_report_
 
 
 @lru_cache(maxsize=1)
-def _standard_purposes() -> Dict[str, str]:
+def _standard_purposes() -> dict[str, str]:
     return json.loads(PURPOSES_FILE.read_text(encoding="utf-8"))
 
 
-def standard_report_purpose(report_name: str) -> Optional[str]:
+def standard_report_purpose(report_name: str) -> str | None:
     """One-line purpose of a standard report, or None when none is recorded."""
     return _standard_purposes().get(report_name)
 
 
-def _score(query_tokens: set, report: Dict[str, Any], purpose: Optional[str]) -> int:
+def _score(query_tokens: set, report: dict[str, Any], purpose: str | None) -> int:
     """A word in the report's name counts double: the name is what the report is about."""
     name_hits = query_tokens & tokens(report.name)
     context = " ".join(part for part in (report.module, report.ref_doctype, purpose) if part)
@@ -53,7 +53,7 @@ def _score(query_tokens: set, report: Dict[str, Any], purpose: Optional[str]) ->
     return 2 * len(name_hits) + len(other_hits)
 
 
-def _mandatory_filters(report_name: str) -> Optional[List[str]]:
+def _mandatory_filters(report_name: str) -> list[str] | None:
     """Filters the report cannot run without.
 
     ``[]`` means the report declares none; ``None`` means unknown (discovery failed or could
@@ -81,11 +81,11 @@ def _clamp_limit(limit: Any) -> int:
         return DEFAULT_LIMIT
 
 
-def _candidate_reports(module: Optional[str]) -> List[Dict[str, Any]]:
+def _candidate_reports(module: str | None) -> list[dict[str, Any]]:
     # Report Builder reports are saved list views that generate_report refuses to run, so they
     # are never offered as an answer. get_list applies the user's read permission on Report
     # before the per-report run check.
-    filters: Dict[str, Any] = {"report_type": ["!=", "Report Builder"]}
+    filters: dict[str, Any] = {"report_type": ["!=", "Report Builder"]}
     if module:
         filters["module"] = module
     return frappe.get_list(
@@ -96,7 +96,7 @@ def _candidate_reports(module: Optional[str]) -> List[Dict[str, Any]]:
     )
 
 
-def search_reports(query: str, module: Optional[str] = None, limit: int = DEFAULT_LIMIT) -> Dict[str, Any]:
+def search_reports(query: str, module: str | None = None, limit: int = DEFAULT_LIMIT) -> dict[str, Any]:
     """Reports the user can run, best match for ``query`` first; custom beats standard on a tie."""
     query_tokens = tokens(query)
     ranked = []
@@ -143,7 +143,7 @@ def search_reports(query: str, module: Optional[str] = None, limit: int = DEFAUL
     return {"success": True, "count": len(results), "reports": results, "hint": hint}
 
 
-def module_summary() -> Dict[str, Any]:
+def module_summary() -> dict[str, Any]:
     """Runnable report count per module: the answer to "what is there?" without every name."""
     counts = Counter(r.module for r in _candidate_reports(None) if can_run_report(r.name))
     return {

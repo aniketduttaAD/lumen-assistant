@@ -8,14 +8,14 @@ def send_lumen_admin_invite():
     Unlike every other managed email in the product, this one is sent by the
     customer's own site to its own admins, not by the SaaS server — so it
     must render with plain frappe.sendmail and never depend on
-    assistant_runtime being installed here.
+    a hosted chat runtime being installed here.
 
     It is deliberately NOT gated on the Lumen Chat gate. `enable_lumen_chat`
     defaults to 0 and nothing enables it during `after_install` — the only
     writer is the `toggle_chat` admin action — so gating this on the gate would
     suppress the email on every install rather than only on BYO-LLM ones. The
     copy instead describes what is true at install time and points at Lumen
-    Settings, which is reachable whether or not chat is on; `/copilot/` raises
+    Settings, which is reachable whether or not chat is on; `/lumen/` raises
     PageDoesNotExistError until an administrator enables chat.
     """
     recipients = _get_system_manager_emails()
@@ -30,7 +30,11 @@ def send_lumen_admin_invite():
                 recipients=[recipient],
                 subject=_("Lumen is installed on your site"),
                 template="lumen_welcome",
-                args={"heading": _("Lumen is installed"), "cta_url": admin_url},
+                args={
+                    "heading": _("Lumen is installed"),
+                    "cta_url": admin_url,
+                    "logo_url": frappe.utils.get_url("/assets/lumen_assistant/images/lumen-icon.png"),
+                },
                 delayed=True,
             )
         except Exception:

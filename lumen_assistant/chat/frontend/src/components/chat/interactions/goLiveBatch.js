@@ -1,6 +1,6 @@
 import { isApprovalInteraction } from "@/stores/chat/interactionRegime";
 
-/** A waiting approval that would put site-customisation code live (AR marks it risk "customisation"). */
+/** A waiting approval that would put site-customisation code live (Lumen Chat marks it risk "customisation"). */
 export function isGoLiveApproval(block) {
 	return (
 		block.type === "interaction" &&

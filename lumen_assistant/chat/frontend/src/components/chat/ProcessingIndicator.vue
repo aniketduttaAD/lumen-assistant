@@ -151,15 +151,15 @@ onUnmounted(() => {
 	align-items: center;
 	gap: 0.5rem;
 	padding: 0.375rem 0.75rem;
-	background: var(--ql-subtle);
-	border: 1px solid var(--ql-border);
+	background: var(--lumen-subtle);
+	border: 1px solid var(--lumen-border);
 	border-radius: 9999px;
 }
 
 .processing-sparkle {
 	width: 0.9375rem;
 	height: 0.9375rem;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	flex-shrink: 0;
 	animation: sparkle-glow 2s ease-in-out infinite;
 }
@@ -167,7 +167,7 @@ onUnmounted(() => {
 .processing-text {
 	font-size: 0.8125rem;
 	font-weight: 500;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 	letter-spacing: -0.005em;
 }
 
@@ -182,7 +182,7 @@ onUnmounted(() => {
 	width: 4px;
 	height: 4px;
 	border-radius: 9999px;
-	background: var(--ql-text-muted);
+	background: var(--lumen-text-muted);
 	animation: dot-bounce 1.2s ease-in-out infinite;
 }
 
@@ -199,7 +199,7 @@ onUnmounted(() => {
 	align-items: center;
 	gap: 0.375rem;
 	font-size: 0.75rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	padding: 0.125rem 0.25rem;
 	line-height: 1.4;
 }

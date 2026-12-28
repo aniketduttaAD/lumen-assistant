@@ -11,10 +11,10 @@
 // liveness check: if no SSE event arrives within this window, the stream is dead.
 //
 // Bumped from 120s → 180s after a one-off freeze during heavy analytics
-// (matplotlib/pandas cold-start). The AR-side heartbeat fires every ~10s, so
+// (matplotlib/pandas cold-start). The Lumen Chat-side heartbeat fires every ~10s, so
 // 180s tolerates ~18 missed heartbeats before declaring the stream dead.
 const STREAM_ACTIVITY_TIMEOUT_MS = 180000; // 180 seconds - reset on each event (including heartbeats)
-// A relay forwards AR's heartbeat every 10 s, so this much silence means events are not reaching
+// A relay forwards Lumen Chat's heartbeat every 10 s, so this much silence means events are not reaching
 // this tab. Ask the server whether the turn still runs: a relay whose worker died leaves its live
 // entry stale after 60 s, and is ended then rather than at the 180 s watchdog.
 export const SILENCE_PROBE_MS = 50000;
@@ -24,7 +24,7 @@ export const SILENCE_REPROBE_MS = 15000;
 
 // A Stop's cancel_stream holds the send queue until it is answered, and for
 // this long at most: baseCall has no timeout, and a hung cancel must not hold
-// the queue forever. Lumen's own AR client and the phone's cancel request both
+// the queue forever. Lumen's own Lumen Chat client and the phone's cancel request both
 // give up after 30 s too.
 export const CANCEL_HOLD_MS = 30000;
 

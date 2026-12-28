@@ -55,7 +55,7 @@ describe("ProcessingCard chronology", () => {
 
 	it("still hides internal tool calls", () => {
 		const wrapper = mountCard([
-			{ ...QUOTE, id: "c9", tool_name: "get_skill", isInternal: true },
+			{ ...QUOTE, id: "c9", tool_name: "load_skill", isInternal: true },
 		]);
 
 		expect(wrapper.findAll(".timeline-label")).toHaveLength(0);
@@ -67,7 +67,7 @@ describe("ProcessingCard with nothing to show", () => {
 	// An openable card whose body is empty reads as a broken control.
 	it("offers no body or chevron when every tool is internal", () => {
 		const wrapper = mountCard([
-			{ ...QUOTE, id: "c9", tool_name: "get_skill", isInternal: true },
+			{ ...QUOTE, id: "c9", tool_name: "load_skill", isInternal: true },
 			{ ...QUOTE, id: "c10", tool_name: "workspace_read_file", isInternal: true },
 		]);
 
@@ -84,7 +84,7 @@ describe("ProcessingCard with nothing to show", () => {
 });
 
 describe("ProcessingCard tool rows", () => {
-	// The Quiet Ledger spec (§3.2) mandates the touched record be emphasized so
+	// The Lumen spec (§3.2) mandates the touched record be emphasized so
 	// the row is scannable; buildTimelineRows computed `target` but both
 	// renderers flattened it back into one undifferentiated string.
 	it("emphasises the record a tool touched", () => {

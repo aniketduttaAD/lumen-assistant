@@ -21,7 +21,8 @@ A field definition is a Custom Field, a Property Setter on a field, or a DocType
 the write changes code that runs for other people.
 """
 
-from typing import Any, Callable, Dict, Iterable, Optional
+from collections.abc import Callable, Iterable
+from typing import Any, Optional
 
 import frappe
 
@@ -54,7 +55,7 @@ def field_code(values: Callable[[str], Any]) -> tuple:
     return (*conditions, html)
 
 
-def _fieldtype(doctype: Any, fieldname: Any) -> Optional[str]:
+def _fieldtype(doctype: Any, fieldname: Any) -> str | None:
     """The fieldtype a DocType's field has after its Custom Fields and Property Setters, or None."""
     if not (isinstance(doctype, str) and doctype and isinstance(fieldname, str) and fieldname):
         return None
@@ -84,13 +85,13 @@ def property_setter_code(values: Callable[[str], Any]) -> bool:
     return False
 
 
-def rows_field_code(rows: Iterable[Dict[str, Any]]) -> Optional[Dict[str, tuple]]:
+def rows_field_code(rows: Iterable[dict[str, Any]]) -> dict[str, tuple] | None:
     """``{fieldname: field_code}`` for the DocType field rows that carry code.
 
     None when a row that carries code has no plain fieldname, or shares it with another such row:
     its code cannot be told apart, so the caller counts it as a change.
     """
-    out: Dict[str, tuple] = {}
+    out: dict[str, tuple] = {}
     for row in rows:
         code = field_code(row.get)
         if not any(code):
@@ -102,7 +103,7 @@ def rows_field_code(rows: Iterable[Dict[str, Any]]) -> Optional[Dict[str, tuple]
     return out
 
 
-def resulting_rows(sent: Any, stored_rows: list) -> Optional[list]:
+def resulting_rows(sent: Any, stored_rows: list) -> list | None:
     """The child rows a table holds once update_document applies ``sent`` to ``stored_rows``.
 
     As ``_apply_child_table_update`` in plugins/core/tools/update_document.py: with no named row
@@ -115,7 +116,7 @@ def resulting_rows(sent: Any, stored_rows: list) -> Optional[list]:
         return None
     if not any(row.get("name") for row in sent):
         return sent
-    by_name: Dict[str, Optional[Dict[str, Any]]] = {row["name"]: dict(row) for row in stored_rows}
+    by_name: dict[str, dict[str, Any] | None] = {row["name"]: dict(row) for row in stored_rows}
     appended = []
     for row in sent:
         name = row.get("name")
@@ -144,7 +145,7 @@ def code_on_doctype(name: str) -> list:
     value (``DocType``, ``Custom Field`` or ``Property Setter``), that record's name, the field and
     property, and the code (``field_code``: an ``eval:`` condition or an HTML field's options).
     """
-    fields: Dict[str, Dict[str, Any]] = {}
+    fields: dict[str, dict[str, Any]] = {}
     for source, rows in (
         ("DocType", _rows("DocField", {"parent": name, "parenttype": "DocType", "parentfield": "fields"})),
         ("Custom Field", _rows("Custom Field", {"dt": name})),
@@ -175,7 +176,7 @@ def code_on_doctype(name: str) -> list:
     entries = []
     for fieldname, field in fields.items():
         code = field_code(field["values"].get)
-        for key, value in zip(_CODE_PROPERTIES, code):
+        for key, value in zip(_CODE_PROPERTIES, code, strict=False):
             if not value:
                 continue
             origin = field["origin"].get(key, ("Property Setter", ""))
@@ -188,5 +189,5 @@ def code_on_doctype(name: str) -> list:
     return entries
 
 
-def _rows(doctype: str, filters: Dict[str, Any]) -> list:
+def _rows(doctype: str, filters: dict[str, Any]) -> list:
     return frappe.get_all(doctype, filters=filters, fields=list(_FIELD_COLUMNS), order_by="idx asc")

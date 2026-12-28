@@ -1,6 +1,6 @@
 # Creating a User
 
-Loaded by Lumen load_skill before a User create. Never set a password; welcome email; duplicate email halt; roles as child rows. No existing skill covers User create. User instruction: Implement the plan as specified.
+Loaded by Lumen load_skill before a User create. Never set a password; welcome email; duplicate email halt; roles as child rows. No existing skill covers User create.
 
 Never set a password. Leave the password empty and send the welcome email so the person sets their own.
 

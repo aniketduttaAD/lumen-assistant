@@ -29,7 +29,7 @@ re-validated through ``frappe.get_list`` before being returned (issue #189).
 """
 
 import re
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -91,7 +91,7 @@ RETURNABLE_FIELDTYPES = {"Data", "Small Text", "Select", "Link", "Read Only"}
 MAX_SEARCH_FIELDS = 5
 
 
-def like_pattern(word: str) -> Optional[str]:
+def like_pattern(word: str) -> str | None:
     """`%word%` for a LIKE filter, where a `%` or `_` the user typed can't match every row; or None.
 
     Frappe 16 passes the value as a parameter, so they are escaped and matched literally. Frappe 15
@@ -113,7 +113,7 @@ def has_link_query(doctype: str) -> bool:
 DEFAULT_LINK_LIMIT = 10
 
 
-def resolve_search_fields(meta) -> List[str]:
+def resolve_search_fields(meta) -> list[str]:
     """Fields to match a text query against, for one DocType.
 
     ``meta.search_fields`` is what the DocType author nominated as searchable and
@@ -148,7 +148,7 @@ def resolve_search_fields(meta) -> List[str]:
     ][:MAX_SEARCH_FIELDS]
 
 
-def returnable_fields(meta, search_fields: List[str]) -> List[str]:
+def returnable_fields(meta, search_fields: list[str]) -> list[str]:
     """``name`` plus the search fields compact enough to include in each row."""
     fields = ["name"]
 
@@ -164,7 +164,7 @@ class SearchTools:
     """Permission-aware search primitives for the search_documents tool."""
 
     @staticmethod
-    def global_search(query: str, limit: int = 20, doctype: Optional[str] = None) -> Dict[str, Any]:
+    def global_search(query: str, limit: int = 20, doctype: str | None = None) -> dict[str, Any]:
         """Full-text search across every DocType the user can read."""
         try:
             query = (query or "").strip()
@@ -213,8 +213,8 @@ class SearchTools:
 
     @staticmethod
     def _indexed_global_search(
-        query: str, limit: int, doctype: Optional[str] = None
-    ) -> Tuple[List[Dict[str, Any]], bool]:
+        query: str, limit: int, doctype: str | None = None
+    ) -> tuple[list[dict[str, Any]], bool]:
         """Hits from the __global_search index, re-checked for row-level access.
 
         Returns (results, index_hit). ``index_hit`` says whether the index matched
@@ -238,8 +238,8 @@ class SearchTools:
 
     @staticmethod
     def _filter_by_row_permissions(
-        hits: List[Dict[str, Any]], query: str = "", limit: int = 20
-    ) -> List[Dict[str, Any]]:
+        hits: list[dict[str, Any]], query: str = "", limit: int = 20
+    ) -> list[dict[str, Any]]:
         """Drop indexed hits the user cannot actually read.
 
         ``frappe.utils.global_search.search`` intersects with DocType-level read
@@ -248,13 +248,13 @@ class SearchTools:
         row-level permissions (issue #189). Anything that cannot be confirmed
         readable is dropped rather than assumed safe.
         """
-        wanted: Dict[str, set] = {}
+        wanted: dict[str, set] = {}
         for hit in hits:
             doctype, name = hit.get("doctype"), hit.get("name")
             if doctype and name:
                 wanted.setdefault(doctype, set()).add(name)
 
-        permitted: Dict[str, set] = {}
+        permitted: dict[str, set] = {}
         for doctype, names in wanted.items():
             try:
                 rows = frappe.get_list(
@@ -275,7 +275,7 @@ class SearchTools:
         # DocTypes whose index text holds a field this user may not read (#390). Neither that text
         # nor the fact that a record matched can be shown, so they are searched again below,
         # over the fields the user may read.
-        blind: Dict[str, bool] = {}
+        blind: dict[str, bool] = {}
         for hit in hits:
             doctype, name = hit.get("doctype"), hit.get("name")
             key = (doctype, name)
@@ -310,7 +310,7 @@ class SearchTools:
         return results
 
     @staticmethod
-    def _readable_field_search(doctype: str, query: str, limit: int, user_role: str) -> List[Dict[str, Any]]:
+    def _readable_field_search(doctype: str, query: str, limit: int, user_role: str) -> list[dict[str, Any]]:
         """Global-search hits on `doctype` found in, and shown from, only the fields the user may read.
 
         The same fields the index holds (in_global_search, on the record and its rows), less the
@@ -371,8 +371,8 @@ class SearchTools:
 
     @staticmethod
     def _fallback_global_search(
-        query: str, limit: int, doctype: Optional[str] = None
-    ) -> List[Dict[str, Any]]:
+        query: str, limit: int, doctype: str | None = None
+    ) -> list[dict[str, Any]]:
         """Name-substring scan over well-known DocTypes.
 
         Only matches document IDs, so it finds "SINV-0001" but not a customer
@@ -411,8 +411,8 @@ class SearchTools:
 
     @staticmethod
     def search_doctype(
-        doctype: str, query: str, limit: int = 20, filters: Optional[Dict[str, Any]] = None
-    ) -> Dict[str, Any]:
+        doctype: str, query: str, limit: int = 20, filters: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
         """Text search within one DocType, across its declared search fields."""
         try:
             if not doctype:
@@ -478,9 +478,9 @@ class SearchTools:
     def search_link(
         doctype: str,
         query: str,
-        filters: Optional[Dict[str, Any]] = None,
+        filters: dict[str, Any] | None = None,
         limit: int = DEFAULT_LINK_LIMIT,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Resolve valid values for a Link field, autocomplete-style.
 
         Delegates to Frappe's own link search so per-DocType ``standard_queries``
@@ -605,7 +605,7 @@ class SearchTools:
     @staticmethod
     def _readable_link_search(
         meta, query: str, filters, limit: int, user_role: str, hooked: bool = False
-    ) -> List[Dict[str, Any]]:
+    ) -> list[dict[str, Any]]:
         """Frappe's link search over the fields the user may read: `value` and `description` rows.
 
         As in frappe.desk.search.search_widget, disabled records are left out and the text is

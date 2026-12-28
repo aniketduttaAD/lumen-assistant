@@ -8,7 +8,7 @@
 
 """Import Opening Stock Tool: create and submit a checked opening-stock sheet (#33996)."""
 
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -52,7 +52,7 @@ class ImportOpeningStock(BaseTool):
             "required": ["session", "company", "posting_date", "rows", "total_qty", "total_value"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         name = arguments.get("session")
         try:
             session = load_session(name)

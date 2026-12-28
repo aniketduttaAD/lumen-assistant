@@ -2,7 +2,7 @@
 
 ## Overview
 
-Creates how a document looks when printed or saved as a PDF, such as "an invoice with our bank details at the bottom" or "a delivery note without prices". This creates a `Print Format` document. Follow `get_skill("setup-change-protocol")` for the plan, the confirmation and the change log. This skill covers what goes into the record.
+Creates how a document looks when printed or saved as a PDF, such as "an invoice with our bank details at the bottom" or "a delivery note without prices". This creates a `Print Format` document. Follow `load_skill("setup-change-protocol")` for the plan, the confirmation and the change log. This skill covers what goes into the record.
 
 **Who can do this:** Frappe's normal permissions apply, so anyone allowed to create print formats can. If the write is refused, relay the error in plain words. Do not turn someone away because they are not a System Manager.
 

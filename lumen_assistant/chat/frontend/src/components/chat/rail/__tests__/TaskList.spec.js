@@ -63,7 +63,7 @@ describe("TaskList", () => {
 
 // Live-bug repro: the model closes each task as it goes, but the FINAL task is
 // the "answer the user" step — it flips to `running`, the answer streams, and
-// nothing ever closes it. AR deliberately never fakes it to `done`
+// nothing ever closes it. Lumen Chat deliberately never fakes it to `done`
 // (streaming.py:783-797 "running stays running"), so the rail kept rendering a
 // spinning glyph forever, including after a reload. The widget never had this
 // bug because it collapses the plan on plan_complete.
@@ -189,10 +189,10 @@ describe("TaskList bare", () => {
 });
 
 // Live-bug repro (Lumen Chat Message MSG-2026-10828, aborted=1): Stop ends the
-// stream ~0.1 s after the click, but AR marks the delegated helpers skipped
+// stream ~0.1 s after the click, but Lumen Chat marks the delegated helpers skipped
 // ~0.8 s later — after Lumen stopped listening. The persisted plan keeps three
 // rows `running` and two `pending`, so the rail read as unfinished/pending work
-// with no sign the user stopped it. AR never fakes a status; the client gives
+// with no sign the user stopped it. Lumen Chat never fakes a status; the client gives
 // the stopped turn its own terminal presentation.
 describe("TaskList on a stopped turn", () => {
 	const STOPPED = [
@@ -215,7 +215,7 @@ describe("TaskList on a stopped turn", () => {
 			expect(row.classes()).not.toContain("is-running");
 			expect(row.classes()).not.toContain("is-unfinished");
 			expect(row.classes()).not.toContain("is-pending");
-			expect(row.find(".glyph").text()).toBe("⊘");
+			expect(row.find(".glyph svg").exists()).toBe(true);
 			expect(row.find(".note").text()).toBe("Stopped");
 		}
 	});

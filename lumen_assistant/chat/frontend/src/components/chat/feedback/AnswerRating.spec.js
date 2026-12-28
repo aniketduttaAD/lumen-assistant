@@ -31,7 +31,7 @@ describe("AnswerRating", () => {
 	beforeEach(() => {
 		setActivePinia(createPinia());
 		vi.clearAllMocks();
-		// production: the capabilities endpoint passes through AR's feedback_v2 block.
+		// production: the capabilities endpoint passes through Lumen Chat's feedback_v2 block.
 		useUserStore().capabilities = { feedback_v2: true };
 	});
 

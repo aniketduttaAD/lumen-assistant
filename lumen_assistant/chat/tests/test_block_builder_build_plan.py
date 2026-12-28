@@ -13,7 +13,7 @@ from lumen_assistant.tests.base_test import BaseAssistantTest
 
 TOOL_ID = "toolu_plan"
 PLAN_ID = "a" * 32
-# The interrupt AR raises from propose_build_plan (assistant_runtime/agent/build_plan.py).
+# The interrupt Lumen Chat raises from propose_build_plan (the Lumen chat engine/agent/build_plan.py).
 PLAN_INTERRUPT = {
     "id": "int-plan",
     "name": "propose_build_plan",

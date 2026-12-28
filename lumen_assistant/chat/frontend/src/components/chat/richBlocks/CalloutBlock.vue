@@ -161,12 +161,12 @@ const renderedBody = computed(() => {
 
 /* Info - Teal (brand/info color) */
 .callout-info {
-	background: var(--ql-accent-soft);
-	border-color: color-mix(in srgb, var(--ql-accent) 35%, transparent);
-	color: var(--ql-accent-hover);
+	background: var(--lumen-accent-soft);
+	border-color: color-mix(in srgb, var(--lumen-accent) 35%, transparent);
+	color: var(--lumen-accent-hover);
 }
 .callout-info .callout-icon {
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 }
 
 /* Warning - Amber */

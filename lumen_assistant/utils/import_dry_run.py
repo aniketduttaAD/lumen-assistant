@@ -26,8 +26,9 @@ import importlib
 import json
 import re
 import threading
+from collections.abc import Iterable
 from contextlib import contextmanager
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Optional
 
 import frappe
 import frappe.realtime
@@ -221,7 +222,7 @@ def check_can_run(session) -> None:
         )
 
 
-def unsafe_reason(doctype: str) -> Optional[str]:
+def unsafe_reason(doctype: str) -> str | None:
     if doctype in UNSAFE_DOCTYPES:
         return _(UNSAFE_DOCTYPES[doctype])
     if doctype in (frappe.conf.get("lumen_dry_run_unsafe_doctypes") or []):
@@ -229,7 +230,7 @@ def unsafe_reason(doctype: str) -> Optional[str]:
     return None
 
 
-def link_site_file(session, file_doc, sheet_url: Optional[str] = None) -> None:
+def link_site_file(session, file_doc, sheet_url: str | None = None) -> None:
     """Give a session whose file stayed in the chat the same file, uploaded to the site; or a
     corrected one, as the failed-rows file came back (#33994), or a fresh copy of its Google
     Sheet (#34006): the same columns, perhaps with the ones that file added after them, which
@@ -362,12 +363,12 @@ def check_running() -> str:
     )
 
 
-def column_to_field_map(session) -> Dict[str, str]:
+def column_to_field_map(session) -> dict[str, str]:
     options = frappe.parse_json(session.template_options or "{}") or {}
     return dict(options.get("column_to_field_map") or {})
 
 
-def _session_columns(session) -> List[str]:
+def _session_columns(session) -> list[str]:
     for sheet in frappe.parse_json(session.sheets or "[]") or []:
         if sheet.get("name") == session.sheet:
             return [str(c) for c in sheet.get("columns") or []]
@@ -420,7 +421,7 @@ def _progress(state: str, done: int, total: int) -> str:
 # -- the dry run -----------------------------------------------------------------------
 
 
-def run(session_name: str, commit_progress: bool = False, in_background: bool = False) -> Dict[str, Any]:
+def run(session_name: str, commit_progress: bool = False, in_background: bool = False) -> dict[str, Any]:
     """Check every row of the session's file. Stores the result on the session and
     returns the summary, with up to three example rows per group for the model.
     ``in_background``: the caller is already a background job (a plan's), so a file of more than
@@ -486,7 +487,7 @@ def commit_progress_now() -> None:
     frappe.db.commit()  # nosemgrep: frappe-manual-commit — the check job's own transaction
 
 
-def only_mapped(column_map: Dict[str, str], width: int) -> Dict[str, str]:
+def only_mapped(column_map: dict[str, str], width: int) -> dict[str, str]:
     """``column_map`` with every one of ``width`` columns it doesn't map set to Don't Import.
     Data Import maps a column it isn't told about by its header, so a column the user left
     unmapped would otherwise be checked and imported anyway."""
@@ -497,7 +498,7 @@ def only_mapped(column_map: Dict[str, str], width: int) -> Dict[str, str]:
     return out
 
 
-def unique_headers(header: List[Any]) -> List[str]:
+def unique_headers(header: list[Any]) -> list[str]:
     """The heading row with a repeated heading made unique ("Name", "Name (2)"): Data Import
     skips a column whose heading it has seen, even one mapped by its position. Positions, and
     so the mapping, are unchanged."""
@@ -584,16 +585,16 @@ class _SessionImporter(Importer):
         return result[0] if isinstance(result, tuple) else result
 
 
-def _filled(values) -> List[str]:
+def _filled(values) -> list[str]:
     """A file row's filled cells, as text."""
     return [text for text in (cstr(value).strip() for value in values or []) if text]
 
 
-def _value_warnings(header, doctype: str) -> Dict[int, List[Dict[str, Any]]]:
+def _value_warnings(header, doctype: str) -> dict[int, list[dict[str, Any]]]:
     """Row number → the warnings Frappe 15 gives a row for a Link or Select value it can't use.
     Frappe 16 gives them once per column instead, with its rows (Column.invalid_value_items), and
     keeps the value in the parsed record. Empty on Frappe 15, whose rows carry their own."""
-    out: Dict[int, List[Dict[str, Any]]] = {}
+    out: dict[int, list[dict[str, Any]]] = {}
 
     def warn(row_number, column):
         out.setdefault(row_number, []).append(
@@ -617,7 +618,7 @@ def _value_warnings(header, doctype: str) -> Dict[int, List[Dict[str, Any]]]:
         # A tree's parent named by a row of the same file isn't reported, as that row is imported
         # first. Frappe 15 reports it, and the check passes it only once that row is ready: so here.
         missing = {}
-        for value, row_number in zip(column.column_values, column.value_row_numbers):
+        for value, row_number in zip(column.column_values, column.value_row_numbers, strict=False):
             value = cstr(value).strip()
             if value in in_file:
                 missing.setdefault(value, []).append(row_number)
@@ -631,16 +632,16 @@ def _value_warnings(header, doctype: str) -> Dict[int, List[Dict[str, Any]]]:
     return out
 
 
-def _field_key(warning: Dict[str, Any]) -> Tuple[Any, Any]:
+def _field_key(warning: dict[str, Any]) -> tuple[Any, Any]:
     field = warning["field"]
     return field.get("fieldname"), field.get("parent")
 
 
-def _provider_warnings(importer, import_file) -> Dict[Optional[int], List[Dict[str, Any]]]:
+def _provider_warnings(importer, import_file) -> dict[int | None, list[dict[str, Any]]]:
     """Row number (None for the whole file) → what the DocType's import provider (Frappe 16)
     finds wrong with the file. Data Import refuses to start while any is not "info"."""
     provider = getattr(importer, "provider", None)
-    out: Dict[Optional[int], List[Dict[str, Any]]] = {}
+    out: dict[int | None, list[dict[str, Any]]] = {}
     for warning in (provider.validate(import_file) or []) if provider else []:
         if warning.get("type") != "info":
             row = warning.get("row")
@@ -667,10 +668,10 @@ class _Checker:
         # without the company's abbreviation): None where Data Import doesn't.
         self.alias_field = getattr(header, "tree_alias_field", None)
         self.key_df = _key_field(session, header)
-        self.seen_keys: Dict[str, int] = {}
+        self.seen_keys: dict[str, int] = {}
         # The field ERPNext names the record after, by a setting (#34398): a repeat in the file fails
         self.named_df = None if self.key_df else _named_field(session, header)
-        self.seen_named: Dict[str, int] = {}
+        self.seen_named: dict[str, int] = {}
         # The title field, when it isn't the key: rows sharing its value are a warning, not a failure
         self.title_df = _title_field(session, header, self.key_df or self.named_df)
         # A new record's mapped fields it can't be saved without: blank, the row is its own group
@@ -679,21 +680,21 @@ class _Checker:
         self.party_gaps = (
             _party_gaps(session, header) if self.import_type == INSERT and matches is None else []
         )
-        self.seen_titles: Dict[str, int] = {}
-        self.shared_rows: List[int] = []
-        self.groups: Dict[Tuple, Dict[str, Any]] = {}
-        self.rows: List[Dict[str, Any]] = []
+        self.seen_titles: dict[str, int] = {}
+        self.shared_rows: list[int] = []
+        self.groups: dict[tuple, dict[str, Any]] = {}
+        self.rows: list[dict[str, Any]] = []
         self.matches = matches  # None unless updating on match fields: row → matching records
-        self.seen_records: Dict[str, int] = {}
+        self.seen_records: dict[str, int] = {}
         # A row may link to a record a row higher up the file creates (a tree's parent): Data
         # Import is run a level at a time for such a file (import_run), so that link is no problem.
         self.self_links = _self_links(self.doctype) if self.import_type == INSERT and matches is None else []
         # Casefolded name (and title, where Data Import takes one) → the ready row that creates it
-        self.planned: Dict[str, Dict[str, Any]] = {}
+        self.planned: dict[str, dict[str, Any]] = {}
         # In a migration plan: DocType → casefolded name → the earlier file (or the plan) that creates
         # it, and the same for the files imported after this one (import_plan).
-        self.coming: Dict[str, Dict[str, str]] = coming or {}
-        self.later: Dict[str, Dict[str, str]] = later or {}
+        self.coming: dict[str, dict[str, str]] = coming or {}
+        self.later: dict[str, dict[str, str]] = later or {}
         # Fields an old ID column is mapped to (#34244): a value left in them is an ID not imported yet
         self.translated = import_keys.translated_fields(session)
         self.preview = {"records_changing": 0, "fields_changing": 0, "by_field": {}, "samples": []}
@@ -718,7 +719,7 @@ class _Checker:
         if all(len(_filled(lines[n].data)) == 1 for n in last):
             self.footer_rows = set(last)
 
-    def _summary_problem(self, payload) -> Optional[Tuple[Tuple, Dict]]:
+    def _summary_problem(self, payload) -> tuple[tuple, dict] | None:
         """A total or footer line of the spreadsheet: its own group, for the user to leave out."""
         if len(payload.rows) != 1:
             return None
@@ -801,13 +802,13 @@ class _Checker:
         self.rows += [{"row": n, "status": "failed", "groups": ids, **extra} for n in row_numbers]
 
     # An update: the row's record, found on the match fields.
-    def _record(self, payload) -> Optional[str]:
+    def _record(self, payload) -> str | None:
         if self.matches is None:
             return None
         names = self.matches.get(payload.rows[0].row_number) or []
         return names[0] if len(names) == 1 else None
 
-    def _match_problems(self, payload) -> List[Tuple[Tuple, Dict]]:
+    def _match_problems(self, payload) -> list[tuple[tuple, dict]]:
         names = self.matches.get(payload.rows[0].row_number) or []
         if len(names) == 1:
             return []
@@ -835,7 +836,7 @@ class _Checker:
             )
         ]
 
-    def _add_to_preview(self, row: int, record: str, changed: List[Dict]) -> None:
+    def _add_to_preview(self, row: int, record: str, changed: list[dict]) -> None:
         self.preview["records_changing"] += 1
         self.preview["fields_changing"] += len(changed)
         for change in changed:
@@ -844,7 +845,7 @@ class _Checker:
             self.preview["samples"].append({"row": row, "record": record, "changes": changed})
 
     # Data Import's own value checks, made while it parsed the rows.
-    def _required_problems(self, payload, flagged=frozenset()) -> List[Tuple[Tuple, Dict]]:
+    def _required_problems(self, payload, flagged=frozenset()) -> list[tuple[tuple, dict]]:
         """A required field, or the one the record is named by, that the row leaves blank (#34537).
         ERPNext can fail on it before Frappe says it is required: naming a Customer strips its
         Customer Name, so a blank one failed as "'NoneType' object has no attribute 'strip'"."""
@@ -865,7 +866,7 @@ class _Checker:
             problems.append(((CAUSE_REQUIRED_MISSING, df.fieldname), info))
         return problems
 
-    def _party_gap_problems(self, flagged=frozenset()) -> List[Tuple[Tuple, Dict]]:
+    def _party_gap_problems(self, flagged=frozenset()) -> list[tuple[tuple, dict]]:
         """A group (or territory) the preset's file has no column for and the site's Settings has no
         default that can hold records: a required value missing, which the user fills in once."""
         problems = []
@@ -888,7 +889,7 @@ class _Checker:
             problems.append(((CAUSE_REQUIRED_MISSING, df.fieldname), info))
         return problems
 
-    def _parse_problems(self, payload, needs=(), from_files=None) -> List[Tuple[Tuple, Dict]]:
+    def _parse_problems(self, payload, needs=(), from_files=None) -> list[tuple[tuple, dict]]:
         problems = []
         planned = {entry[key].casefold() for entry in needs for key in ("name", "alias") if entry.get(key)}
         # The import provider's warnings about the whole file, on the record's first row
@@ -910,7 +911,7 @@ class _Checker:
                 problems.append(self._from_warning(row, warning))
         return problems
 
-    def _from_warning(self, row, warning) -> Tuple[Tuple, Dict]:
+    def _from_warning(self, row, warning) -> tuple[tuple, dict]:
         field = frappe._dict(warning.get("field") or {})
         if not field.fieldname:
             message = strip_html(cstr(warning.get("message")))
@@ -964,13 +965,13 @@ class _Checker:
             and self._value_of(row, field).casefold() in planned
         )
 
-    def _alias(self, payload) -> Optional[str]:
+    def _alias(self, payload) -> str | None:
         """The title a row of a tree may be named by in place of its name (Frappe 16), else None."""
         if not self.alias_field:
             return None
         return cstr(payload.doc.get(self.alias_field)).strip() or None
 
-    def _intended_name(self, payload) -> Optional[str]:
+    def _intended_name(self, payload) -> str | None:
         """The name an insert of this row would give its record, when it is a field of the row."""
         if self.import_type != INSERT or self.matches is not None:
             return None
@@ -984,11 +985,11 @@ class _Checker:
         return None
 
     # Links to records the earlier files of a migration plan create.
-    def _from_earlier_files(self, payload) -> Dict[Tuple[str, str], Dict[str, str]]:
+    def _from_earlier_files(self, payload) -> dict[tuple[str, str], dict[str, str]]:
         """(DocType, casefolded value) → the earlier file of the plan that creates that record and
         the field that links to it, for each of this record's links to one. Read from the rows
         themselves: Data Import leaves a link it found missing out of the record it parsed."""
-        found: Dict[Tuple[str, str], Dict[str, str]] = {}
+        found: dict[tuple[str, str], dict[str, str]] = {}
         if not self.coming:
             return found
         for row in payload.rows:
@@ -1011,7 +1012,7 @@ class _Checker:
     def _put_back(self, payload, doc, from_files) -> None:
         """Put back in ``doc`` the links to records earlier files of the plan create, which Data
         Import's parse left out: on the record, and on each child row they are in."""
-        counters: Dict[str, int] = {}
+        counters: dict[str, int] = {}
         for row in payload.rows:
             for doctype, table_df in self.header.doctypes:
                 indexes = self.header.get_column_indexes(doctype, table_df)
@@ -1033,14 +1034,14 @@ class _Checker:
                     if (df.options, value.casefold()) in from_files:
                         target[df.fieldname] = value
 
-    def _link_key(self, row, warning) -> Optional[Tuple[str, str]]:
+    def _link_key(self, row, warning) -> tuple[str, str] | None:
         field = frappe._dict(warning.get("field") or {})
         if field.fieldtype != "Link":
             return None
         return (field.options, self._value_of(row, field).casefold())
 
     # Links to records rows higher up the file create.
-    def _needs(self, payload) -> List[Dict[str, Any]]:
+    def _needs(self, payload) -> list[dict[str, Any]]:
         """The ready rows higher up the file whose records this row links to, each with the field
         that links. Read from the row itself: Data Import leaves a link it found missing out of
         the record it parsed."""
@@ -1057,7 +1058,7 @@ class _Checker:
         return needs
 
     @staticmethod
-    def _higher_up(needs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    def _higher_up(needs: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """The records of ``needs`` and of the rows they need in turn, the topmost first."""
         ordered, seen = [], set()
 
@@ -1085,7 +1086,7 @@ class _Checker:
                 return cstr(row.data[column.index]).strip()
         return ""
 
-    def _duplicate_problems(self, payload) -> List[Tuple[Tuple, Dict]]:
+    def _duplicate_problems(self, payload) -> list[tuple[tuple, dict]]:
         if self.matches is not None:  # an update: two rows for one record
             record = self._record(payload)
             if not record:
@@ -1121,7 +1122,7 @@ class _Checker:
             return [((CAUSE_ALREADY_EXISTS, self.key_df.fieldname), {**info, "message": message})]
         return []
 
-    def _fetched_problems(self, payload) -> List[Tuple[Tuple, Dict]]:
+    def _fetched_problems(self, payload) -> list[tuple[tuple, dict]]:
         """An update can't change a field Frappe fetches from a linked record (``fetch_from``, not
         ``fetch_if_empty``) while the record has that link set: every save copies the linked
         record's value back, and Data Import would still report the row a success."""
@@ -1173,7 +1174,7 @@ class _Checker:
             )
         return problems
 
-    def _named_duplicate(self, payload) -> List[Tuple[Tuple, Dict]]:
+    def _named_duplicate(self, payload) -> list[tuple[tuple, dict]]:
         """A row repeating an earlier row's value of the field ERPNext names the record after
         (named_df). The import would refuse the second record of that name, but the check rolls
         each row back, so its insert can't see the first (#34398). One already in ERPNext is
@@ -1207,7 +1208,7 @@ class _Checker:
         ):
             self.shared_rows.append(row)
 
-    def shared_warnings(self) -> List[Dict[str, Any]]:
+    def shared_warnings(self) -> list[dict[str, Any]]:
         """The warning for the rows that share their title with another record, if any."""
         if not self.shared_rows:
             return []
@@ -1230,7 +1231,7 @@ class _Checker:
     # The real insert (or update), rolled back. Returns the problems and the name it created.
     def _insert_problems(
         self, payload, needs=(), from_files=None
-    ) -> Tuple[List[Tuple[Tuple, Dict]], Optional[str]]:
+    ) -> tuple[list[tuple[tuple, dict]], str | None]:
         doc = frappe._dict(copy.deepcopy(_with_links(payload.doc, needs)))
         with own_messages(), held_back():
             frappe.db.savepoint(SAVEPOINT)
@@ -1265,7 +1266,7 @@ class _Checker:
             finally:
                 frappe.db.rollback(save_point=SAVEPOINT)
 
-    def _group(self, key: Tuple, info: Dict, payload) -> str:
+    def _group(self, key: tuple, info: dict, payload) -> str:
         group = self.groups.get(key)
         if not group:
             group = {"id": self._group_id(key), **info, "count": 0, "rows": []}
@@ -1285,7 +1286,7 @@ class _Checker:
             group["rows"].append(row.row_number)
         return group["id"]
 
-    def _group_id(self, key: Tuple) -> str:
+    def _group_id(self, key: tuple) -> str:
         """The same failure gets the same id in every check, so a fix picked from an earlier
         reply still finds its rows, and is refused once they no longer fail."""
         digest = hashlib.sha256(json.dumps(key, default=str).encode()).hexdigest()
@@ -1347,7 +1348,7 @@ NAMED_BY_SETTING = {
 }
 
 
-def _name_field(doctype: str) -> Optional[str]:
+def _name_field(doctype: str) -> str | None:
     """The field whose value a new ``doctype`` record is named by, if it is named by one. The
     setting is read as the controller reads it, from the global default, as _named_field does."""
     autoname = get_autoname_field(doctype)
@@ -1359,7 +1360,7 @@ def _name_field(doctype: str) -> Optional[str]:
     return None
 
 
-def _required_fields(session, header) -> List[Tuple[Any, int]]:
+def _required_fields(session, header) -> list[tuple[Any, int]]:
     """The mapped fields a new record can't be saved without, each with its column: required with
     no default, and the one it is named by (#34537)."""
     named = _name_field(session.target_doctype)
@@ -1383,7 +1384,7 @@ PARTY_DEFAULTS = {
 }
 
 
-def _party_gaps(session, header) -> List[Any]:
+def _party_gaps(session, header) -> list[Any]:
     """The group and territory fields of a preset's new Customers or Suppliers that nothing will
     fill. A preset (a Tally ledgers export) brings no such column, so each record takes the site's
     default (what a new record gets: frappe.db.get_default); where there is none the record is saved
@@ -1417,7 +1418,7 @@ def _party_gaps(session, header) -> List[Any]:
     return gaps
 
 
-def refusal(e: Exception) -> Tuple[str, str]:
+def refusal(e: Exception) -> tuple[str, str]:
     """(kind, message) of a row ERPNext refused: its message, or for an internal error (a Python
     exception, not a message for the user) a plain sentence (#34537). The full error goes to the server log now, and to the Error Log once the check has
     stored its result (log_internal_errors): the row's savepoint is rolled back after, with
@@ -1446,18 +1447,18 @@ def log_internal_errors() -> None:
             logged[key] = None
 
 
-def _with_links(doc, needs) -> Dict[str, Any]:
+def _with_links(doc, needs) -> dict[str, Any]:
     """``doc`` with the links to records rows higher up the file create put back in."""
     return {**doc, **{entry["field"]: entry["name"] for entry in needs}}
 
 
-def _self_links(doctype: str) -> List[str]:
+def _self_links(doctype: str) -> list[str]:
     """The fields of ``doctype`` that link to ``doctype`` itself, as a tree's parent does."""
     meta = frappe.get_meta(doctype)
     return [df.fieldname for df in meta.fields if df.fieldtype == "Link" and df.options == doctype]
 
 
-def _mapped_fields(session, header) -> Dict[str, Any]:
+def _mapped_fields(session, header) -> dict[str, Any]:
     return {
         column.df.fieldname: column.df
         for column in header.columns
@@ -1497,7 +1498,7 @@ def _title_field(session, header, key_df):
 _TEMPORARY_NAME = re.compile(r"\bnew-[a-z0-9-]+-[a-z0-9]{6,}\b")
 
 
-def message_texts(entries) -> List[str]:
+def message_texts(entries) -> list[str]:
     """The messages of a message log, Frappe's or a Data Import Log's, as plain text: each entry a
     dict, its JSON, or the text itself. The dry run and the import's failures read them alike."""
     texts = []
@@ -1566,7 +1567,7 @@ SENT_AT_ONCE = {
 _HOLD_LOCK = threading.Lock()
 
 
-def _held_functions() -> List[Tuple[Any, str]]:
+def _held_functions() -> list[tuple[Any, str]]:
     """(owner, name) of every function held_back() holds back, of the modules this site has."""
     held = []
     for owner, name in _HELD_FUNCTIONS:
@@ -1583,7 +1584,7 @@ def _held_functions() -> List[Tuple[Any, str]]:
 class HeldJob:
     """What enqueue gives back while a job is held back: a controller may read its ``id``."""
 
-    def __init__(self, job_id: Optional[str] = None):
+    def __init__(self, job_id: str | None = None):
         self.id = cstr(job_id) if job_id else f"lumen_dry_run_held::{frappe.generate_hash(length=12)}"
 
     def get_id(self) -> str:
@@ -1741,14 +1742,14 @@ def _real_size(rows: int, weight: int, in_background: bool) -> None:
         )
 
 
-def _checking() -> Dict[str, str]:
+def _checking() -> dict[str, str]:
     """Session -> the fingerprint of what this request's check started from."""
     if not hasattr(frappe.local, "lumen_dry_run_checking"):
         frappe.local.lumen_dry_run_checking = {}
     return frappe.local.lumen_dry_run_checking
 
 
-def _store(session_name: str, file_doc, checker: _Checker, total_payloads: int) -> Dict[str, Any]:
+def _store(session_name: str, file_doc, checker: _Checker, total_payloads: int) -> dict[str, Any]:
     # Held until this check commits: a second check of the same file at once (live: Lumen ran two
     # in parallel) waits here, instead of failing with "Document has been modified".
     frappe.db.get_value(SESSION_DOCTYPE, session_name, "name", for_update=True)
@@ -1805,7 +1806,7 @@ def _no_changes(problems) -> bool:
     return len(problems) == 1 and problems[0][1].get("message") == _("No changes to update")
 
 
-def message_pattern(message: str, values: Iterable[Any]) -> Tuple[str, List[str]]:
+def message_pattern(message: str, values: Iterable[Any]) -> tuple[str, list[str]]:
     """``message`` as every row gets it, and the values it quoted (#34407). ERPNext's refusals
     quote the value they refused ("x@ is not a valid Email Address", "Row #3: ..."), so 400 rows
     with 400 bad values would be 400 groups. The row's own values of three characters or more,
@@ -1824,7 +1825,7 @@ def message_pattern(message: str, values: Iterable[Any]) -> Tuple[str, List[str]
     return re.sub(r"(Row\s*#?\s*)\d+", rf"\g<1>{QUOTED}", text), found
 
 
-def _values_of(doc: Any) -> List[str]:
+def _values_of(doc: Any) -> list[str]:
     """Every value in ``doc`` as text: given the file's rows, what the user wrote, never a default
     Frappe filled in (#34407)."""
     if isinstance(doc, dict):
@@ -1834,13 +1835,13 @@ def _values_of(doc: Any) -> List[str]:
     return [cstr(doc)] if doc not in (None, "") else []
 
 
-def _summary_group(group: Dict[str, Any]) -> Dict[str, Any]:
+def _summary_group(group: dict[str, Any]) -> dict[str, Any]:
     out = {k: v for k, v in group.items() if k != "rows"}
     out["example_rows"] = group["rows"][:EXAMPLES_PER_GROUP]
     return out
 
 
-def headline(summary: Dict[str, Any]) -> str:
+def headline(summary: dict[str, Any]) -> str:
     text = _("{0} rows ready, {1} would fail").format(summary["ready"], summary["failed"])
     if summary.get("excluded"):
         text += _(", {0} left out").format(summary["excluded"])
@@ -1851,7 +1852,7 @@ def headline(summary: Dict[str, Any]) -> str:
     return text + "."
 
 
-def _previous_failed_rows(session) -> Optional[set]:
+def _previous_failed_rows(session) -> set | None:
     file_doc = _results_file(session)
     if not file_doc:
         return None
@@ -1876,7 +1877,7 @@ def _results_file(session):
     return frappe.get_doc("File", name) if name else None
 
 
-def _replace_results_file(session, content: Dict[str, Any]) -> None:
+def _replace_results_file(session, content: dict[str, Any]) -> None:
     old = _results_file(session)
     if old:
         frappe.delete_doc("File", old.name, force=True, ignore_permissions=True)
@@ -1899,12 +1900,12 @@ def _replace_results_file(session, content: Dict[str, Any]) -> None:
 CHECK_ID_LENGTH = 12
 
 
-def check_id(fingerprint: Optional[str]) -> Optional[str]:
+def check_id(fingerprint: str | None) -> str | None:
     """The check's name as Lumen passes it to start_import: its fingerprint's first characters."""
     return fingerprint[:CHECK_ID_LENGTH] if fingerprint else fingerprint
 
 
-def names_check(given: Any, fingerprint: Optional[str]) -> bool:
+def names_check(given: Any, fingerprint: str | None) -> bool:
     """Whether ``given`` (a check id, or the whole fingerprint) names the check ``fingerprint``."""
     given = cstr(given).strip().lower()
     return bool(fingerprint) and len(given) >= CHECK_ID_LENGTH and fingerprint.startswith(given)
@@ -1941,7 +1942,7 @@ UNCHECKED_FIXES = "unchecked_fixes"
 _NOT_CHECKED = {"undo": None, "opening_invoices": ("failed",), UNCHECKED_FIXES: None}
 
 
-def _checked_options(session) -> Dict[str, Any]:
+def _checked_options(session) -> dict[str, Any]:
     """The session's template_options as far as the check depends on them."""
     options = dict(frappe.parse_json(session.template_options or "{}") or {})
     for key, inner in _NOT_CHECKED.items():
@@ -1956,7 +1957,7 @@ def _bytes(content) -> bytes:
     return content.encode("utf-8") if isinstance(content, str) else content
 
 
-def examples(session, groups: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
+def examples(session, groups: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
     """Up to three example rows per group, read from the file for the reply only."""
     wanted = {row for group in groups for row in group["example_rows"]}
     if not wanted:

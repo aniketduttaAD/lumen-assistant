@@ -84,7 +84,7 @@ const emit = defineEmits(["update:memoryConsent"]);
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	transition: transform 0.3s ease;
 }
 
@@ -103,16 +103,16 @@ const emit = defineEmits(["update:memoryConsent"]);
 }
 
 .slide-title {
-	font-family: var(--ql-font-serif);
+	font-family: var(--lumen-font-serif);
 	font-size: 1.25rem;
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	margin: 0 0 0.5rem;
 }
 
 .slide-description {
 	font-size: 0.875rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	line-height: 1.5;
 	margin: 0 0 1rem;
 	max-width: 360px;
@@ -132,9 +132,9 @@ const emit = defineEmits(["update:memoryConsent"]);
 	align-items: center;
 	justify-content: space-between;
 	padding: 0.75rem 1rem;
-	background: var(--ql-bg);
+	background: var(--lumen-bg);
 	border-radius: 0.75rem;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 }
 
 .consent-label {
@@ -146,18 +146,18 @@ const emit = defineEmits(["update:memoryConsent"]);
 .consent-label strong {
 	font-size: 0.875rem;
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .consent-label span {
 	font-size: 0.75rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	margin-top: 0.125rem;
 }
 
 .consent-footer {
 	font-size: 0.75rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	margin: 0;
 }
 
@@ -179,7 +179,7 @@ const emit = defineEmits(["update:memoryConsent"]);
 	position: absolute;
 	cursor: pointer;
 	inset: 0;
-	background-color: var(--ql-border);
+	background-color: var(--lumen-border);
 	border-radius: 24px;
 	transition: all 0.2s ease;
 }
@@ -198,7 +198,7 @@ const emit = defineEmits(["update:memoryConsent"]);
 }
 
 .toggle input:checked + .toggle-slider {
-	background-color: var(--ql-accent);
+	background-color: var(--lumen-accent);
 }
 
 .toggle input:checked + .toggle-slider::before {

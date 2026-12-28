@@ -269,13 +269,13 @@ export function useStreaming() {
 	const usingFrappeRealtime = ref(false);
 
 	/**
-	 * Handler for AR-emitted lifecycle events ("ar_interrupt_event").
-	 * Distinct channel from `lumen_message_stream` so AR doesn't have to
+	 * Handler for Lumen Chat-emitted lifecycle events ("lumen_interrupt_event").
+	 * Distinct channel from `lumen_message_stream` so Lumen Chat doesn't have to
 	 * know Lumen's wire format. Payload: `{kind, session_id}`.
 	 *
 	 * Future-proof: ignore unknown `kind` values silently.
 	 */
-	function handleArInterruptEvent(data) {
+	function handleLumenInterruptEvent(data) {
 		if (!data?.session_id) return;
 		switch (data.kind) {
 			case "expired":
@@ -327,7 +327,7 @@ export function useStreaming() {
 				if ("zero_retention" in data) {
 					userStore.setZeroRetention(data.zero_retention);
 				}
-				// Store message_id from AR for linking with historical events
+				// Store message_id from Lumen Chat for linking with historical events
 				if (data.message_id || data.model_id) {
 					const lastMsg = findActiveMessage(chatStore.messages);
 					if (lastMsg && lastMsg.role === "assistant") {
@@ -413,7 +413,7 @@ export function useStreaming() {
 				// tab. No-op if we initiated it locally.
 				break;
 			case "stream_aborted":
-				// Authoritative: relay closed the AR connection and persisted
+				// Authoritative: relay closed the Lumen Chat connection and persisted
 				// aborted=1 on the Lumen Message. Make sure UI agrees with the
 				// server's view (covers the multi-device case + the rare race
 				// where stream_complete fires concurrent with cancel).
@@ -517,8 +517,8 @@ export function useStreaming() {
 		// Try Frappe's realtime first (works on normal Frappe pages)
 		if (window.frappe?.realtime) {
 			frappe.realtime.on("lumen_message_stream", handleStreamEvent);
-			frappe.realtime.on("ar_interrupt_event", handleArInterruptEvent);
-			// Callers: the user's other tabs. Reloads this session when a saved message arrives. User instruction: Implement the plan as specified.
+			frappe.realtime.on("lumen_interrupt_event", handleLumenInterruptEvent);
+			// Callers: the user's other tabs. Reloads this session when a saved message arrives.
 			frappe.realtime.on("lumen_chat_message", (payload) => {
 				if (payload?.session_id && payload.session_id === chatStore.currentSessionId) {
 					chatStore.recoverLiveTurn?.(payload.session_id);
@@ -556,7 +556,7 @@ export function useStreaming() {
 			// Fallback: Initialize our own socket.io connection for the Vue SPA
 			const socket = initializeSpaSocket(chatStore);
 			socket.on("lumen_message_stream", handleStreamEvent);
-			socket.on("ar_interrupt_event", handleArInterruptEvent);
+			socket.on("lumen_interrupt_event", handleLumenInterruptEvent);
 			chatStore.setSocketProbe(createSocketProbe(() => spaSocket));
 		}
 
@@ -580,14 +580,14 @@ export function useStreaming() {
 
 		if (usingFrappeRealtime.value && window.frappe?.realtime) {
 			frappe.realtime.off("lumen_message_stream", handleStreamEvent);
-			frappe.realtime.off("ar_interrupt_event", handleArInterruptEvent);
+			frappe.realtime.off("lumen_interrupt_event", handleLumenInterruptEvent);
 			if (frappeRealtimeConnectHandler && typeof frappe.realtime.off === "function") {
 				frappe.realtime.off("connect", frappeRealtimeConnectHandler);
 			}
 			if (deskVisibilityHandler) document.removeEventListener("visibilitychange", deskVisibilityHandler);
 		} else if (spaSocket) {
 			spaSocket.off("lumen_message_stream", handleStreamEvent);
-			spaSocket.off("ar_interrupt_event", handleArInterruptEvent);
+			spaSocket.off("lumen_interrupt_event", handleLumenInterruptEvent);
 		}
 	});
 }

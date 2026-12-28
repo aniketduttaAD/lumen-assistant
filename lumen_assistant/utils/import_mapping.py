@@ -27,7 +27,7 @@ check start_import_session uses.
 """
 
 import difflib
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -52,7 +52,7 @@ def row_number_column(header: str) -> bool:
     return "".join(ch for ch in str(header or "").lower() if ch not in " ._-") in ROW_NUMBER_HEADERS
 
 
-def unplaced_columns(doc) -> List[Tuple[str, str]]:
+def unplaced_columns(doc) -> list[tuple[str, str]]:
     """(position, header) of the session's columns no field was given, not even Don't Import, and
     that hold data: what the user is asked about, all at once."""
     mapped = session_mapping(doc)
@@ -70,7 +70,7 @@ SESSION_DOCTYPE = "Lumen Import Session"
 # --- Schema --------------------------------------------------------------------------
 
 
-def build_import_schema(doctype: str) -> Dict[str, Any]:
+def build_import_schema(doctype: str) -> dict[str, Any]:
     """The fields Data Import can fill on `doctype`, kept short enough for the model to read.
 
     Uses the rule of Frappe's own import template (no layout or display fields) and also
@@ -84,7 +84,7 @@ def build_import_schema(doctype: str) -> Dict[str, Any]:
         # which its contacts table imports) isn't offered on it
         own = {df.get("fieldname") for df in provided.get("fields") or []}
         fields = [field for field in fields if field["fieldname"] in own]
-    schema: Dict[str, Any] = {
+    schema: dict[str, Any] = {
         "doctype": doctype,
         "naming": _naming(meta),
         "fields": fields,
@@ -114,7 +114,7 @@ def build_import_schema(doctype: str) -> Dict[str, Any]:
     return schema
 
 
-def _provided_fields(doctype: str) -> Optional[Dict[str, Any]]:
+def _provided_fields(doctype: str) -> dict[str, Any] | None:
     """The fields and tables the DocType's import provider takes (Frappe 16; ERPNext has one for
     Customer and Supplier), or None. Data Import maps the columns against these."""
     try:
@@ -125,7 +125,7 @@ def _provided_fields(doctype: str) -> Optional[Dict[str, Any]]:
     return (provider.get_import_fields() or None) if provider else None
 
 
-def _linked_tables(meta, provided: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def _linked_tables(meta, provided: dict[str, Any] | None) -> list[dict[str, Any]]:
     """The import provider's tables that aren't the DocType's own: other records it creates and
     links to each one, as ERPNext's party provider does with Contacts and Addresses."""
     own = {table_df.fieldname for table_df in meta.get_table_fields()}
@@ -154,7 +154,7 @@ def _linked_tables(meta, provided: Optional[Dict[str, Any]]) -> List[Dict[str, A
     return tables
 
 
-def _importable_fields(meta, docfields=None) -> List[Dict[str, Any]]:
+def _importable_fields(meta, docfields=None) -> list[dict[str, Any]]:
     from lumen_assistant.utils.permissions import unwritable_meta_fieldnames
 
     # A new record keeps its default in a field above the user's write permlevel (Frappe's
@@ -166,7 +166,7 @@ def _importable_fields(meta, docfields=None) -> List[Dict[str, Any]]:
             continue
         if df.fieldname in unwritable:
             continue
-        field: Dict[str, Any] = {
+        field: dict[str, Any] = {
             "fieldname": df.fieldname,
             "label": df.label or df.fieldname,
             "type": df.fieldtype,
@@ -242,7 +242,7 @@ def _hsn_validated(doctype: str, fieldname: str) -> bool:
     return bool(get_hsn_settings()[0])
 
 
-def _naming(meta) -> Dict[str, Any]:
+def _naming(meta) -> dict[str, Any]:
     autoname = (meta.autoname or "").strip()
     if autoname.startswith("field:"):
         rule = f"from the {autoname[len('field:') :]} field"
@@ -257,9 +257,9 @@ def _naming(meta) -> Dict[str, Any]:
     return {"rule": rule, "id_field": "name", "id_note": "Map a column to 'name' to update existing records."}
 
 
-def _mapping_targets(schema: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
+def _mapping_targets(schema: dict[str, Any]) -> dict[str, dict[str, Any]]:
     """Every value a column may map to, keyed the way column_to_field_map stores it."""
-    targets: Dict[str, Dict[str, Any]] = {"name": {"label": "ID", "table": None}}
+    targets: dict[str, dict[str, Any]] = {"name": {"label": "ID", "table": None}}
     for field in schema["fields"]:
         targets[field["fieldname"]] = {**field, "table": None}
     for table in schema.get("child_tables", []):
@@ -272,8 +272,8 @@ def _mapping_targets(schema: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
 
 
 def resolve_mapping(
-    doctype: str, schema: Dict[str, Any], headers: List[str], mapping: Dict[str, Any]
-) -> Tuple[Dict[str, str], List[str]]:
+    doctype: str, schema: dict[str, Any], headers: list[str], mapping: dict[str, Any]
+) -> tuple[dict[str, str], list[str]]:
     """Turn {column: field} from the model into column_to_field_map entries.
 
     A column is its header as in the file, or its 0-based position. A field is a fieldname,
@@ -282,8 +282,8 @@ def resolve_mapping(
     """
     targets = _mapping_targets(schema)
     by_label = _unique_labels(targets)
-    resolved: Dict[str, str] = {}
-    problems: List[str] = []
+    resolved: dict[str, str] = {}
+    problems: list[str] = []
 
     for column, field in mapping.items():
         position, problem = _column_position(column, headers)
@@ -299,9 +299,9 @@ def resolve_mapping(
     return resolved, problems
 
 
-def duplicate_targets(column_to_field_map: Dict[str, str], headers: List[str]) -> List[str]:
+def duplicate_targets(column_to_field_map: dict[str, str], headers: list[str]) -> list[str]:
     """A message for each field that more than one column maps to."""
-    columns_by_field: Dict[str, List[str]] = {}
+    columns_by_field: dict[str, list[str]] = {}
     for position, field in column_to_field_map.items():
         if field != DONT_IMPORT and position.isdigit() and int(position) < len(headers):
             columns_by_field.setdefault(field, []).append(headers[int(position)])
@@ -315,18 +315,18 @@ def duplicate_targets(column_to_field_map: Dict[str, str], headers: List[str]) -
 
 
 def describe_mapping(
-    schema: Dict[str, Any],
-    headers: List[str],
-    column_to_field_map: Dict[str, str],
+    schema: dict[str, Any],
+    headers: list[str],
+    column_to_field_map: dict[str, str],
     update: bool = False,
-    samples: Optional[List[List[str]]] = None,
-) -> Dict[str, Any]:
+    samples: list[list[str]] | None = None,
+) -> dict[str, Any]:
     """The mapping as Lumen shows it: parent and child table rows apart, gaps marked. An
     ``update`` changes only the fields mapped, so no required field is missing for it. For an
     insert, ``samples`` (the file's first rows) say which fields a condition makes required."""
     targets = _mapping_targets(schema)
-    parent_rows: List[Dict[str, Any]] = []
-    child_rows: Dict[str, List[Dict[str, Any]]] = {}
+    parent_rows: list[dict[str, Any]] = []
+    child_rows: dict[str, list[dict[str, Any]]] = {}
     not_imported, unmapped = [], []
     mapped_fields = set()
 
@@ -404,7 +404,7 @@ def describe_mapping(
     }
 
 
-def _filled_without_a_column(doctype: str, field: str) -> Optional[str]:
+def _filled_without_a_column(doctype: str, field: str) -> str | None:
     """How a required field with no column is filled anyway, or None: a naming series from the
     DocType's default, an account's company from the chart check (import_chart_of_accounts and
     replace_chart_of_accounts are given the company, never a column)."""
@@ -418,7 +418,7 @@ def _filled_without_a_column(doctype: str, field: str) -> Optional[str]:
     return None
 
 
-def _required_when(meta, targets, mapped_fields, column_to_field_map, samples) -> List[Dict[str, Any]]:
+def _required_when(meta, targets, mapped_fields, column_to_field_map, samples) -> list[dict[str, Any]]:
     """The unmapped fields a condition (mandatory_depends_on) makes required, when the sample rows
     meet it or it can't be worked out here (#34408). Frappe checks these only in Desk, so the import
     goes through, and the record then can't be saved in Desk without them."""
@@ -434,7 +434,7 @@ def _required_when(meta, targets, mapped_fields, column_to_field_map, samples) -
     return out
 
 
-def _sample_docs(meta, column_to_field_map, samples) -> List[frappe._dict]:
+def _sample_docs(meta, column_to_field_map, samples) -> list[frappe._dict]:
     """Each sample row as the record it would make: its mapped fields, numbers read as numbers."""
     docs = []
     for row in samples or []:
@@ -453,7 +453,7 @@ def _sample_docs(meta, column_to_field_map, samples) -> List[frappe._dict]:
     return docs
 
 
-def _rows_meeting(condition: str, docs: List[frappe._dict]) -> Optional[int]:
+def _rows_meeting(condition: str, docs: list[frappe._dict]) -> int | None:
     """In how many sample rows ``condition`` holds, or None when it can't be told: no sample
     rows, or a condition written for the browser (JavaScript) that Python can't read."""
     from frappe.utils.safe_exec import safe_eval
@@ -475,7 +475,7 @@ def _rows_meeting(condition: str, docs: List[frappe._dict]) -> Optional[int]:
     return met
 
 
-def _column_position(column: Any, headers: List[str]) -> Tuple[Optional[str], Optional[str]]:
+def _column_position(column: Any, headers: list[str]) -> tuple[str | None, str | None]:
     """The 0-based position of ``column``: a header, or a position. A number is a position first
     (#34413), as the reply names a repeated header's columns by position; only when it is also
     the header of another single column is it refused, naming both ways to say each."""
@@ -502,8 +502,8 @@ def _column_position(column: Any, headers: List[str]) -> Tuple[Optional[str], Op
 
 
 def _field_key(
-    doctype: str, field: Any, targets: Dict[str, Dict[str, Any]], by_label: Dict[str, str]
-) -> Tuple[Optional[str], Optional[str]]:
+    doctype: str, field: Any, targets: dict[str, dict[str, Any]], by_label: dict[str, str]
+) -> tuple[str | None, str | None]:
     if field is None or str(field).strip() in ("", DONT_IMPORT):
         return DONT_IMPORT, None
     value = str(field).strip()
@@ -552,9 +552,9 @@ def _field_key(
     return None, problem + " " + _("Check get_import_schema for the field list.")
 
 
-def _unique_labels(targets: Dict[str, Dict[str, Any]]) -> Dict[str, str]:
+def _unique_labels(targets: dict[str, dict[str, Any]]) -> dict[str, str]:
     """Lowercased label -> target, only for labels that name one field."""
-    seen: Dict[str, List[str]] = {}
+    seen: dict[str, list[str]] = {}
     for key, target in targets.items():
         # Child fields go by Frappe's import-template label: "Barcode (Barcodes)".
         label = target["label"] if not target["table"] else f"{target['label']} ({target['table']['label']})"
@@ -562,7 +562,7 @@ def _unique_labels(targets: Dict[str, Dict[str, Any]]) -> Dict[str, str]:
     return {label: keys[0] for label, keys in seen.items() if len(keys) == 1}
 
 
-def _table_title(table: Dict[str, Any]) -> str:
+def _table_title(table: dict[str, Any]) -> str:
     return f"{table['label']} ({table['fieldname']})"
 
 
@@ -591,19 +591,19 @@ def load_session(name: str):
     return doc
 
 
-def session_headers(doc) -> List[str]:
+def session_headers(doc) -> list[str]:
     """The chosen sheet's column headers, as start_import_session stored them."""
     sheets = frappe.parse_json(doc.sheets or "[]") or []
     chosen = [s for s in sheets if s.get("name") == doc.sheet] or sheets[:1]
     return [str(column) for column in (chosen[0].get("columns") if chosen else None) or []]
 
 
-def session_mapping(doc) -> Dict[str, str]:
+def session_mapping(doc) -> dict[str, str]:
     options = frappe.parse_json(doc.template_options or "{}") or {}
     return dict(options.get("column_to_field_map") or {})
 
 
-def save_mapping(doc, target_doctype: str, column_to_field_map: Dict[str, str], summary: str) -> None:
+def save_mapping(doc, target_doctype: str, column_to_field_map: dict[str, str], summary: str) -> None:
     """Store the mapping, move the session to Mapped and log the step."""
     options = frappe.parse_json(doc.template_options or "{}") or {}
     options["column_to_field_map"] = column_to_field_map

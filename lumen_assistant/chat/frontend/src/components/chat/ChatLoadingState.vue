@@ -25,6 +25,6 @@ defineProps({
 
 .loading-text {
 	font-size: 0.875rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 </style>

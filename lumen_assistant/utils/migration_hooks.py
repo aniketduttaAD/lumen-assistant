@@ -21,7 +21,7 @@ This module provides hooks that integrate with Frappe's migration system
 to automatically refresh tool discovery cache when needed.
 """
 
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -171,10 +171,10 @@ def after_uninstall():
         frappe.logger("migration_hooks").info("Starting cleanup after app uninstall")
 
         # Remove custom field from User doctype
-        if frappe.db.exists("Custom Field", {"dt": "User", "fieldname": "assistant_enabled"}):
-            frappe.delete_doc("Custom Field", "User-assistant_enabled", force=True, ignore_permissions=True)
+        if frappe.db.exists("Custom Field", {"dt": "User", "fieldname": "lumen_enabled"}):
+            frappe.delete_doc("Custom Field", "User-lumen_enabled", force=True, ignore_permissions=True)
             frappe.db.commit()
-            frappe.logger("migration_hooks").info("Removed assistant_enabled custom field from User doctype")
+            frappe.logger("migration_hooks").info("Removed lumen_enabled custom field from User doctype")
 
         # Clean up tool cache
         from lumen_assistant.utils.tool_cache import get_tool_cache
@@ -245,7 +245,7 @@ def on_app_uninstall(app_name: str):
 
 
 def before_app_uninstall(app_name: str):
-    """Remove Lumen Skills registered by an uninstalled app from Lumen Settings."""
+    """Remove Lumen skills registered by an uninstalled app from Lumen Settings."""
     if app_name == "lumen_assistant":
         return
 
@@ -270,7 +270,7 @@ def before_app_uninstall(app_name: str):
         )
 
 
-def get_migration_status() -> Dict[str, Any]:
+def get_migration_status() -> dict[str, Any]:
     """
     Get status of migration-related tool cache operations.
 
@@ -448,7 +448,7 @@ def _install_system_skills():
                 "governs": skill_data.get("governs"),
                 "disabled": existing.get("disabled") or skill_data.get("disabled") or 0,
             }
-            # Callers: after_migrate. Reads system_skills.json. User instruction: Implement the plan as specified.
+            # Callers: after_migrate. Reads system_skills.json.
 
         settings_store.save_skills(stored)
         frappe.db.commit()

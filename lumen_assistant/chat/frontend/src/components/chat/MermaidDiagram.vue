@@ -190,8 +190,8 @@ watch(
 .mermaid-container {
 	margin: 1rem 0;
 	padding: 1rem;
-	background-color: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	background-color: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
 	overflow-x: auto;
 }
@@ -212,7 +212,7 @@ watch(
 	justify-content: center;
 	gap: 0.5rem;
 	padding: 1rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	font-size: 0.875rem;
 }
 
@@ -225,7 +225,7 @@ watch(
 .mermaid-content :deep(.mermaid-fallback) {
 	margin: 0;
 	padding: 0.75rem;
-	background-color: var(--ql-bg);
+	background-color: var(--lumen-bg);
 	border-radius: 0.375rem;
 	font-size: 0.8125rem;
 	white-space: pre-wrap;

@@ -9,8 +9,8 @@ from frappe import _
 
 @frappe.whitelist()
 def get_skills_list() -> dict:
-    """List all Lumen Skills stored in Lumen Settings."""
-    frappe.only_for(["System Manager", "Assistant Admin"])
+    """List all Lumen skills stored in Lumen Settings."""
+    frappe.only_for(["System Manager", "Lumen Admin"])
     from lumen_assistant.utils import settings_store
 
     try:
@@ -47,14 +47,14 @@ def get_skills_list() -> dict:
 
 @frappe.whitelist(methods=["POST"])
 def toggle_skill_status(name: str, publish: bool):
-    """Toggle a Lumen Skill between Draft and Published."""
-    frappe.only_for(["System Manager", "Assistant Admin"])
+    """Toggle a Lumen skill between Draft and Published."""
+    frappe.only_for(["System Manager", "Lumen Admin"])
     from lumen_assistant.utils import settings_store
 
     try:
         skill = settings_store.get_skill(name)
         if not skill:
-            return {"success": False, "message": _("Lumen Skill '{0}' not found").format(name)}
+            return {"success": False, "message": _("Skill '{0}' not found").format(name)}
 
         publish_int = frappe.utils.cint(publish)
         new_status = "Published" if publish_int else "Draft"
@@ -65,7 +65,7 @@ def toggle_skill_status(name: str, publish: bool):
 
         return {
             "success": True,
-            "message": _("Lumen Skill '{0}' set to {1}").format(skill.get("title") or name, new_status),
+            "message": _("Lumen skill '{0}' set to {1}").format(skill.get("title") or name, new_status),
             "new_status": new_status,
         }
     except Exception as e:
@@ -75,8 +75,8 @@ def toggle_skill_status(name: str, publish: bool):
 
 @frappe.whitelist(methods=["POST"])
 def save_skill(skill_data: dict | str) -> dict:
-    """Create or update a Lumen Skill inside Lumen Settings."""
-    frappe.only_for(["System Manager", "Assistant Admin"])
+    """Create or update a Lumen skill inside Lumen Settings."""
+    frappe.only_for(["System Manager", "Lumen Admin"])
     from lumen_assistant.utils import settings_store
 
     try:
@@ -115,8 +115,8 @@ def save_skill(skill_data: dict | str) -> dict:
 
 @frappe.whitelist(methods=["POST"])
 def delete_skill(name: str) -> dict:
-    """Delete a Lumen Skill from Lumen Settings."""
-    frappe.only_for(["System Manager", "Assistant Admin"])
+    """Delete a Lumen skill from Lumen Settings."""
+    frappe.only_for(["System Manager", "Lumen Admin"])
     from lumen_assistant.utils import settings_store
 
     try:

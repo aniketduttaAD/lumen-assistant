@@ -13,13 +13,13 @@ import ChartRenderer from "@/components/chat/ChartRenderer.vue";
 
 const ExpandableStub = { name: "ExpandableArtifact", template: "<div><slot /></div>" };
 
-// quiet-ledger.css sets these on <html data-theme="dark"> in the dark theme.
+// lumen-tokens.css sets these on <html data-theme="dark"> in the dark theme.
 const DARK = {
-	"--ql-text": "#F2EFE6",
-	"--ql-text-secondary": "#B7B2A4",
-	"--ql-text-muted": "#8A857C",
-	"--ql-border": "#2E2C22",
-	"--ql-surface": "#1E1D16",
+	"--lumen-text": "#F4F6FF",
+	"--lumen-text-secondary": "#C5CBE0",
+	"--lumen-text-muted": "#939BB8",
+	"--lumen-border": "#2C3658",
+	"--lumen-surface": "#12182B",
 };
 
 function chartOption(config, attachTo) {
@@ -54,7 +54,7 @@ describe("ChartRenderer follows the page theme", () => {
 	// text with a white halo, which on the dark surface read as smeared bold.
 	it("draws pie labels in the theme text colour with no halo", async () => {
 		const label = (await chartOption(PIE)).series[0].label;
-		expect(label.color).toBe(DARK["--ql-text"]);
+		expect(label.color).toBe(DARK["--lumen-text"]);
 		expect(label.textBorderWidth).toBe(0);
 	});
 
@@ -64,16 +64,16 @@ describe("ChartRenderer follows the page theme", () => {
 			title: "Monthly Sales",
 			data: { categories: ["Jun", "Jul"], series: [{ name: "Sales", values: [238, 216] }] },
 		});
-		expect(option.title.textStyle.color).toBe(DARK["--ql-text"]);
-		expect(option.legend.textStyle.color).toBe(DARK["--ql-text-secondary"]);
-		expect(option.xAxis.axisLabel.color).toBe(DARK["--ql-text-muted"]);
-		expect(option.yAxis.splitLine.lineStyle.color).toBe(DARK["--ql-border"]);
+		expect(option.title.textStyle.color).toBe(DARK["--lumen-text"]);
+		expect(option.legend.textStyle.color).toBe(DARK["--lumen-text-secondary"]);
+		expect(option.xAxis.axisLabel.color).toBe(DARK["--lumen-text-muted"]);
+		expect(option.yAxis.splitLine.lineStyle.color).toBe(DARK["--lumen-border"]);
 	});
 });
 
 // The Desk widget mounts the same components in a shadow root, and its build
 // retargets the theme tokens from :root to :host — so on a Desk page <html>
-// carries no --ql-* values and only the host does (widget/panel/main.js).
+// carries no --lumen-* values and only the host does (widget/panel/main.js).
 describe("ChartRenderer inside the Desk widget's shadow root", () => {
 	let host;
 
@@ -94,6 +94,6 @@ describe("ChartRenderer inside the Desk widget's shadow root", () => {
 		const mountPoint = document.createElement("div");
 		host.attachShadow({ mode: "open" }).appendChild(mountPoint);
 		const label = (await chartOption(PIE, mountPoint)).series[0].label;
-		expect(label.color).toBe(DARK["--ql-text"]);
+		expect(label.color).toBe(DARK["--lumen-text"]);
 	});
 });

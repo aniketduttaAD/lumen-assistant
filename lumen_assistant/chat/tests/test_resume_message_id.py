@@ -6,7 +6,7 @@
 
 Live round 3 (B3): after the SPA rebuilt its message list the decided card
 could sit on an earlier bubble, and submitInterruptDecision sent the resume
-with ``message_id`` null. AR then minted a new id, so the decision and the
+with ``message_id`` null. Lumen Chat then minted a new id, so the decision and the
 card were persisted on the wrong row and the rejected card came back on
 reload. With no ``message_id``, the endpoint resolves the session's latest
 assistant row that holds a pending interaction.
@@ -19,7 +19,7 @@ from unittest.mock import patch
 import frappe
 
 from lumen_assistant.chat.api.chat import live_turn, messages
-from lumen_assistant.chat.api.chat.relay import _relay_ar_interrupt_resume
+from lumen_assistant.chat.api.chat.relay import _relay_lumen_interrupt_resume
 from lumen_assistant.tests.base_test import BaseAssistantTest
 
 SESSION = "resume-message-id-session"
@@ -52,7 +52,7 @@ class TestResumeNamesThePausedRow(BaseAssistantTest):
                 interrupt_response='[{"interruptId": "int1", "response": "approve"}]',
                 **kwargs,
             )
-        bound = inspect.signature(_relay_ar_interrupt_resume).bind(
+        bound = inspect.signature(_relay_lumen_interrupt_resume).bind(
             *submit.call_args[0][1:], **submit.call_args[1]
         )
         return bound.arguments.get("message_id")
@@ -86,7 +86,7 @@ class TestResumeNamesThePausedRow(BaseAssistantTest):
         self.assertIsNone(self._relayed_message_id())
 
     def test_a_stale_pending_row_behind_a_newer_question_is_not_chosen(self):
-        # AR expired that pause and the user asked something new; the current
+        # Lumen Chat expired that pause and the user asked something new; the current
         # answer's row is the empty shell the relay writes at stream_start.
         self._row("user")
         self._row("assistant", "m-current", [])

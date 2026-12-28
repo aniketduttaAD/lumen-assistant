@@ -66,7 +66,7 @@ class TestContinueResponseSubmitsRelay(unittest.TestCase):
         call_args, call_kwargs = submit.call_args
         # First positional arg is the relay function itself.
         relay_fn = call_args[0]
-        self.assertEqual(relay_fn, messages._relay_ar_stream)
+        self.assertEqual(relay_fn, messages._relay_lumen_stream)
 
         # Bind the remaining args/kwargs against the relay fn's own
         # signature so this assertion survives reordering of positional

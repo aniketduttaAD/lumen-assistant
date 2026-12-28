@@ -14,13 +14,13 @@
 import { ref, onMounted, onUnmounted } from "vue";
 
 const VAR_NAMES = {
-	text: "--ql-text",
-	textSecondary: "--ql-text-secondary",
-	muted: "--ql-text-muted",
-	border: "--ql-border",
-	bg: "--ql-bg",
-	card: "--ql-surface",
-	primary: "--ql-accent",
+	text: "--lumen-text",
+	textSecondary: "--lumen-text-secondary",
+	muted: "--lumen-text-muted",
+	border: "--lumen-border",
+	bg: "--lumen-bg",
+	card: "--lumen-surface",
+	primary: "--lumen-accent",
 };
 
 /** The element that declares the tokens and data-theme: the shadow host, or <html>. */

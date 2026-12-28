@@ -1,4 +1,4 @@
-"""The receipt survives the hop from AR to a reloaded bubble."""
+"""The receipt survives the hop from Lumen Chat to a reloaded bubble."""
 
 import json
 
@@ -147,7 +147,7 @@ class TestEveryHopCarriesIt(BaseAssistantTest):
         self.assertIn("routing", inspect.getsource(relay._persist_resume_cycle))
 
     def test_the_resume_funnel_counts_the_cycles(self):
-        """Each resume is a fresh stream_chat request, so every AR receipt
+        """Each resume is a fresh stream_chat request, so every Lumen Chat receipt
         arrives claiming cycles: 1. Only this hop sees the whole turn."""
         import inspect
 
@@ -178,7 +178,7 @@ class TestEveryHopCarriesIt(BaseAssistantTest):
         """Both are JSON columns persisted through the same updates dict.
 
         A generic loop over PERSISTED_LLM_KEYS is wrong for THIS dict: model
-        is deliberately nulled when AR reports none (clearing a stale
+        is deliberately nulled when Lumen Chat reports none (clearing a stale
         placeholder), while routing must never null over an existing value.
         Those are genuinely different persistence semantics per field, so the
         real guard is that routing gets the same treatment as its closest

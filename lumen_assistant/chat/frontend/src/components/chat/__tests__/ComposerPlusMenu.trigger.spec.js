@@ -18,7 +18,7 @@ import { defineComponent, ref } from "vue";
 import ComposerPlusMenu from "../ComposerPlusMenu.vue";
 import InputToolbar from "../InputToolbar.vue";
 
-const TRIGGER = 'button[aria-label="Attach or toggle composer modes"]';
+const TRIGGER = 'button[aria-label="Composer options"]';
 
 function makeHarness(initiallyOpen, onAttach) {
 	return defineComponent({

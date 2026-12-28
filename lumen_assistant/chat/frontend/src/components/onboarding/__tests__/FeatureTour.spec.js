@@ -4,7 +4,7 @@ import FeatureTour from "@/components/onboarding/FeatureTour.vue";
 
 // GDPR (spec §8.1, F4): memory consent starts OFF and turns ON only for an
 // explicit "Opt-Out" workspace policy. Opt-In, no policy, a failed request and
-// the loading state all leave it off, and Get Started waits for the request.
+// the loading state all leave it off, and Start chatting waits for the request.
 
 const { getConfig, saveInitialConsent, updateProfile, warn, error, push } = vi.hoisted(() => ({
 	getConfig: vi.fn(),
@@ -114,7 +114,7 @@ describe("FeatureTour memory consent default", () => {
 		expect(warn).toHaveBeenCalled();
 	});
 
-	it("keeps consent off and Get Started disabled while the policy loads", async () => {
+	it("keeps consent off and Start chatting disabled while the policy loads", async () => {
 		const policy = deferred();
 		getConfig.mockReturnValue(policy.promise);
 		wrapper = await mountAtSetup();

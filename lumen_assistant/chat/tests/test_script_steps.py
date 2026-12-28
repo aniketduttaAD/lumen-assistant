@@ -12,7 +12,7 @@ from lumen_assistant.chat.api.block_builder import (
 from lumen_assistant.chat.api.chat import relay
 from lumen_assistant.tests.base_test import BaseAssistantTest
 
-# What the runtime sends for one call a script made (assistant_runtime agent/script_steps.py).
+# What the runtime sends for one call a script made (the Lumen chat engine agent/script_steps.py).
 STEP = {
     "tool_name": "list_documents",
     "input": {"doctype": "Company", "limit": 5},
@@ -31,7 +31,7 @@ def _relay(data: dict) -> tuple[dict, list]:
     builder.add_tool_call_start("tu-1", "run_script", {"code": "print(3)"})
     with patch.object(relay, "_emit_socket_event", autospec=True) as emit:
         handled = relay._dispatch_relay_event(
-            "tool_call_steps", {"tool_id": "tu-1", **data}, "s1", builder, ar_message_id="m1"
+            "tool_call_steps", {"tool_id": "tu-1", **data}, "s1", builder, lumen_message_id="m1"
         )
     assert handled
     return builder.snapshot()[0], [call.args[1] for call in emit.call_args_list]

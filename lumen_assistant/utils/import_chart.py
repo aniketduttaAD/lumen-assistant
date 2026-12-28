@@ -19,7 +19,7 @@ resolves by them.
 
 import re
 from contextlib import contextmanager
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -47,7 +47,7 @@ class ChartProblem(Exception):
 
 #: Tally's primary groups (and the groups under them that name a kind of account): root type, account
 #: type of the ledgers below ("" for none), and whether the consultant is asked.
-TALLY_GROUPS: Dict[str, Tuple[str, str, bool]] = {
+TALLY_GROUPS: dict[str, tuple[str, str, bool]] = {
     "capital account": ("Equity", "", False),
     "reserves & surplus": ("Equity", "", False),
     "loans (liability)": ("Liability", "", False),
@@ -77,7 +77,7 @@ TALLY_GROUPS: Dict[str, Tuple[str, str, bool]] = {
 }
 
 #: Words in an account's own name, when nothing above says: root type and account type.
-KEYWORDS: Tuple[Tuple[str, str, str], ...] = (
+KEYWORDS: tuple[tuple[str, str, str], ...] = (
     (r"\b(banks?)\b", "Asset", "Bank"),
     (r"\b(cash|petty cash)\b", "Asset", "Cash"),
     (r"\b(debtors?|receivables?)\b", "Asset", "Receivable"),
@@ -105,7 +105,7 @@ def _key(text: Any) -> str:
 # -- reading the tree --------------------------------------------------------------------------------
 
 
-def _truthy(value: Any) -> Optional[bool]:
+def _truthy(value: Any) -> bool | None:
     text = _key(value)
     if text in ("1", "yes", "true", "y", "group"):
         return True
@@ -122,7 +122,7 @@ ABBR = re.compile(r"[A-Za-z0-9&.]{1,10}")
 NAME_LENGTH = 140
 
 
-def _abbr_of(name: str) -> Optional[str]:
+def _abbr_of(name: str) -> str | None:
     """The abbreviation after the last " - " of ``name``, or None (split, not matched: a name is file text)."""
     if len(name) > NAME_LENGTH or " - " not in name:
         return None
@@ -135,7 +135,7 @@ def _abbr_of(name: str) -> Optional[str]:
 ABBR_SHARE = 0.6
 
 
-def _split_name(text: Any, abbr: Optional[str], numbered: bool) -> Tuple[str, str]:
+def _split_name(text: Any, abbr: str | None, numbered: bool) -> tuple[str, str]:
     """``text`` without the other company's abbreviation at its end and, when ``numbered``, without the
     account number in front: (name, number)."""
     text = cstr(text).strip()
@@ -149,14 +149,14 @@ def _split_name(text: Any, abbr: Optional[str], numbered: bool) -> Tuple[str, st
     return text, ""
 
 
-def name_pattern(nodes: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+def name_pattern(nodes: list[dict[str, Any]]) -> dict[str, Any] | None:
     """Whether the file's names are as another ERPNext company writes them, "141600 - State Bank of India -
     CCBF": its account number in front, its abbreviation behind. Put on this company as they are, ERPNext
     adds this company's number and abbreviation again ("141600 - 141600 - State Bank of India - CCBF - P").
     None when the names aren't so; else the abbreviation, how many names have it and the number, and three
     names as they are and as they would be."""
     names = [n["raw_name"] for n in nodes]
-    tails: Dict[str, int] = {}
+    tails: dict[str, int] = {}
     for name in names:
         tail = _abbr_of(name)
         if tail:
@@ -181,7 +181,7 @@ def name_pattern(nodes: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
     }
 
 
-def clean_names(nodes: List[Dict[str, Any]], pattern: Optional[Dict[str, Any]]) -> None:
+def clean_names(nodes: list[dict[str, Any]], pattern: dict[str, Any] | None) -> None:
     """Take the other company's number and abbreviation off the names and parents (name_pattern); a number
     taken off becomes the account's number when the file gives none. The nodes are changed."""
     if not pattern:
@@ -199,8 +199,8 @@ def clean_names(nodes: List[Dict[str, Any]], pattern: Optional[Dict[str, Any]]) 
 
 
 def read_chart(
-    session, root_type_column: Optional[str] = None, clean: Optional[bool] = None
-) -> List[Dict[str, Any]]:
+    session, root_type_column: str | None = None, clean: bool | None = None
+) -> list[dict[str, Any]]:
     """The accounts of the session's file as nodes, in file order. Raises ChartProblem when the file
     isn't a chart (no column mapped to Account Name) or has too many accounts. Root Type is read-only on
     Account, so a column that holds it can't be mapped: ``root_type_column`` names it by its heading.
@@ -243,7 +243,7 @@ def read_chart(
         position = mapping.get(field)
         return cstr(row[position]).strip() if position is not None and position < len(row) else ""
 
-    nodes: List[Dict[str, Any]] = []
+    nodes: list[dict[str, Any]] = []
     for number, row in enumerate(rows[1:], start=2):  # row 1 is the header
         name = cell(row, "account_name")
         if not name:
@@ -273,12 +273,12 @@ def read_chart(
     return nodes
 
 
-def _link(nodes: List[Dict[str, Any]]) -> None:
+def _link(nodes: list[dict[str, Any]]) -> None:
     """Give each node its parent (by the parent's number when the file gives it, else by name, else by
     number), its children and whether it is a group. A sub-account may repeat its parent's name under its
     own number, so the parent's number is the one sure link."""
-    by_name: Dict[str, List[int]] = {}
-    by_number: Dict[str, int] = {}
+    by_name: dict[str, list[int]] = {}
+    by_number: dict[str, int] = {}
     for index, node in enumerate(nodes):
         by_name.setdefault(_key(node["name"]), []).append(index)
         if node["number"]:
@@ -310,7 +310,7 @@ def _link(nodes: List[Dict[str, Any]]) -> None:
         )
 
 
-def _depth(nodes: List[Dict[str, Any]], node: Dict[str, Any]) -> int:
+def _depth(nodes: list[dict[str, Any]], node: dict[str, Any]) -> int:
     depth, seen = 0, {node["index"]}
     while node["parent"] is not None and node["parent"] not in seen:
         seen.add(node["parent"])
@@ -319,10 +319,10 @@ def _depth(nodes: List[Dict[str, Any]], node: Dict[str, Any]) -> int:
     return depth
 
 
-def problems(nodes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def problems(nodes: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """What is wrong with the tree, each with its rows, before anything is written (CA-8): a cycle, an
     account under a ledger, two accounts with one name or number."""
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     in_cycle = set()
     for node in nodes:
         seen, current = {node["index"]}, node["parent"]
@@ -352,7 +352,7 @@ def problems(nodes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
                 }
             )
     for label, key in (("name", "name"), ("number", "number")):
-        seen: Dict[Any, Dict[str, Any]] = {}
+        seen: dict[Any, dict[str, Any]] = {}
         for node in nodes:
             value = _key(node[key])
             if not value:
@@ -379,28 +379,28 @@ def problems(nodes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 # -- classification ----------------------------------------------------------------------------------
 
 
-def _account_types() -> List[str]:
+def _account_types() -> list[str]:
     df = frappe.get_meta(ACCOUNT).get_field("account_type")
     return [o for o in (df.options or "").split("\n") if o] if df else []
 
 
-def _from_name(name: str) -> Optional[Tuple[str, str]]:
+def _from_name(name: str) -> tuple[str, str] | None:
     for pattern, root, account_type in KEYWORDS:
         if re.search(pattern, _key(name)):
             return root, account_type
     return None
 
 
-def classify(nodes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def classify(nodes: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Each account's proposed root type and account type, and where it came from, in the order of C-D3:
     the file's own columns, Tally's primary groups (the nearest of the account and its parents), words in
     the name unless they say another root type than the parent's, then the parent's root type. An account none of these places is ``unclassified``. An
     account type goes on ledgers only. The nodes are not changed."""
     valid_types = set(_account_types())
-    out: Dict[int, Dict[str, Any]] = {}
-    raw: Dict[int, Dict[str, Any]] = {}  # what each account is before a group gives up its account type
+    out: dict[int, dict[str, Any]] = {}
+    raw: dict[int, dict[str, Any]] = {}  # what each account is before a group gives up its account type
 
-    def own(node) -> Optional[Dict[str, Any]]:
+    def own(node) -> dict[str, Any] | None:
         root = next((r for r in ROOT_TYPES if _key(r) == _key(node["root_type"])), None)
         account_type = node["account_type"] if node["account_type"] in valid_types else ""
         if root:
@@ -411,7 +411,7 @@ def classify(nodes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
                 return {"root_type": guess[0], "account_type": account_type, "source": "column"}
         return None
 
-    def tally(node) -> Optional[Dict[str, Any]]:
+    def tally(node) -> dict[str, Any] | None:
         current, seen = node, set()
         while current is not None and current["index"] not in seen:
             seen.add(current["index"])
@@ -424,7 +424,7 @@ def classify(nodes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             current = nodes[current["parent"]] if current["parent"] is not None else None
         return None
 
-    def resolve(node, seen=()) -> Dict[str, Any]:
+    def resolve(node, seen=()) -> dict[str, Any]:
         if node["index"] in out:
             return out[node["index"]]
         found = own(node) or tally(node)
@@ -483,7 +483,7 @@ _TAX = r"\b(gst|igst|cgst|sgst|utgst|tds|tcs|vat|tax|taxes|cenvat|cess|duties)\b
 #: Words in an account's own name: its root type, its category, and the category when due after a year.
 #: The first that fits wins: a fixed deposit is an investment though the file types it "Fixed Asset", and
 #: interest accrued on one is a current asset.
-CATEGORY_WORDS: Tuple[Tuple[str, str, str, Optional[str]], ...] = (
+CATEGORY_WORDS: tuple[tuple[str, str, str, str | None], ...] = (
     (r"\bdeferred tax", "Asset", "Deferred Tax Assets", None),
     (
         r"\bcapital work[ -]in[ -]progress\b|\bcwip\b|\bcapital w\.?i\.?p\b",
@@ -569,7 +569,7 @@ CATEGORY_WORDS: Tuple[Tuple[str, str, str, Optional[str]], ...] = (
 )
 
 #: A ledger's account type: its category, by root type
-CATEGORY_BY_TYPE: Dict[str, Dict[str, str]] = {
+CATEGORY_BY_TYPE: dict[str, dict[str, str]] = {
     "Bank": {"Asset": "Cash and Cash Equivalents", "Liability": "Short-term Borrowings"},
     "Cash": {"Asset": "Cash and Cash Equivalents"},
     "Receivable": {"Asset": "Trade Receivables"},
@@ -597,7 +597,7 @@ CATEGORY_BY_TYPE: Dict[str, Dict[str, str]] = {
 }
 
 #: A ledger nothing else places: its root type's usual category (and when due after a year), to be checked
-CATEGORY_FALLBACK: Dict[str, Tuple[str, Optional[str]]] = {
+CATEGORY_FALLBACK: dict[str, tuple[str, str | None]] = {
     "Asset": ("Other Current Assets", "Other Non-current Assets"),
     "Liability": ("Other Current Liabilities", "Other Non-current Liabilities"),
     "Equity": ("Reserves and Surplus", None),
@@ -605,7 +605,7 @@ CATEGORY_FALLBACK: Dict[str, Tuple[str, Optional[str]]] = {
     "Expense": ("Operating Expenses", None),
 }
 
-_standard_categories_cache: Optional[Dict[str, str]] = None
+_standard_categories_cache: dict[str, str] | None = None
 
 
 def categories_supported() -> bool:
@@ -613,7 +613,7 @@ def categories_supported() -> bool:
     return compat.has_field(ACCOUNT, "account_category") and bool(frappe.db.table_exists("Account Category"))
 
 
-def site_categories() -> Dict[str, Tuple[str, str]]:
+def site_categories() -> dict[str, tuple[str, str]]:
     """{name as _key keeps it: (name, root type)} of the site's Account Categories; "" root type: any."""
     return {
         _key(row.name): (row.name, row.root_type or CATEGORY_ROOTS.get(row.name, ""))
@@ -621,7 +621,7 @@ def site_categories() -> Dict[str, Tuple[str, str]]:
     }
 
 
-def _standard_categories() -> Dict[str, str]:
+def _standard_categories() -> dict[str, str]:
     """{account name as _key keeps it: category} of ERPNext's own charts that carry categories, the way
     ERPNext's v16 patch maps a company's accounts (update_account_categories_for_existing_accounts)."""
     global _standard_categories_cache
@@ -629,9 +629,9 @@ def _standard_categories() -> Dict[str, str]:
         return _standard_categories_cache
     from erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts import get_chart
 
-    found: Dict[str, str] = {}
+    found: dict[str, str] = {}
 
-    def walk(tree: Dict[str, Any]) -> None:
+    def walk(tree: dict[str, Any]) -> None:
         for name, child in tree.items():
             if name in compat.CHART_NODE_KEYS or not isinstance(child, dict):
                 continue
@@ -648,7 +648,7 @@ def _standard_categories() -> Dict[str, str]:
     return found
 
 
-def _long_term(nodes: List[Dict[str, Any]], node: Dict[str, Any]) -> bool:
+def _long_term(nodes: list[dict[str, Any]], node: dict[str, Any]) -> bool:
     """Whether the account's name, or the nearest group above it that says, makes it due after a year."""
     current, seen = node, set()
     while current is not None and current["index"] not in seen:
@@ -663,7 +663,7 @@ def _long_term(nodes: List[Dict[str, Any]], node: Dict[str, Any]) -> bool:
 
 
 def categorize(
-    nodes: List[Dict[str, Any]], classes: List[Dict[str, Any]], categories: Optional[Dict] = None
+    nodes: list[dict[str, Any]], classes: list[dict[str, Any]], categories: dict | None = None
 ) -> None:
     """Put each account's Account Category, and where it came from, on its class (``account_category``,
     ``category_from``). The first that fits the account's root type wins: the file's own category (or the
@@ -672,7 +672,7 @@ def categorize(
     user checks those). A group gets no fallback: ERPNext reads the category of ledgers only."""
     categories = site_categories() if categories is None else categories
     standard = _standard_categories()
-    done: Dict[int, Tuple[str, str]] = {}
+    done: dict[int, tuple[str, str]] = {}
 
     def usable(category: Any, root: str) -> str:
         found = categories.get(_key(category)) if category else None
@@ -681,7 +681,7 @@ def categorize(
         name, needs = found
         return name if not needs or not root or needs == root else ""
 
-    def by_words(node: Dict[str, Any], root: str) -> str:
+    def by_words(node: dict[str, Any], root: str) -> str:
         name = _key(node["name"])
         if len(name) > NAME_LENGTH:
             return ""  # file text no account name is: never run the rules on it
@@ -692,7 +692,7 @@ def categorize(
                     return got
         return ""
 
-    def resolve(index: int, seen=()) -> Tuple[str, str]:
+    def resolve(index: int, seen=()) -> tuple[str, str]:
         if index in done:
             return done[index]
         node, c = nodes[index], classes[index]
@@ -728,17 +728,17 @@ def categorize(
         classes[node["index"]]["category_from"] = source
 
 
-def categories_not_found(nodes: List[Dict[str, Any]], classes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def categories_not_found(nodes: list[dict[str, Any]], classes: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The file's own categories that weren't used: the site has no such category, or it is of another root
     type than the account."""
     return [
         {"row": n["row"], "account": n["name"], "value": n["account_category"]}
-        for n, c in zip(nodes, classes)
+        for n, c in zip(nodes, classes, strict=False)
         if n.get("account_category") and c.get("category_from") != "column"
     ]
 
 
-def fill_categories(company: str) -> Dict[str, Any]:
+def fill_categories(company: str) -> dict[str, Any]:
     """Set the Account Category of ``company``'s accounts that have none, by the rules of a chart import,
     reading the tree from its accounts. An account that has one keeps it, and the accounts under it follow
     it. For a company whose chart came in before categories were set (live: 1,043 accounts, none)."""
@@ -771,11 +771,11 @@ def fill_categories(company: str) -> Dict[str, Any]:
     ]
     classes = [{"root_type": r.root_type or "", "account_type": r.account_type or ""} for r in rows]
     categorize(nodes, classes)
-    updates: Dict[str, Dict[str, str]] = {}
-    by_category: Dict[str, int] = {}
-    to_check: List[Dict[str, Any]] = []
-    skipped: List[str] = []
-    for r, c in zip(rows, classes):
+    updates: dict[str, dict[str, str]] = {}
+    by_category: dict[str, int] = {}
+    to_check: list[dict[str, Any]] = []
+    skipped: list[str] = []
+    for r, c in zip(rows, classes, strict=False):
         if r.account_category or not c["account_category"]:
             continue
         # the whole tree is read to follow the groups, but only what the user may edit is written, and
@@ -801,7 +801,7 @@ def fill_categories(company: str) -> Dict[str, Any]:
         "categories_to_check_count": len(to_check),
         "ledgers_without_category": [
             r.name
-            for r, c in zip(rows, classes)
+            for r, c in zip(rows, classes, strict=False)
             if not r.is_group and not r.account_category and r.name not in updates
         ][:CATEGORIES_SHOWN],
     }
@@ -811,7 +811,7 @@ def fill_categories(company: str) -> Dict[str, Any]:
 CATEGORIES_SHOWN = 100
 
 
-def apply_outside_parents(nodes: List[Dict[str, Any]], company: str) -> None:
+def apply_outside_parents(nodes: list[dict[str, Any]], company: str) -> None:
     """An account whose parent isn't in the file but is a group account of ``company`` takes that group's
     root type, and, as a ledger, its account type, unless its own columns say otherwise. The nodes are
     changed: it is what an add does with such an account."""
@@ -836,7 +836,7 @@ def apply_outside_parents(nodes: List[Dict[str, Any]], company: str) -> None:
                 node["account_type"] = found.account_type
 
 
-def apply_answers(nodes: List[Dict[str, Any]], answers: Optional[Dict[str, Any]]) -> None:
+def apply_answers(nodes: list[dict[str, Any]], answers: dict[str, Any] | None) -> None:
     """Put the consultant's answers for accounts that couldn't be classified onto the nodes (their own
     columns, the first thing classification reads). ``answers`` is ``{account name: {root_type,
     account_type}}``. Raises ChartProblem for a root type or account type ERPNext doesn't have."""
@@ -868,7 +868,7 @@ def apply_answers(nodes: List[Dict[str, Any]], answers: Optional[Dict[str, Any]]
         node["root_type"], node["account_type"] = root, account_type
 
 
-def report(session) -> Dict[str, Any]:
+def report(session) -> dict[str, Any]:
     """What Lumen shows of a chart (CA-1, CA-2), read from the session."""
     nodes = read_chart(session)
     return summary(nodes, classify(nodes))
@@ -899,13 +899,13 @@ EXPECTED_ROOTS = {
 }
 
 
-def doubtful(nodes: List[Dict[str, Any]], classes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def doubtful(nodes: list[dict[str, Any]], classes: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Accounts whose account type doesn't belong under their root type (EXPECTED_ROOTS), as the file has
     them: ERPNext takes them, and books to them as their type says. Live, 2026-11-18, a client's chart had
     13 "Stock" accounts under Equity and an expense account under Income. The user decides: correct the
     file, or go on."""
     out = []
-    for node, c in zip(nodes, classes):
+    for node, c in zip(nodes, classes, strict=False):
         expected = EXPECTED_ROOTS.get(c["account_type"] or "")
         if expected and c["root_type"] and c["root_type"] not in expected:
             out.append(
@@ -921,17 +921,17 @@ def doubtful(nodes: List[Dict[str, Any]], classes: List[Dict[str, Any]]) -> List
     return out
 
 
-def summary(nodes: List[Dict[str, Any]], classes: List[Dict[str, Any]]) -> Dict[str, Any]:
+def summary(nodes: list[dict[str, Any]], classes: list[dict[str, Any]]) -> dict[str, Any]:
     """Counts, the tree's top levels with each account's proposed types, every account that couldn't be
     classified in one list, the problems of the tree and the parents the file names that it doesn't hold."""
-    sources: Dict[str, int] = {}
-    roots: Dict[str, int] = {}
+    sources: dict[str, int] = {}
+    roots: dict[str, int] = {}
     for c in classes:
         sources[c["source"]] = sources.get(c["source"], 0) + 1
         if c["root_type"]:
             roots[c["root_type"]] = roots.get(c["root_type"], 0) + 1
     outline = []
-    for node, c in zip(nodes, classes):
+    for node, c in zip(nodes, classes, strict=False):
         depth = _depth(nodes, node)
         if depth < OUTLINE_DEPTH:
             outline.append(
@@ -951,7 +951,7 @@ def summary(nodes: List[Dict[str, Any]], classes: List[Dict[str, Any]]) -> Dict[
             )
     unclassified = [
         {"row": n["row"], "account": n["name"], "parent": n["parent_name"] or None}
-        for n, c in zip(nodes, classes)
+        for n, c in zip(nodes, classes, strict=False)
         if not c["root_type"]
     ]
     out = {
@@ -971,10 +971,10 @@ def summary(nodes: List[Dict[str, Any]], classes: List[Dict[str, Any]]) -> Dict[
     if classes and "account_category" in classes[0]:
         # v16: the category each ledger gets (ERPNext reads it from ledgers only), and those only their root
         # type's usual category placed, for the user to check
-        by_category: Dict[str, int] = {}
-        category_from: Dict[str, int] = {}
+        by_category: dict[str, int] = {}
+        category_from: dict[str, int] = {}
         to_check = []
-        for n, c in zip(nodes, classes):
+        for n, c in zip(nodes, classes, strict=False):
             if n["is_group"]:
                 continue
             if c["account_category"]:
@@ -1015,7 +1015,7 @@ SUBMITTABLE = (
 )
 
 
-def has_transactions(company: str) -> Optional[str]:
+def has_transactions(company: str) -> str | None:
     """What stands in the way of replacing the chart: a GL Entry or a submitted document of the company,
     named, or None."""
     if frappe.db.exists("GL Entry", {"company": company, "is_cancelled": 0}):
@@ -1028,7 +1028,7 @@ def has_transactions(company: str) -> Optional[str]:
     return None
 
 
-def modes(company: str) -> Dict[str, Any]:
+def modes(company: str) -> dict[str, Any]:
     """Which of the three modes the company allows, in the order they are offered (CA-3): map is the
     default when the company has transactions, replace is refused with the reason."""
     blocked = has_transactions(company)
@@ -1042,7 +1042,7 @@ def modes(company: str) -> Dict[str, Any]:
 # -- finding the company's accounts --------------------------------------------------------------------
 
 
-def _existing(company: str, node: Dict[str, Any], c: Optional[Dict[str, Any]] = None) -> Optional[str]:
+def _existing(company: str, node: dict[str, Any], c: dict[str, Any] | None = None) -> str | None:
     """The company's account the node is, by number then by name, or None. With the node's class ``c``,
     only an account of the same kind counts: a group for a group, a ledger for a ledger, of the same root
     type. ERPNext's India chart has a ledger "Reserves and Surplus"; a client's group of that name, with
@@ -1056,24 +1056,24 @@ def _existing(company: str, node: Dict[str, Any], c: Optional[Dict[str, Any]] = 
     return frappe.db.get_value(ACCOUNT, {"company": company, "account_name": node["name"], **same})
 
 
-def _same_kind(node: Dict[str, Any], c: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+def _same_kind(node: dict[str, Any], c: dict[str, Any] | None) -> dict[str, Any]:
     """The filters an account of the company must meet to be the node: none without its class."""
     if c is None:
         return {}
-    out: Dict[str, Any] = {"is_group": int(node["is_group"])}
+    out: dict[str, Any] = {"is_group": int(node["is_group"])}
     if c.get("root_type"):
         out["root_type"] = c["root_type"]
     return out
 
 
-def _root_account(company: str, root_type: str) -> Optional[str]:
+def _root_account(company: str, root_type: str) -> str | None:
     return frappe.db.get_value(
         ACCOUNT,
         {"company": company, "root_type": root_type, "is_group": 1, "parent_account": ["is", "not set"]},
     )
 
 
-def map_proposal(nodes: List[Dict[str, Any]], classes: List[Dict[str, Any]], company: str) -> Dict[str, Any]:
+def map_proposal(nodes: list[dict[str, Any]], classes: list[dict[str, Any]], company: str) -> dict[str, Any]:
     """For each of the client's accounts, the company's account it is (CA-5): the same name, then the same
     number, then, for a ledger with a type, the one ledger of the company of that account type that no
     other account has been matched to. What matches nothing is listed."""
@@ -1127,8 +1127,8 @@ def _look(text: Any) -> str:
 
 
 def add_leaves_beside(
-    company: str, nodes: List[Dict[str, Any]], classes: List[Dict[str, Any]]
-) -> Dict[str, Any]:
+    company: str, nodes: list[dict[str, Any]], classes: list[dict[str, Any]]
+) -> dict[str, Any]:
     """What an add keeps of the company's own accounts beside the file's: the ones no account of the file is
     (by name or number), and those that look like one of the file's under another name. Live, 2026-11-19:
     an add on a new company kept ERPNext's 95 accounts, "Bank Accounts" beside the file's "Bank Account",
@@ -1161,7 +1161,7 @@ def add_leaves_beside(
 #: Company.validate_default_accounts: root types, account type), the account types it is most likely among
 #: those, and words in the name. Live, 2026-11-19: "Accumulated Depreciation Account" (an asset) was proposed
 #: for Depreciation Expense; ERPNext refused it twice and the chat searched 15 times.
-DEFAULT_FIELDS: Tuple[Tuple[str, Tuple[str, ...], str, Tuple[str, ...], str], ...] = (
+DEFAULT_FIELDS: tuple[tuple[str, tuple[str, ...], str, tuple[str, ...], str], ...] = (
     (
         "default_receivable_account",
         ("Asset",),
@@ -1214,7 +1214,7 @@ DEFAULT_FIELDS: Tuple[Tuple[str, Tuple[str, ...], str, Tuple[str, ...], str], ..
 NARROWED = re.compile(r"\b(on|of|for)\b|[-(/]")
 
 
-def default_proposals(company: str) -> List[Dict[str, Any]]:
+def default_proposals(company: str) -> list[dict[str, Any]]:
     """For each empty default-account field of the company, the ledgers ERPNext accepts there (root type and
     account type as it checks them), the likeliest first: the field's own account type, then words in the
     name. A field whose rule leaves many accounts (round off, write off...) is proposed only from words in the
@@ -1290,7 +1290,7 @@ def default_proposals(company: str) -> List[Dict[str, Any]]:
     return out
 
 
-def defaults_card(company: str, proposals: List[Dict[str, Any]]) -> Dict[str, Any]:
+def defaults_card(company: str, proposals: list[dict[str, Any]]) -> dict[str, Any]:
     """default_proposals as ONE card: a question per default with an account to offer, its suggested one
     selected, and "leave empty"; the defaults nothing fits are only named. Live, 2026-11-19: the seven
     defaults were asked one after another."""
@@ -1337,7 +1337,7 @@ def defaults_card(company: str, proposals: List[Dict[str, Any]]) -> Dict[str, An
 # -- add and map ---------------------------------------------------------------------------------------
 
 
-def _order(nodes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def _order(nodes: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Parents before children, level by level (CA-6)."""
     return sorted(nodes, key=lambda n: (_depth(nodes, n), n["index"]))
 
@@ -1346,7 +1346,7 @@ def _report_type(root_type: str) -> str:
     return "Balance Sheet" if root_type in ("Asset", "Liability", "Equity") else "Profit and Loss"
 
 
-def _insert(company: str, node: Dict[str, Any], c: Dict[str, Any], parent: Optional[str]) -> str:
+def _insert(company: str, node: dict[str, Any], c: dict[str, Any], parent: str | None) -> str:
     """Create the node's account under ``parent``; with no parent, as the company's root account of its
     root type, the way ERPNext's chart code creates a root (create_charts: Parent Account is mandatory on
     an Account, so a root is inserted without the mandatory check, with its root and report type set)."""
@@ -1380,7 +1380,7 @@ def _insert(company: str, node: Dict[str, Any], c: Dict[str, Any], parent: Optio
     return doc.name
 
 
-def missing_roots(company: str, nodes, classes) -> List[str]:
+def missing_roots(company: str, nodes, classes) -> list[str]:
     """The root types the file's top accounts have that the company has no root account of: add creates
     those top accounts as the company's roots. ERPNext's "India - Chart of Accounts" has no Equity root
     (live, 2026-11-18: a client's Equity accounts had nowhere to go, and the chat put them under
@@ -1392,7 +1392,7 @@ def missing_roots(company: str, nodes, classes) -> List[str]:
     return [root_type for root_type in wanted if not _root_account(company, root_type)]
 
 
-def _parent_for(company, nodes, node, c, placed) -> Optional[str]:
+def _parent_for(company, nodes, node, c, placed) -> str | None:
     """The account a node goes under: its parent's account (made or found), the company account the file's
     outside parent names, or the company's root account of its root type. None when the company has no
     root of that type and the node is a top group of the file: it becomes that root."""
@@ -1443,12 +1443,12 @@ def _tree_built_once():
     rebuild_tree(ACCOUNT)
 
 
-def add(company, nodes, classes, only: Optional[set] = None) -> Dict[str, Any]:
+def add(company, nodes, classes, only: set | None = None) -> dict[str, Any]:
     """Put the accounts on the company under the right parents, parents first (C-D1 add). An account the
     company has already (by number or name) is kept as it is. ``only``: node indexes to add, the rest
     are matched. Returns the account each node is, and what was created."""
-    placed: Dict[int, str] = {}
-    created: List[str] = []
+    placed: dict[int, str] = {}
+    created: list[str] = []
     with _tree_built_once():
         for node in _order(nodes):
             existing = _existing(company, node, classes[node["index"]])
@@ -1464,8 +1464,8 @@ def add(company, nodes, classes, only: Optional[set] = None) -> Dict[str, Any]:
 
 
 def keep_old_ids(
-    session_name: Optional[str], system: str, nodes, accounts: Dict[int, str]
-) -> Dict[str, List[str]]:
+    session_name: str | None, system: str, nodes, accounts: dict[int, str]
+) -> dict[str, list[str]]:
     """Keep the client's account number and name as the old IDs of the accounts they are (C-D5), so the
     opening trial balance resolves by them. Returns ``written``, ``conflicts`` and the ``systems`` used.
 
@@ -1501,19 +1501,19 @@ def keep_old_ids(
     return kept
 
 
-def _keep(session_name: Optional[str], system: str, pairs) -> Dict[str, List[str]]:
+def _keep(session_name: str | None, system: str, pairs) -> dict[str, list[str]]:
     if not import_keys.choice(ACCOUNT, system):
         import_keys.set_choice(ACCOUNT, system, "key_map")
     return import_keys.record_pairs(session_name, ACCOUNT, system, pairs)
 
 
-def apply_map(company, nodes, classes, add_unmatched: bool = False) -> Dict[str, Any]:
+def apply_map(company, nodes, classes, add_unmatched: bool = False) -> dict[str, Any]:
     """Map mode: the client's accounts that match the company's become those accounts (kept as old IDs, no
     account is created). With ``add_unmatched`` the others are added under their parents' accounts."""
     proposal = map_proposal(nodes, classes, company)
     by_row = {n["row"]: n for n in nodes}
     accounts = {by_row[m["row"]]["index"]: m["matches"] for m in proposal["matched"]}
-    created: List[str] = []
+    created: list[str] = []
     if add_unmatched and proposal["unmatched"]:
         left = {by_row[u["row"]]["index"] for u in proposal["unmatched"]}
         with _tree_built_once():
@@ -1533,7 +1533,7 @@ def apply_map(company, nodes, classes, add_unmatched: bool = False) -> Dict[str,
 # -- replace ---------------------------------------------------------------------------------------------
 
 
-def cash_links(company: str) -> List[Dict[str, str]]:
+def cash_links(company: str) -> list[dict[str, str]]:
     """The modes of payment's rows for ``company`` that use its default cash account. ERPNext adds one to
     every new company (Company.set_mode_of_payment_account, v15 and v16), so a fresh company always has
     it. They don't block a replace: the cash account has a place in any chart, the new chart's cash ledger,
@@ -1549,7 +1549,7 @@ def cash_links(company: str) -> List[Dict[str, str]]:
     )
 
 
-def _relink_cash(company: str, links: List[Dict[str, str]]) -> Optional[str]:
+def _relink_cash(company: str, links: list[dict[str, str]]) -> str | None:
     """Point the modes of payment that used the old cash account at the new chart's default cash account;
     None, and they keep no account for the company, when the client's chart has no cash ledger."""
     account = frappe.db.get_value("Company", company, "default_cash_account")
@@ -1579,12 +1579,12 @@ TAX_ROWS = (
 )
 
 
-def tax_setup(company: str) -> Dict[str, Any]:
+def tax_setup(company: str) -> dict[str, Any]:
     """The company's tax setup a replace removes with its chart: ``templates`` by DocType, ``rows`` (the
     company's rows of shared records) by the record's DocType, and ``row_names``, every child row of
     them, which the check for other references leaves out."""
-    templates: Dict[str, List[str]] = {}
-    rows: Dict[str, List[str]] = {}
+    templates: dict[str, list[str]] = {}
+    rows: dict[str, list[str]] = {}
     row_names: set = set()
     for doctype, child, _field in TAX_TEMPLATES:
         if not frappe.db.exists("DocType", doctype):
@@ -1605,7 +1605,7 @@ def tax_setup(company: str) -> Dict[str, Any]:
     return {"templates": templates, "rows": rows, "row_names": row_names}
 
 
-def tax_setup_counts(setup: Dict[str, Any]) -> Dict[str, int]:
+def tax_setup_counts(setup: dict[str, Any]) -> dict[str, int]:
     """What the approval card of a replace shows of the tax setup it removes, in words."""
     labels = {
         "Sales Taxes and Charges Template": _("Sales tax templates"),
@@ -1619,7 +1619,7 @@ def tax_setup_counts(setup: Dict[str, Any]) -> Dict[str, int]:
     return out
 
 
-def _clear_tax_setup(company: str, setup: Dict[str, Any]) -> Dict[str, int]:
+def _clear_tax_setup(company: str, setup: dict[str, Any]) -> dict[str, int]:
     """Remove the company's tax setup (tax_setup) before its accounts go. A template is deleted as the
     user, with ERPNext's link check: one an item, a customer or a tax rule uses is the user's setup in
     use, and the replace stops there, all of it rolled back. The company's rows of the shared records
@@ -1647,17 +1647,17 @@ def _text(e: Exception) -> str:
     return frappe.utils.strip_html(str(e)).strip()
 
 
-def blocking_references(company: str) -> List[str]:
+def blocking_references(company: str) -> list[str]:
     """What outside the chart points at the company's accounts, so replacing it would break it (C-D2): a
     draft document's row, a mode of payment's, a warehouse's or any other record's account. The company's
     own tax setup is not one of them (tax_setup): the replace removes it, with the user's approval of its
     counts. Nor is a mode of payment's row on the company's default cash account (cash_links)."""
     accounts = set(frappe.get_all(ACCOUNT, filters={"company": company}, pluck="name"))
     moved = {link["name"] for link in cash_links(company)} | tax_setup(company)["row_names"]
-    out: List[str] = []
+    out: list[str] = []
     reported: set = set()
 
-    def rows(child: str, parent_doctype: str, field: str, label: str, extra: Optional[Dict] = None) -> None:
+    def rows(child: str, parent_doctype: str, field: str, label: str, extra: dict | None = None) -> None:
         if not frappe.db.exists("DocType", child):
             return
         meta = frappe.get_meta(child)
@@ -1705,7 +1705,7 @@ def blocking_references(company: str) -> List[str]:
     return out
 
 
-def _other_links(company: str, accounts: set, skip: set) -> List[str]:
+def _other_links(company: str, accounts: set, skip: set) -> list[str]:
     """Every other record that links to one of the company's accounts: the check ERPNext's delete makes for
     each account (frappe.model.delete_doc.get_linked_docs and get_dynamic_linked_docs), made once for the
     whole chart, so the replace can delete without it. The company's own account fields are cleared by
@@ -1718,7 +1718,7 @@ def _other_links(company: str, accounts: set, skip: set) -> List[str]:
         return []
     names = list(accounts)
     ignored = set(frappe.get_hooks("ignore_links_on_delete"))
-    out: List[str] = []
+    out: list[str] = []
 
     def found(doctype: str, name: str, account: str) -> None:
         if (doctype == "Company" and name == company) or (doctype == ACCOUNT and name in accounts):
@@ -1766,7 +1766,7 @@ def _other_links(company: str, accounts: set, skip: set) -> List[str]:
     return out
 
 
-def _company_account_fields() -> List[str]:
+def _company_account_fields() -> list[str]:
     return [
         df.fieldname
         for df in frappe.get_meta("Company").fields
@@ -1774,7 +1774,7 @@ def _company_account_fields() -> List[str]:
     ]
 
 
-def defaults_left_empty(company: str) -> List[str]:
+def defaults_left_empty(company: str) -> list[str]:
     """The company's default-account fields that hold no account."""
     return [f for f in _company_account_fields() if not frappe.db.get_value("Company", company, f)]
 
@@ -1792,7 +1792,7 @@ def already_in_place(company: str, nodes) -> bool:
     return have == sorted((_key(n["number"]), _key(n["name"])) for n in nodes)
 
 
-def forest(nodes: List[Dict[str, Any]], classes: List[Dict[str, Any]]) -> Dict[str, Any]:
+def forest(nodes: list[dict[str, Any]], classes: list[dict[str, Any]]) -> dict[str, Any]:
     """The tree as ERPNext's create_charts takes it: nested by account name, a node's own keys beside its
     children. Raises ChartProblem for a root account that has no root type. Each node carries its own
     account_name (create_charts takes it from there for an imported chart), so two siblings of one name,
@@ -1806,9 +1806,9 @@ def forest(nodes: List[Dict[str, Any]], classes: List[Dict[str, Any]]) -> Dict[s
         taken.add(name)
         return name
 
-    def build(index: int) -> Dict[str, Any]:
+    def build(index: int) -> dict[str, Any]:
         node, c = nodes[index], classes[index]
-        out: Dict[str, Any] = {"account_name": node["name"]}
+        out: dict[str, Any] = {"account_name": node["name"]}
         if node["is_group"]:
             out["is_group"] = 1
         if node["number"]:
@@ -1842,7 +1842,7 @@ def forest(nodes: List[Dict[str, Any]], classes: List[Dict[str, Any]]) -> Dict[s
     return {key(root["index"], taken): build(root["index"]) for root in roots}
 
 
-def replace_figures(company: str, nodes) -> Dict[str, Any]:
+def replace_figures(company: str, nodes) -> dict[str, Any]:
     """What the approval card of a replace shows: the accounts removed and created, and how many records
     of the company's tax setup go with them (tax_setup_removed, by kind in tax_setup)."""
     counts = tax_setup_counts(tax_setup(company))
@@ -1855,7 +1855,7 @@ def replace_figures(company: str, nodes) -> Dict[str, Any]:
     }
 
 
-def replace_problem(company: str) -> Optional[str]:
+def replace_problem(company: str) -> str | None:
     """Why the chart of ``company`` can't be replaced, or None: it has transactions, something outside
     the chart points at its accounts, or the user may not create and delete accounts (C-D2)."""
     blocked = has_transactions(company)
@@ -1894,7 +1894,7 @@ def replace_problem(company: str) -> Optional[str]:
     return None
 
 
-def replace(company: str, nodes, classes) -> Dict[str, Any]:
+def replace(company: str, nodes, classes) -> dict[str, Any]:
     """Replace the company's chart with the client's (C-D2): the company's default accounts are cleared, its
     accounts deleted leaves first as the user, the new chart created through ERPNext's own chart code, and
     the defaults set again. All or nothing: a failure puts the old chart back. Returns the counts and the
@@ -1916,7 +1916,7 @@ def replace(company: str, nodes, classes) -> Dict[str, Any]:
         fields = _company_account_fields()
         frappe.db.set_value("Company", company, {f: None for f in fields}, update_modified=False)
         existing = frappe.get_all(ACCOUNT, filters={"company": company}, fields=["name", "parent_account"])
-        children: Dict[Optional[str], List[str]] = {}
+        children: dict[str | None, list[str]] = {}
         for row in existing:
             children.setdefault(row.parent_account or None, []).append(row.name)
 

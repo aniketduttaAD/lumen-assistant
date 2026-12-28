@@ -33,14 +33,14 @@ const open = ref(false);
 	border: none;
 	padding: 0;
 	font-size: 11px;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	cursor: pointer;
 }
 
 .condition-code {
 	font-family: ui-monospace, "SF Mono", "Cascadia Code", monospace;
 	font-size: 11px;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 	word-break: break-all;
 }
 </style>

@@ -144,7 +144,7 @@ describe("QuestionCard confirm inside a group", () => {
 		const [no, yes] = wrapper.findAll(".confirm-actions button");
 		expect(no.classes()).toContain("pill");
 		expect(yes.classes()).toContain("pill");
-		expect(yes.classes()).not.toContain("ql-btn-approve");
+		expect(yes.classes()).not.toContain("lumen-btn-approve");
 		await yes.trigger("click");
 		expect(yes.classes()).toContain("selected");
 	});

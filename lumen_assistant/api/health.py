@@ -225,13 +225,13 @@ def setup_checklist() -> list[dict]:
     """The first-run steps, each with whether it is done."""
     _require_admin()
     settings = frappe.get_cached_doc("Lumen Chat Settings")
-    users = frappe.db.count("Has Role", {"role": ["in", ["Assistant User", "Assistant Admin"]]})
+    users = frappe.db.count("Has Role", {"role": ["in", ["Lumen User", "Lumen Admin"]]})
     index_ok, index_hint = _app_knowledge_index()
     token_ok, token_hint = _token_optimization()
     oauth_ok, oauth_hint = _oauth_migration_hint()
     steps: list[tuple[str, bool, str | None]] = [
         (_("Add a model provider key in Lumen Chat Settings"), _provider() == "ok", None),
-        (_("Give users the Assistant User or Assistant Admin role"), bool(users), None),
+        (_("Give users the Lumen User or Lumen Admin role"), bool(users), None),
         (
             _("Set daily limits"),
             bool(settings.user_daily_token_limit or settings.user_daily_cost_limit),

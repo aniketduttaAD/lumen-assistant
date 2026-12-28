@@ -1,4 +1,4 @@
-// Open Full Assistant moves a conversation from the Desk widget to the chat app mid-turn. That turn
+// Open Lumen Chat moves a conversation from the Desk widget to the chat app mid-turn. That turn
 // keeps asking for the widget's browser tools, and the widget is gone. Claiming it tells the server
 // to send this conversation's browser calls to the chat app until the next message (#34535).
 import { ref, watch } from "vue";

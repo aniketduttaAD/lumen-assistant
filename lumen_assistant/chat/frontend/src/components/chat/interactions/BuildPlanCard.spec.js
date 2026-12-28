@@ -15,7 +15,7 @@ describe("BuildPlanCard", () => {
 	});
 
 	it("lists the changes that go live first, under a Goes live marker", () => {
-		// AR sent the dormant change first; the card still leads with the live one.
+		// Lumen Chat sent the dormant change first; the card still leads with the live one.
 		const wrapper = mount(BuildPlanCard, { props: { block: planBlock() } });
 		const groups = wrapper.findAll(".plan-group");
 		expect(groups.map((g) => g.find(".plan-group-label").text())).toEqual(["Goes live", "Stays dormant"]);

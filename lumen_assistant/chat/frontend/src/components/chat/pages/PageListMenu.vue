@@ -85,19 +85,19 @@ function choose(name) {
 	height: 32px;
 	padding: 0 4px 0 7px;
 	border: none;
-	border-radius: var(--ql-radius-sm);
+	border-radius: var(--lumen-radius-sm);
 	background: none;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 	cursor: pointer;
 	transition: background-color 0.15s ease, color 0.15s ease;
 }
 .page-panel-mine:hover,
 .page-panel-mine[aria-expanded="true"] {
-	background: var(--ql-subtle);
-	color: var(--ql-text);
+	background: var(--lumen-subtle);
+	color: var(--lumen-text);
 }
 .page-panel-mine:focus-visible {
-	outline: 2px solid var(--ql-accent);
+	outline: 2px solid var(--lumen-accent);
 	outline-offset: 1px;
 }
 .page-panel-mine svg {
@@ -124,9 +124,9 @@ function choose(name) {
 	max-height: 320px;
 	overflow-y: auto;
 	padding: 4px;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 8px;
-	background: var(--ql-surface);
+	background: var(--lumen-surface);
 	box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
 }
 .page-panel-mine-item {
@@ -134,18 +134,18 @@ function choose(name) {
 	border: none;
 	border-radius: 6px;
 	background: none;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	font-size: 13px;
 	text-align: left;
 	cursor: pointer;
 }
 .page-panel-mine-item:hover {
-	background: var(--ql-subtle);
+	background: var(--lumen-subtle);
 }
 .page-list-menu-message {
 	margin: 0;
 	padding: 7px 10px;
 	font-size: 13px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 </style>

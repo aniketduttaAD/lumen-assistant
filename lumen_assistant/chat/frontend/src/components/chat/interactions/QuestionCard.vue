@@ -37,7 +37,7 @@
 				@keydown.enter="!locked && textValue.trim() && respond(textValue.trim())"
 			/>
 			<button
-				class="ql-btn ql-btn-approve"
+				class="lumen-btn lumen-btn-approve"
 				:disabled="!textValue.trim() || locked"
 				@click="respond(textValue.trim())"
 			>
@@ -68,7 +68,7 @@
 			</label>
 		</div>
 		<button
-			class="ql-btn ql-btn-approve submit-btn"
+			class="lumen-btn lumen-btn-approve submit-btn"
 			:disabled="selectedOptions.length === 0 || locked"
 			@click="respond([...selectedOptions])"
 		>
@@ -82,7 +82,7 @@
 		<div v-if="block.description" class="question-description" v-html="descriptionHtml"></div>
 		<div class="confirm-actions">
 			<button
-				:class="[mode === 'group' ? 'pill' : 'ql-btn ql-btn-reject', { selected: picked === 'no' }]"
+				:class="[mode === 'group' ? 'pill' : 'lumen-btn lumen-btn-reject', { selected: picked === 'no' }]"
 				:aria-pressed="picked === 'no'"
 				:disabled="locked"
 				@click="respond('no')"
@@ -91,7 +91,7 @@
 			</button>
 			<!-- In a group, Yes and No look alike: a filled Yes would read as already chosen. -->
 			<button
-				:class="[mode === 'group' ? 'pill' : 'ql-btn ql-btn-approve', { selected: picked === 'yes' }]"
+				:class="[mode === 'group' ? 'pill' : 'lumen-btn lumen-btn-approve', { selected: picked === 'yes' }]"
 				:aria-pressed="picked === 'yes'"
 				:disabled="locked"
 				@click="respond('yes')"
@@ -115,7 +115,7 @@
 				@keydown.enter="!locked && textValue.trim() && respond(textValue.trim())"
 			/>
 			<button
-				class="ql-btn ql-btn-approve"
+				class="lumen-btn lumen-btn-approve"
 				:disabled="!textValue.trim() || locked"
 				@click="respond(textValue.trim())"
 			>
@@ -188,7 +188,7 @@ watch(showCustom, (open) => {
 .question-text {
 	font-size: 15px;
 	font-weight: 500;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	line-height: 1.5;
 	margin-bottom: 4px;
 }
@@ -205,7 +205,7 @@ watch(showCustom, (open) => {
 
 .question-description {
 	font-size: 13px;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 	margin-bottom: 10px;
 	line-height: 1.5;
 }
@@ -224,16 +224,16 @@ watch(showCustom, (open) => {
 	font-size: 13px;
 	font-weight: 500;
 	background: transparent;
-	color: var(--ql-accent);
-	border: 1px solid var(--ql-accent-soft);
+	color: var(--lumen-accent);
+	border: 1px solid var(--lumen-accent-soft);
 	cursor: pointer;
 	transition: all 0.15s ease;
 	line-height: 1.3;
 }
 
 .pill:hover {
-	background: var(--ql-accent-soft);
-	border-color: var(--ql-accent);
+	background: var(--lumen-accent-soft);
+	border-color: var(--lumen-accent);
 }
 
 .pill:active {
@@ -243,14 +243,21 @@ watch(showCustom, (open) => {
 /* The picked answer stays filled, including while the card is locked. */
 .pill.selected,
 .pill.selected:disabled {
-	background: var(--ql-accent);
-	border-color: var(--ql-accent);
+	background: var(--lumen-accent);
+	border-color: var(--lumen-accent);
 	color: #fff;
 	opacity: 1;
 }
 
 .pill.selected::before {
-	content: "✓ ";
+	content: "";
+	display: inline-block;
+	width: 12px;
+	height: 12px;
+	margin-right: 4px;
+	background: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .pill:disabled:not(.selected) {
@@ -262,11 +269,11 @@ watch(showCustom, (open) => {
    than a canned option. */
 .pill-custom {
 	border-style: dashed;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 
 .pill-custom:hover {
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 }
 
 .custom-input-row {
@@ -289,22 +296,22 @@ watch(showCustom, (open) => {
 	border-radius: 6px;
 	cursor: pointer;
 	font-size: 13px;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	transition: background 0.1s ease;
 }
 
 .multi-item:hover {
-	background: var(--ql-subtle);
+	background: var(--lumen-subtle);
 }
 
 .multi-item.selected {
-	background: var(--ql-accent-soft);
+	background: var(--lumen-accent-soft);
 }
 
 .multi-check {
 	width: 16px;
 	height: 16px;
-	accent-color: var(--ql-accent);
+	accent-color: var(--lumen-accent);
 	cursor: pointer;
 }
 
@@ -329,24 +336,24 @@ watch(showCustom, (open) => {
 	flex: 1;
 	padding: 7px 12px;
 	border-radius: 8px;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	font-size: 13px;
-	color: var(--ql-text);
-	background: var(--ql-surface);
+	color: var(--lumen-text);
+	background: var(--lumen-surface);
 	outline: none;
 	transition: border-color 0.15s ease;
 }
 
 .text-field:focus {
-	border-color: var(--ql-accent);
+	border-color: var(--lumen-accent);
 }
 
 .text-field::placeholder {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 /* Shared ql buttons (scoped — duplicated from ApprovalCard) */
-.ql-btn {
+.lumen-btn {
 	font-size: 12px;
 	font-weight: 500;
 	border-radius: 8px;
@@ -355,37 +362,37 @@ watch(showCustom, (open) => {
 	white-space: nowrap;
 }
 
-.ql-btn:disabled {
+.lumen-btn:disabled {
 	opacity: 0.4;
 	cursor: not-allowed;
 }
 
-.ql-btn.selected:disabled {
+.lumen-btn.selected:disabled {
 	opacity: 1;
-	box-shadow: 0 0 0 2px var(--ql-accent-soft);
+	box-shadow: 0 0 0 2px var(--lumen-accent-soft);
 }
 
-.ql-btn-approve {
+.lumen-btn-approve {
 	font-weight: 600;
 	padding: 7px 16px;
-	background: var(--ql-accent);
+	background: var(--lumen-accent);
 	color: #fff;
 	border: none;
 }
 
-.ql-btn-approve:hover:not(:disabled) {
-	background: var(--ql-accent-hover);
+.lumen-btn-approve:hover:not(:disabled) {
+	background: var(--lumen-accent-hover);
 }
 
-.ql-btn-reject {
+.lumen-btn-reject {
 	padding: 7px 14px;
-	background: var(--ql-surface);
-	color: var(--ql-text-secondary);
-	border: 1px solid var(--ql-border);
+	background: var(--lumen-surface);
+	color: var(--lumen-text-secondary);
+	border: 1px solid var(--lumen-border);
 }
 
-.ql-btn-reject:hover:not(:disabled) {
-	color: var(--ql-danger);
-	border-color: var(--ql-danger);
+.lumen-btn-reject:hover:not(:disabled) {
+	color: var(--lumen-danger);
+	border-color: var(--lumen-danger);
 }
 </style>

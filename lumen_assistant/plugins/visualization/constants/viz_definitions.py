@@ -225,7 +225,7 @@ TEMPLATE_CATEGORIES = {
 # Color schemes and palettes
 COLOR_SCHEMES = {
     "professional": {
-        "primary": ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd"],
+        "primary": ["#4F46E5", "#0891B2", "#6366F1", "#0E7490", "#4338CA"],
         "description": "Professional business colors",
         "best_for": ["executive", "financial"],
     },
@@ -246,16 +246,16 @@ COLOR_SCHEMES = {
     },
     "category20": {
         "primary": [
-            "#1f77b4",
-            "#aec7e8",
-            "#ff7f0e",
-            "#ffbb78",
-            "#2ca02c",
-            "#98df8a",
-            "#d62728",
-            "#ff9896",
-            "#9467bd",
-            "#c5b0d5",
+            "#4F46E5",
+            "#0891B2",
+            "#6366F1",
+            "#0E7490",
+            "#4338CA",
+            "#64748B",
+            "#0F766E",
+            "#DC2626",
+            "#818CF8",
+            "#22D3EE",
         ],
         "description": "Extended color palette",
         "best_for": ["detailed_breakdowns"],

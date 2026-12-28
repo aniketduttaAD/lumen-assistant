@@ -5,7 +5,7 @@
 """One installed app at a glance: its DocTypes, reports, pages, www routes, workspaces, APIs and
 hooks, filtered to what the user may read."""
 
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -35,7 +35,7 @@ class GetAppOverview(BaseTool):
             "required": ["app"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         from lumen_assistant.chat.engine import app_knowledge as ak
 
         app = (arguments.get("app") or "").strip()

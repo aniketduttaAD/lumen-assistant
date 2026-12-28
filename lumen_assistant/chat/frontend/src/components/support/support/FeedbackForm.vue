@@ -62,19 +62,19 @@ function onSubmit() {
 <style scoped>
 .feedback-form { display: flex; flex-direction: column; gap: 0.75rem; }
 .field { display: flex; flex-direction: column; gap: 0.25rem; }
-.field span { font-size: 0.85rem; font-weight: 600; color: var(--ql-text-secondary); }
-.field span .optional { font-weight: 400; font-style: normal; color: var(--ql-text-muted); }
+.field span { font-size: 0.85rem; font-weight: 600; color: var(--lumen-text-secondary); }
+.field span .optional { font-weight: 400; font-style: normal; color: var(--lumen-text-muted); }
 .field select, .field textarea {
-	padding: 0.5rem; border: 1px solid var(--ql-border); border-radius: var(--ql-radius-sm); font: inherit;
-	background: var(--ql-surface); color: var(--ql-text);
+	padding: 0.5rem; border: 1px solid var(--lumen-border); border-radius: var(--lumen-radius-sm); font: inherit;
+	background: var(--lumen-surface); color: var(--lumen-text);
 }
-.field textarea::placeholder { color: var(--ql-text-muted); }
-.field select:focus, .field textarea:focus { outline: none; border-color: var(--ql-accent); }
+.field textarea::placeholder { color: var(--lumen-text-muted); }
+.field select:focus, .field textarea:focus { outline: none; border-color: var(--lumen-accent); }
 .stars { display: flex; gap: 0.25rem; }
-.star { background: none; border: none; font-size: 1.5rem; color: var(--ql-border-hover); cursor: pointer; line-height: 1; }
-.star.filled { color: var(--ql-gold); }
+.star { background: none; border: none; font-size: 1.5rem; color: var(--lumen-border-hover); cursor: pointer; line-height: 1; }
+.star.filled { color: var(--lumen-gold); }
 .actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.5rem; }
-.btn-primary { padding: 0.5rem 1rem; border-radius: var(--ql-radius-sm); border: none; background: var(--ql-accent); color: #fff; cursor: pointer; }
+.btn-primary { padding: 0.5rem 1rem; border-radius: var(--lumen-radius-sm); border: none; background: var(--lumen-accent); color: #fff; cursor: pointer; }
 .btn-primary:disabled { opacity: 0.6; cursor: default; }
-.btn-ghost { padding: 0.5rem 1rem; border-radius: var(--ql-radius-sm); border: 1px solid var(--ql-border); background: none; color: var(--ql-text-secondary); cursor: pointer; }
+.btn-ghost { padding: 0.5rem 1rem; border-radius: var(--lumen-radius-sm); border: 1px solid var(--lumen-border); background: none; color: var(--lumen-text-secondary); cursor: pointer; }
 </style>

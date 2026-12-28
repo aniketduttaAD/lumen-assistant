@@ -9,7 +9,7 @@ but stream_chunk, stream_complete and the other per-turn events did not. A
 conversation's turns share one socket room, so a client could not tell which
 turn a chunk or a completion belonged to: after a Stop, the stopped turn's
 late events could land on the next turn's live bubble. Every payload the
-relay emits now carries ``message_id``: the id AR's stream_start gave the
+relay emits now carries ``message_id``: the id Lumen Chat's stream_start gave the
 turn, and None until the relay has handled that stream_start.
 
 Drives both relay loops over a fake SDK stream against real Lumen Chat Message
@@ -49,7 +49,7 @@ def _event(name: str, **data) -> dict:
 
 
 def _named_events(message_id: str) -> list[dict]:
-    """AR's events after its stream_start, in AR's order (context_summarized
+    """Lumen Chat's events after its stream_start, in Lumen Chat's order (context_summarized
     follows stream_complete). The relay forwards each under its own name."""
     return [
         _event("model_selected", mode="auto", selected="m", routing={"selected_model": "m"}),
@@ -114,7 +114,7 @@ class TestEveryStreamEventNamesItsTurn(BaseAssistantTest):
         super().tearDown()
 
     def _relay(self, relay_loop, events, **kwargs) -> list[dict]:
-        """Run ``relay_loop`` over AR ``events``; return the socket payloads it emitted."""
+        """Run ``relay_loop`` over Lumen Chat ``events``; return the socket payloads it emitted."""
         client = MagicMock()
         client.stream_chat.return_value = iter(events)
         emitted = []
@@ -142,9 +142,9 @@ class TestEveryStreamEventNamesItsTurn(BaseAssistantTest):
 
     def test_the_send_loop_names_its_turn_on_every_event(self):
         emitted = self._relay(
-            relay._relay_ar_stream,
+            relay._relay_lumen_stream,
             [
-                _event("heartbeat"),  # a keepalive AR sent before its stream_start
+                _event("heartbeat"),  # a keepalive Lumen Chat sent before its stream_start
                 _event("stream_start", message_id="msg-new", zero_retention=False),
                 *_named_events("msg-new"),
             ],
@@ -154,7 +154,7 @@ class TestEveryStreamEventNamesItsTurn(BaseAssistantTest):
             message_name=None,
         )
 
-        # The first stream_start is the relay's own, sent before it calls AR.
+        # The first stream_start is the relay's own, sent before it calls Lumen Chat.
         self.assertEqual(
             _ids(emitted),
             [("stream_start", None), ("heartbeat", None), ("stream_start", "msg-new"), *_named("msg-new")],
@@ -176,7 +176,7 @@ class TestEveryStreamEventNamesItsTurn(BaseAssistantTest):
         ).insert(ignore_permissions=True)
 
         emitted = self._relay(
-            relay._relay_ar_interrupt_resume,
+            relay._relay_lumen_interrupt_resume,
             [
                 _event("heartbeat"),
                 _event("stream_start", message_id="msg-paused", resumed=True, zero_retention=False),

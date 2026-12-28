@@ -32,7 +32,8 @@ CHAT_DEFAULTS = {
     "classic_token_mode": 0,
     "lean_core_tools": 1,
     "tool_result_token_limit": 1500,
-    "skills_index_max_chars": 1500,
+    "skills_index_max_chars": 6000,
+    "accent_color": "#4F46E5",
 }
 
 

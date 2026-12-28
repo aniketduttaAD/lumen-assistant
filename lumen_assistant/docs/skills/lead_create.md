@@ -1,6 +1,6 @@
 # Creating an ERPNext Lead
 
-Loaded by Lumen load_skill before create_document Lead. Distinct from CRM Lead; dedupe on org/website/email; do not invent contact data. No existing skill covers ERPNext Lead create. User instruction: Implement the plan as specified.
+Loaded by Lumen load_skill before create_document Lead. Distinct from CRM Lead; dedupe on org/website/email; do not invent contact data. No existing skill covers ERPNext Lead create.
 
 This is ERPNext Lead, not CRM Lead. If CRM Lead is what they use, say so and stop.
 

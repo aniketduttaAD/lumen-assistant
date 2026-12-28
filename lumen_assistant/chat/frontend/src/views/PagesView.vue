@@ -143,19 +143,19 @@ function share() {
 }
 
 .pages-view-note {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	font-size: 0.875rem;
 }
 
 .pages-view-empty {
 	padding: 3rem 1rem;
 	text-align: center;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .pages-view-empty a,
 .pages-view-clear {
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	background: none;
 	border: none;
 	padding: 0;
@@ -169,7 +169,7 @@ function share() {
 	font-weight: 600;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .pages-view-count {

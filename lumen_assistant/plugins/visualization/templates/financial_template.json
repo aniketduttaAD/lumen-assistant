@@ -1,7 +1,7 @@
 {
     "name": "Financial Performance Dashboard",
     "description": "Comprehensive financial analytics including P&L trends, cash flow analysis, budget vs actual performance, and key financial ratios",
-    "category": "Finance", 
+    "category": "Finance",
     "doctype": "GL Entry",
     "icon": "accounting",
     "tags": ["finance", "accounting", "profit_loss", "cash_flow", "budgets"],
@@ -40,7 +40,7 @@
             "position": {"row": 1, "col": 9, "width": 4, "height": 2}
         },
         {
-            "type": "kpi_card", 
+            "type": "kpi_card",
             "title": "Cash Flow",
             "description": "Net cash flow this month",
             "field": "debit",
@@ -190,7 +190,7 @@
     "global_filters": [
         {
             "field": "posting_date",
-            "type": "date_range", 
+            "type": "date_range",
             "label": "Date Range",
             "default": "current_quarter"
         },

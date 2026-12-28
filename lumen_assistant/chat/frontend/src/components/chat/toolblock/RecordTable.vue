@@ -64,11 +64,11 @@ const note = computed(() => {
 }
 .record-scroll {
 	overflow-x: auto;
-	border: 1px solid var(--ql-border);
-	border-radius: var(--ql-radius-md, 8px);
+	border: 1px solid var(--lumen-border);
+	border-radius: var(--lumen-radius-md, 8px);
 }
 .record-scroll:focus-visible {
-	outline: 2px solid var(--ql-accent);
+	outline: 2px solid var(--lumen-accent);
 	outline-offset: 1px;
 }
 table {
@@ -82,8 +82,8 @@ th {
 	text-align: left;
 	font-weight: 500;
 	white-space: nowrap;
-	color: var(--ql-text-muted);
-	background: var(--ql-subtle);
+	color: var(--lumen-text-muted);
+	background: var(--lumen-subtle);
 }
 td {
 	max-width: 280px;
@@ -91,8 +91,8 @@ td {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-	color: var(--ql-text);
-	border-top: 1px solid var(--ql-border);
+	color: var(--lumen-text);
+	border-top: 1px solid var(--lumen-border);
 }
 .record-note {
 	display: flex;
@@ -100,21 +100,21 @@ td {
 	gap: 4px 10px;
 	margin-top: 5px;
 	font-size: 11px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 .record-toggle {
 	padding: 0;
 	font: inherit;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	background: transparent;
 	border: none;
 	cursor: pointer;
 }
 .record-toggle:hover {
-	color: var(--ql-accent-hover);
+	color: var(--lumen-accent-hover);
 }
 .record-toggle:focus-visible {
-	outline: 2px solid var(--ql-accent);
+	outline: 2px solid var(--lumen-accent);
 	outline-offset: 2px;
 }
 </style>

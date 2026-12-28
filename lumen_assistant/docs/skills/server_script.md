@@ -2,7 +2,7 @@
 
 ## Overview
 
-Adds a rule that runs on the server when a document is saved, submitted, cancelled or deleted, such as "stop a sales invoice going out below cost" or "fill the sales person from the customer". This creates a `Server Script` document. Follow `get_skill("setup-change-protocol")` for the plan, the confirmation and the change log. This skill covers what goes into the record.
+Adds a rule that runs on the server when a document is saved, submitted, cancelled or deleted, such as "stop a sales invoice going out below cost" or "fill the sales person from the customer". This creates a `Server Script` document. Follow `load_skill("setup-change-protocol")` for the plan, the confirmation and the change log. This skill covers what goes into the record.
 
 **Only a System Manager can do this**, and the user needs the Script Manager role too. If a role is missing, the error names it. Tell the user which role and who can grant it.
 
@@ -18,9 +18,9 @@ Adds a rule that runs on the server when a document is saved, submitted, cancell
 
 1. **Smallest mechanism first.** Work down this list and stop at the first that does the job:
    1. A field property: `reqd`, `read_only`, `hidden`, `default`, set through a `Property Setter`, or `mandatory_depends_on` / `depends_on` for "required when".
-   2. A Client Script (`get_skill("client-script")`) for behaviour in the form.
+   2. A Client Script (`load_skill("client-script")`) for behaviour in the form.
    3. A Server Script, only when the rule must hold for everything that saves the document.
-   4. A `Workflow` only when the user asked for an approval process (`get_skill("set-up-approval-workflow")`).
+   4. A `Workflow` only when the user asked for an approval process (`load_skill("set-up-approval-workflow")`).
 2. **State the scope in one plain sentence** before anything else: "This affects every Sales Invoice submit. Nothing else changes."
 3. **Say where the rule is enforced.** A Server Script runs for the Desk form, imports, the API and Lumen's own writes. `depends_on`, `mandatory_depends_on` and Client Scripts are checked in the Desk form only, so tell the user that a rule built from them does not stop an import or an API write. Never claim a protection the mechanism cannot enforce. A Custom Field of type Code, for example, stores text and runs nothing.
 4. **Check scripts are allowed.** Call `get_doctype_info` on `Server Script` and read `server_scripts_enabled`. If it is false, tell the user in plain words that server scripts are switched off on this site. An active rule on a document type would make every save of that document fail, so the write is refused. An administrator with server access can switch them on (on Frappe Cloud this needs a private bench). **Ask the user before** doing anything else: offer to save the rule switched off (`disabled: 1`) so it is ready, say clearly that it will not run until an administrator switches scripts on, or offer a Client Script or another approach. Do not create the switched-off copy until they say yes.

@@ -20,7 +20,7 @@ Updates existing Frappe documents.
 """
 
 import copy
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -90,8 +90,8 @@ def _apply_child_table_update(
     field: str,
     child_doctype: str,
     rows: Any,
-    restricted_child_fields: Set[str],
-) -> Optional[Dict[str, Any]]:
+    restricted_child_fields: set[str],
+) -> dict[str, Any] | None:
     """Apply patch- or replace-mode updates to a child table on `doc`.
 
     Mode is decided per call: if any input row has a `name`, patch mode (match by name,
@@ -216,7 +216,7 @@ def _has_rename_value(value: Any) -> bool:
     return value is not None and value is not False and str(value).strip() != ""
 
 
-def _split_rename(name: str, data: Dict[str, Any], arguments: Dict[str, Any]) -> Tuple[Dict[str, Any], bool]:
+def _split_rename(name: str, data: dict[str, Any], arguments: dict[str, Any]) -> tuple[dict[str, Any], bool]:
     """Separate a rename from the field changes in an update.
 
     A rename is `new_name` or `rename` (in `data` or beside it), or a `data["name"]` that
@@ -230,14 +230,14 @@ def _split_rename(name: str, data: Dict[str, Any], arguments: Dict[str, Any]) ->
     return fields, requested
 
 
-def _edit_fields(edits: Any) -> List[str]:
+def _edit_fields(edits: Any) -> list[str]:
     """The field names a well-formed ``edits`` list names; a malformed one is refused later."""
     if not isinstance(edits, list):
         return []
     return [e["field"] for e in edits if isinstance(e, dict) and isinstance(e.get("field"), str)]
 
 
-def _not_applied(doc, data: Dict[str, Any], table_fields: Dict[str, Any]):
+def _not_applied(doc, data: dict[str, Any], table_fields: dict[str, Any]):
     """(fields applied, fields Frappe put back, a note saying so) for an update of ``doc``.
 
     Frappe keeps the stored value of each field, and child-row field, above the user's write
@@ -375,10 +375,10 @@ class DocumentUpdate(BaseTool):
             "required": [],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Update one document, several of one DocType from ``names`` or ``records``, or, with
         ``documents``, records of several DocTypes in one call"""
-        # Called by ToolRegistry.execute_tool. Binds party writes and refuses another party's record. Schema: doctype/name/data. User instruction: Implement the plan as specified.
+        # Called by ToolRegistry.execute_tool. Binds party writes and refuses another party's record. Schema: doctype/name/data.
         from lumen_assistant.chat.party_bind import apply_write_arguments, assert_readable
 
         refused = apply_write_arguments(arguments)
@@ -453,10 +453,10 @@ class DocumentUpdate(BaseTool):
 
         # A copy per record: doc.append writes into the child-row dicts it is given, and
         # with 'names' every record shares one 'data'.
-        def update_item(item: Dict[str, Any]) -> Dict[str, Any]:
+        def update_item(item: dict[str, Any]) -> dict[str, Any]:
             return self._update_one(doctype, item["name"], copy.deepcopy(item["data"]), {}, validate_only)
 
-        def label(index: int, item: Dict[str, Any]) -> str:
+        def label(index: int, item: dict[str, Any]) -> str:
             return str(item["name"])
 
         if validate_only:
@@ -467,10 +467,10 @@ class DocumentUpdate(BaseTool):
         self,
         doctype: str,
         name: str,
-        data: Dict[str, Any],
-        arguments: Dict[str, Any],
+        data: dict[str, Any],
+        arguments: dict[str, Any],
         validate_only: bool = False,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Update an existing document, or with ``validate_only`` check the update and undo it"""
         refused = document_batch.internal_keys_refusal(doctype, data)
         if refused:
@@ -499,7 +499,7 @@ class DocumentUpdate(BaseTool):
             child_meta = None
 
         if child_meta is not None and getattr(child_meta, "istable", 0):
-            parent_info: Dict[str, Any] = {
+            parent_info: dict[str, Any] = {
                 "success": False,
                 "error": (
                     f"'{doctype}' is a child-table doctype and cannot be updated directly. "
@@ -799,7 +799,7 @@ class DocumentUpdate(BaseTool):
 
     # -- several documents in one call ------------------------------------------------------
 
-    def _execute_many(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def _execute_many(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Update ``documents`` in one call: checked first, then all updated or none."""
         try:
             # edits work on one record (with name), so they are refused beside documents too
@@ -834,7 +834,7 @@ class DocumentUpdate(BaseTool):
             ),
         }
 
-    def _validate_many(self, documents) -> Dict[str, Any]:
+    def _validate_many(self, documents) -> dict[str, Any]:
         """validate_only for a list: each record's change checked on its own and undone, none
         saved, as create_document checks a list."""
         checked, failed = [], 0

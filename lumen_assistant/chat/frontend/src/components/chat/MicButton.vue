@@ -8,7 +8,7 @@ import { blobToWav16k } from "@/utils/wav16k";
 
 const emit = defineEmits(["transcribed", "error"]);
 
-// User's chosen language for transcription. Loaded once from AR Tenant
+// User's chosen language for transcription. Loaded once from the site user preference
 // User.locale; falls back to browser locale, then "en". Updates here are
 // not reactive to Profile changes mid-session by design — users save the
 // profile and the next page reload picks it up.
@@ -100,14 +100,14 @@ const title = computed(() => {
 	background: transparent;
 	border: none;
 	border-radius: 6px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	cursor: pointer;
 	transition: background 0.15s ease, color 0.15s ease;
 }
 
 .mic-btn:hover {
-	background: var(--ql-subtle);
-	color: var(--ql-text);
+	background: var(--lumen-subtle);
+	color: var(--lumen-text);
 }
 
 .mic-btn.is-recording {
@@ -119,8 +119,8 @@ const title = computed(() => {
 .mic-btn.is-recording:hover { background: #dc2626; }
 
 .mic-btn.is-transcribing {
-	color: var(--ql-accent);
-	background: var(--ql-accent-soft);
+	color: var(--lumen-accent);
+	background: var(--lumen-accent-soft);
 	padding: 0 10px;
 	border-radius: 999px;
 }

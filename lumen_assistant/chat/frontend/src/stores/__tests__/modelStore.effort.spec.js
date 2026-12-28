@@ -49,7 +49,7 @@ describe("modelStore effort levels", () => {
 		expect(store.effortLevels).toEqual(["off"]);
 	});
 
-	it("an AR without levels falls back to the legacy on/off control", () => {
+	it("an Lumen Chat without levels falls back to the legacy on/off control", () => {
 		const store = useModelStore();
 		store.models = OLD;
 		store.selectedModel = "a";

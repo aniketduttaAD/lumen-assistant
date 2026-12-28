@@ -40,7 +40,7 @@ const dash = computed(() => {
 	align-items: center;
 	justify-content: center;
 	overflow: hidden;
-	background: linear-gradient(160deg, var(--ql-subtle), var(--ql-accent-soft));
+	background: linear-gradient(160deg, var(--lumen-subtle), var(--lumen-accent-soft));
 }
 .spot-ring {
 	width: 62%;
@@ -52,17 +52,17 @@ const dash = computed(() => {
 	stroke-linecap: round;
 }
 .ring-track {
-	stroke: var(--ql-border);
+	stroke: var(--lumen-border);
 }
 .ring-fill {
-	stroke: var(--ql-accent);
+	stroke: var(--lumen-accent);
 }
 .coin {
 	position: absolute;
 	bottom: -40px;
 	border-radius: 50%;
-	background: var(--ql-accent-soft);
-	border: 1px solid var(--ql-accent);
+	background: var(--lumen-accent-soft);
+	border: 1px solid var(--lumen-accent);
 	opacity: 0.5;
 }
 .coin-1 { left: 18%; width: 28px; height: 28px; }

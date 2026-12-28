@@ -5,7 +5,7 @@ The blob is the only copy of conversation state. Lumen used to store it in the t
 the stored state one turn behind — while the partial assistant reply WAS
 persisted to the transcript. The user then saw a message the model had never
 heard of, and a later HITL resume rebuilt its history from a blob that predated
-the pending tool call, producing AR's "No tool call found for function call
+the pending tool call, producing Lumen Chat's "No tool call found for function call
 output" 400.
 
 These tests pin the shared helper's gating and the discipline that all four
@@ -67,7 +67,7 @@ class TestPersistSessionBlob(unittest.TestCase):
         self.assertIs(persist.call_args[1]["has_pending_interrupt"], False)
 
     def test_stateful_tenant_stores_nothing(self):
-        """zero_retention is read off AR's stream_start; when false, AR keeps the
+        """zero_retention is read off Lumen Chat's stream_start; when false, Lumen Chat keeps the
         rows and there is no blob to hold."""
         self._call(zero_retention=False).assert_not_called()
 
@@ -113,11 +113,11 @@ class TestTerminalBranchDiscipline(unittest.TestCase):
         return persisting
 
     def test_send_funnel_persists_on_complete_and_error(self):
-        types = self._branch_event_types(self._funnel("_relay_ar_stream"))
+        types = self._branch_event_types(self._funnel("_relay_lumen_stream"))
         self.assertIn("stream_complete", types)
         self.assertIn("stream_error", types)
 
     def test_resume_funnel_persists_on_complete_and_error(self):
-        types = self._branch_event_types(self._funnel("_relay_ar_interrupt_resume"))
+        types = self._branch_event_types(self._funnel("_relay_lumen_interrupt_resume"))
         self.assertIn("stream_complete", types)
         self.assertIn("stream_error", types)

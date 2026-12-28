@@ -2,7 +2,7 @@
 
 ## Overview
 
-Turns a plain-language approval rule into a Frappe `Workflow`, for example "purchase orders above ₹50,000 need the purchase manager's approval" or "every leave application goes to HR". A workflow replaces a document's Submit button with actions (Approve, Reject…). Each action is allowed for a role, can be limited by a condition, and moves the document into a state. Follow `get_skill("setup-change-protocol")` for the plan, the confirmation and the change log.
+Turns a plain-language approval rule into a Frappe `Workflow`, for example "purchase orders above ₹50,000 need the purchase manager's approval" or "every leave application goes to HR". A workflow replaces a document's Submit button with actions (Approve, Reject…). Each action is allowed for a role, can be limited by a condition, and moves the document into a state. Follow `load_skill("setup-change-protocol")` for the plan, the confirmation and the change log.
 
 **Only a System Manager can do this.** `Workflow`, `Workflow State` and `Workflow Transition` are write-protected for every other role.
 

@@ -73,7 +73,7 @@ describe("surface config", () => {
 		expect(api.chat.continueResponse.mock.calls[0][2].client_type).toBe("widget");
 	});
 
-	it("a resume keeps the widget's client_type — without it AR rebuilds the paused agent", async () => {
+	it("a resume keeps the widget's client_type — without it Lumen Chat rebuilds the paused agent", async () => {
 		configureSurface({ clientType: "widget" });
 		store.messages = [{ role: "assistant", isStreaming: true, message_id: "m-1", blocks: [pendingCard()] }];
 		await store.submitInterruptDecision({

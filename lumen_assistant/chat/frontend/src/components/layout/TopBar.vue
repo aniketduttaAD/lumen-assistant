@@ -24,7 +24,7 @@
 							:to="'/chat/project/' + project.name"
 							class="crumb"
 						>
-							📁 {{ project.title }}
+							<VectorIcon name="folder" :size="14" /> {{ project.title }}
 						</RouterLink>
 						<span class="crumb-sep">/</span>
 					</template>
@@ -54,9 +54,20 @@
 			</div>
 
 			<!-- Right Section - Actions (hidden when user has no access) -->
-			<div class="top-bar-actions" v-if="showActions">
-				<!-- Custom actions slot -->
-				<slot name="actions"></slot>
+			<div class="top-bar-actions">
+				<label class="display-toggle">
+					<input
+						type="checkbox"
+						:checked="preferences.highContrast"
+						@change="toggleHighContrast"
+					/>
+					{{ __("High contrast") }}
+				</label>
+				<label class="display-toggle">
+					<input type="checkbox" :checked="preferences.largeText" @change="toggleLargeText" />
+					{{ __("Large text") }}
+				</label>
+				<slot v-if="showActions" name="actions"></slot>
 			</div>
 		</div>
 	</header>
@@ -65,7 +76,19 @@
 <script setup>
 import { useNavToggle } from "@/composables/useNavToggle";
 import { useInlineTitleEdit, TITLE_MAX_LENGTH } from "@/composables/useInlineTitleEdit";
+import { usePreferences } from "@/composables/usePreferences";
 import { __ } from "@/utils/i18n";
+import VectorIcon from "@/components/common/VectorIcon.vue";
+
+const { preferences, savePreferences } = usePreferences();
+const toggleHighContrast = () => {
+	preferences.highContrast = !preferences.highContrast;
+	savePreferences();
+};
+const toggleLargeText = () => {
+	preferences.largeText = !preferences.largeText;
+	savePreferences();
+};
 
 const { onHamburger } = useNavToggle();
 
@@ -103,9 +126,9 @@ const { editing, draft, inputRef, start, commit, cancel } = useInlineTitleEdit(
 
 <style scoped>
 .top-bar {
-	background: var(--ql-surface);
-	border-bottom: 1px solid var(--ql-border);
-	height: var(--ql-topbar-height,56px);
+	background: var(--lumen-surface);
+	border-bottom: 1px solid var(--lumen-border);
+	height: var(--lumen-topbar-height,56px);
 	flex-shrink: 0;
 	position: sticky;
 	top: 0;
@@ -115,7 +138,7 @@ const { editing, draft, inputRef, start, commit, cancel } = useInlineTitleEdit(
 /* While the composer has the keyboard on a phone, the conversation gets the header's room
    (useComposerFocus). It returns as soon as the composer loses focus. */
 @media (max-width: 640px) {
-	:global(html.ql-composer-focused .top-bar) {
+	:global(html.lumen-composer-focused .top-bar) {
 		display: none;
 	}
 }
@@ -146,7 +169,7 @@ const { editing, draft, inputRef, start, commit, cancel } = useInlineTitleEdit(
 .sidebar-toggle-btn {
 	flex-shrink: 0;
 	padding: 0.5rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	background: transparent;
 	border: none;
 	border-radius: 0.5rem;
@@ -155,31 +178,34 @@ const { editing, draft, inputRef, start, commit, cancel } = useInlineTitleEdit(
 }
 
 .sidebar-toggle-btn:hover {
-	background-color: var(--ql-subtle);
-	color: var(--ql-text);
+	background-color: var(--lumen-subtle);
+	color: var(--lumen-text);
 }
 
 .chat-title {
 	font-size: 1rem;
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
 
 .crumb {
-	color: var(--ql-text-muted);
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	color: var(--lumen-text-muted);
 	text-decoration: none;
 }
 
 .crumb:hover {
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .crumb-sep {
 	margin: 0 0.375rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .title-btn {
@@ -201,9 +227,9 @@ const { editing, draft, inputRef, start, commit, cancel } = useInlineTitleEdit(
 
 .title-input {
 	font: inherit;
-	color: var(--ql-text);
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-accent);
+	color: var(--lumen-text);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-accent);
 	border-radius: 0.25rem;
 	padding: 0 0.25rem;
 	min-width: 12rem;
@@ -217,8 +243,8 @@ const { editing, draft, inputRef, start, commit, cancel } = useInlineTitleEdit(
 	padding: 0.5rem 0.75rem;
 	font-size: 0.875rem;
 	font-weight: 500;
-	color: var(--ql-text);
-	background: var(--ql-subtle);
+	color: var(--lumen-text);
+	background: var(--lumen-subtle);
 	border: none;
 	border-radius: 0.5rem;
 	cursor: pointer;
@@ -226,6 +252,6 @@ const { editing, draft, inputRef, start, commit, cancel } = useInlineTitleEdit(
 }
 
 .action-btn:hover {
-	background-color: var(--ql-border-hover);
+	background-color: var(--lumen-border-hover);
 }
 </style>

@@ -36,20 +36,20 @@ const deskUrl = computed(() => `/app/lumen-pages/${encodeURIComponent(props.chip
 	gap: 8px;
 	max-width: 100%;
 	padding: 6px 12px;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 999px;
-	background: var(--ql-surface);
-	color: var(--ql-text);
+	background: var(--lumen-surface);
+	color: var(--lumen-text);
 	font-size: 13px;
 	text-decoration: none;
 	cursor: pointer;
 }
 .lumen-page-chip:hover {
-	border-color: var(--ql-border-hover);
-	background: var(--ql-subtle);
+	border-color: var(--lumen-border-hover);
+	background: var(--lumen-subtle);
 }
 .lumen-page-chip-icon {
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 }
 .lumen-page-chip-title {
 	overflow: hidden;
@@ -60,8 +60,8 @@ const deskUrl = computed(() => `/app/lumen-pages/${encodeURIComponent(props.chip
 .lumen-page-chip-version,
 .lumen-page-chip-pending {
 	flex: none;
-	color: var(--ql-text-muted);
-	font-family: var(--ql-font-mono);
+	color: var(--lumen-text-muted);
+	font-family: var(--lumen-font-mono);
 	font-size: 11px;
 }
 </style>

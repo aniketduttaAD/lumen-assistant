@@ -19,7 +19,7 @@ from ._helpers import _safe_error
 # Per-user cache of the prompt catalog. The TTL covers sources we
 # can't hook — platform prompts and other MCP servers — while local Prompt
 # Template writes invalidate explicitly via clear_prompt_catalog_cache().
-_CATALOG_CACHE_PREFIX = "lumen_ar_prompt_catalog:"
+_CATALOG_CACHE_PREFIX = "lumen_prompt_catalog:"
 _CATALOG_CACHE_TTL = 3600
 
 

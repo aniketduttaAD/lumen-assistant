@@ -20,7 +20,7 @@ Handles prompts/list and prompts/get requests with DocType-backed templates
 """
 
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -49,7 +49,7 @@ class PromptTemplateManager:
         # arbitrary Python via SSTI.
         self._jinja_env = SandboxedEnvironment(loader=BaseLoader())
 
-    def get_user_accessible_prompts(self, user: str = None) -> List[Dict[str, Any]]:
+    def get_user_accessible_prompts(self, user: str = None) -> list[dict[str, Any]]:
         """Get all prompts accessible to the current user from Lumen Settings store."""
         from lumen_assistant.utils import settings_store
 
@@ -78,11 +78,11 @@ class PromptTemplateManager:
             prompts.append(p)
         return prompts
 
-    def _get_shared_prompts_for_user(self, user: str, user_roles: List[str]) -> List[Dict]:
+    def _get_shared_prompts_for_user(self, user: str, user_roles: list[str]) -> list[dict]:
         """Shared prompts live in Lumen Settings; filtering is done in list helpers."""
         return []
 
-    def get_prompt_for_mcp(self, prompt_doc) -> Dict[str, Any]:
+    def get_prompt_for_mcp(self, prompt_doc) -> dict[str, Any]:
         """
         Convert prompt template doc to MCP format.
 
@@ -135,7 +135,7 @@ class PromptTemplateManager:
 
         return result
 
-    def render_prompt(self, prompt_doc, arguments: Dict[str, Any]) -> str:
+    def render_prompt(self, prompt_doc, arguments: dict[str, Any]) -> str:
         """
         Render prompt template with provided arguments.
 
@@ -167,7 +167,7 @@ class PromptTemplateManager:
         else:  # Raw
             return template_content
 
-    def _validate_arguments(self, prompt_doc, arguments: Dict[str, Any]):
+    def _validate_arguments(self, prompt_doc, arguments: dict[str, Any]):
         """Validate arguments against template definition."""
         for arg_def in prompt_doc.arguments:
             if arg_def.is_required and arg_def.argument_name not in arguments:
@@ -219,7 +219,7 @@ class PromptTemplateManager:
                     _("Argument {0} must be a boolean").format(arg_def.argument_name), frappe.ValidationError
                 )
 
-    def _apply_defaults(self, prompt_doc, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def _apply_defaults(self, prompt_doc, arguments: dict[str, Any]) -> dict[str, Any]:
         """Apply default values for missing optional arguments."""
         result = arguments.copy()
         for arg_def in prompt_doc.arguments:
@@ -227,7 +227,7 @@ class PromptTemplateManager:
                 result[arg_def.argument_name] = arg_def.default_value
         return result
 
-    def _render_jinja(self, template: str, arguments: Dict[str, Any]) -> str:
+    def _render_jinja(self, template: str, arguments: dict[str, Any]) -> str:
         """Render using Jinja2."""
         try:
             jinja_template = self._jinja_env.from_string(template)
@@ -235,7 +235,7 @@ class PromptTemplateManager:
         except TemplateSyntaxError as e:
             frappe.throw(_("Template syntax error: {0}").format(str(e)), frappe.ValidationError)
 
-    def _render_format_string(self, template: str, arguments: Dict[str, Any]) -> str:
+    def _render_format_string(self, template: str, arguments: dict[str, Any]) -> str:
         """Render using Python format strings."""
         try:
             return template.format(**arguments)
@@ -282,7 +282,7 @@ def get_prompt_manager() -> PromptTemplateManager:
     return _prompt_manager
 
 
-def handle_prompts_list(request_id: Optional[Any]) -> Dict[str, Any]:
+def handle_prompts_list(request_id: Any | None) -> dict[str, Any]:
     """Handle prompts/list request - return available prompts."""
     try:
         api_logger.debug(LogMessages.PROMPTS_LIST_REQUEST)
@@ -316,7 +316,7 @@ def handle_prompts_list(request_id: Optional[Any]) -> Dict[str, Any]:
         return _error_response(ErrorCodes.INTERNAL_ERROR, ErrorMessages.INTERNAL_ERROR, str(e), request_id)
 
 
-def handle_prompts_get(params: Dict[str, Any], request_id: Optional[Any]) -> Dict[str, Any]:
+def handle_prompts_get(params: dict[str, Any], request_id: Any | None) -> dict[str, Any]:
     """Handle prompts/get request - return specific prompt content."""
     try:
         api_logger.debug(LogMessages.PROMPTS_GET_REQUEST.format(params))
@@ -363,8 +363,8 @@ def handle_prompts_get(params: Dict[str, Any], request_id: Optional[Any]) -> Dic
 
 
 def _get_prompt_from_database(
-    prompt_id: str, arguments: Dict[str, Any], manager: PromptTemplateManager
-) -> Optional[Dict[str, Any]]:
+    prompt_id: str, arguments: dict[str, Any], manager: PromptTemplateManager
+) -> dict[str, Any] | None:
     """Get prompt from Lumen Settings store and render it."""
     try:
         from lumen_assistant.utils import settings_store
@@ -438,7 +438,7 @@ def _should_use_database_prompts() -> bool:
 
 
 # Legacy functions for backward compatibility
-def _get_legacy_prompt_definitions() -> List[Dict[str, Any]]:
+def _get_legacy_prompt_definitions() -> list[dict[str, Any]]:
     """
     Fallback prompt definitions when no database prompts exist.
 
@@ -458,7 +458,7 @@ def _get_legacy_prompt_definitions() -> List[Dict[str, Any]]:
     ]
 
 
-def _generate_legacy_prompt_content(prompt_name: str, arguments: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+def _generate_legacy_prompt_content(prompt_name: str, arguments: dict[str, Any]) -> dict[str, Any] | None:
     """
     Generate fallback prompt content.
 
@@ -481,7 +481,7 @@ def _generate_legacy_prompt_content(prompt_name: str, arguments: Dict[str, Any])
     return None
 
 
-def _error_response(code: int, message: str, data: Any, request_id: Optional[Any]) -> Dict[str, Any]:
+def _error_response(code: int, message: str, data: Any, request_id: Any | None) -> dict[str, Any]:
     """Build error response."""
     response = {"jsonrpc": "2.0", "error": {"code": code, "message": message}}
     if data:

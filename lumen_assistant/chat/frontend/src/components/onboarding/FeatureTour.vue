@@ -115,7 +115,7 @@
 						<span class="spinner"></span>
 						Saving...
 					</template>
-					<template v-else> Get Started </template>
+					<template v-else> Start chatting </template>
 				</button>
 			</div>
 		</template>
@@ -278,7 +278,7 @@ async function handleGetStarted() {
 	position: relative;
 	max-width: 480px;
 	width: 100%;
-	background: var(--ql-surface);
+	background: var(--lumen-surface);
 	border-radius: 1rem;
 	padding: 2rem 1.5rem 1.5rem;
 	box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
@@ -293,7 +293,7 @@ async function handleGetStarted() {
 	align-items: center;
 	gap: 0.25rem;
 	font-size: 0.8125rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	background: none;
 	border: none;
 	cursor: pointer;
@@ -302,7 +302,7 @@ async function handleGetStarted() {
 }
 
 .skip-link:hover {
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .carousel {
@@ -329,17 +329,17 @@ async function handleGetStarted() {
 	align-items: center;
 	justify-content: center;
 	border-radius: 50%;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	background: none;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	cursor: pointer;
 	transition: all 0.15s;
 }
 
 .nav-arrow:hover {
-	background: var(--ql-bg);
-	border-color: var(--ql-accent);
-	color: var(--ql-accent);
+	background: var(--lumen-bg);
+	border-color: var(--lumen-accent);
+	color: var(--lumen-accent);
 }
 
 .nav-spacer {
@@ -356,14 +356,14 @@ async function handleGetStarted() {
 	height: 8px;
 	border-radius: 50%;
 	border: none;
-	background: var(--ql-border);
+	background: var(--lumen-border);
 	cursor: pointer;
 	padding: 0;
 	transition: all 0.2s ease;
 }
 
 .dot.active {
-	background: var(--ql-accent);
+	background: var(--lumen-accent);
 	width: 24px;
 	border-radius: 4px;
 }
@@ -379,7 +379,7 @@ async function handleGetStarted() {
 	font-size: 0.9375rem;
 	font-weight: 500;
 	color: white;
-	background-color: var(--ql-accent);
+	background-color: var(--lumen-accent);
 	border: none;
 	border-radius: 0.5rem;
 	cursor: pointer;

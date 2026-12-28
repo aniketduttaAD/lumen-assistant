@@ -21,7 +21,7 @@
 				@approve="(blockId, responses) => $emit('approve', blockId, responses)"
 			/>
 
-			<!-- Ordinary writes AR asked about in one pause, decided together -->
+			<!-- Ordinary writes Lumen Chat asked about in one pause, decided together -->
 			<BatchedApprovalCard
 				v-else-if="segment.type === 'approval_batch'"
 				:blocks="segment.blocks"
@@ -130,7 +130,7 @@
 				<LumenPageChip v-for="chip in segment.chips" :key="chip.name" :chip="chip" />
 			</div>
 
-			<!-- Callers: ChatMessage groupedContent. Renders persisted chart/metric/table/status-list blocks. Schema: {type,data}. User instruction: Implement the plan as specified. -->
+			<!-- Callers: ChatMessage groupedContent. Renders persisted chart/metric/table/status-list blocks. Schema: {type,data}.  -->
 			<component
 				v-else-if="persistedRich(segment)"
 				:is="persistedRich(segment).component"
@@ -199,7 +199,7 @@ const props = defineProps({
 		type: Boolean,
 		default: false,
 	},
-	// The AR message id an Undo in this message's changes list names.
+	// The Lumen Chat message id an Undo in this message's changes list names.
 	messageId: {
 		type: String,
 		default: null,
@@ -211,7 +211,7 @@ const props = defineProps({
 		type: Boolean,
 		default: false,
 	},
-	// Lumen is waiting to re-open a stream AR refused because it was busy.
+	// Lumen is waiting to re-open a stream Lumen Chat refused because it was busy.
 	busyRetrying: {
 		type: Boolean,
 		default: false,
@@ -324,7 +324,7 @@ const groupedContent = computed(() => {
 				// chevron would drive two cards.
 				if (currentGroup) {
 					currentGroup.blocks.push(block);
-					// Seal rather than close: AR gates parallel tool calls in one
+					// Seal rather than close: Lumen Chat gates parallel tool calls in one
 					// batch, so the sibling approvals that follow are receipts for
 					// this same card, not the start of the next step.
 					sealedByApproval = true;
@@ -569,9 +569,9 @@ function onCitationNavigate(n) {
 
 /* Text block inherits message-text styles from parent */
 .text-block {
-	font-size: var(--ql-body-size);
+	font-size: var(--lumen-body-size);
 	line-height: 1.6;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 /* Container that wraps HTML fragments and inline CitationPills together.
@@ -587,14 +587,14 @@ function onCitationNavigate(n) {
 }
 
 /* Markdown styles */
-/* Quiet Ledger: serif display headings + tabular-mono table figures.
+/* Lumen: serif display headings + tabular-mono table figures.
    Applied here (not .lumen-prose) because assistant markdown renders via
    v-html inside .text-block — :deep() pierces scoped style into that HTML. */
 .text-block :deep(h1),
 .text-block :deep(h2),
 .text-block :deep(h3) {
-	font-family: var(--ql-font-display);
-	color: var(--ql-text);
+	font-family: var(--lumen-font-display);
+	color: var(--lumen-text);
 	font-weight: 600;
 	letter-spacing: -0.01em;
 }
@@ -605,7 +605,7 @@ function onCitationNavigate(n) {
 }
 
 .text-block :deep(td.md-num) {
-	font-family: var(--ql-font-mono);
+	font-family: var(--lumen-font-mono);
 }
 
 .text-block :deep(p) {
@@ -636,7 +636,7 @@ function onCitationNavigate(n) {
 
 .text-block :deep(code) {
 	padding: 0.125rem 0.375rem;
-	background-color: var(--ql-subtle);
+	background-color: var(--lumen-subtle);
 	border-radius: 0.25rem;
 	font-size: 0.875em;
 	font-family: "SF Mono", "Monaco", "Cascadia Code", monospace;
@@ -662,15 +662,15 @@ function onCitationNavigate(n) {
 }
 
 .text-block :deep(a) {
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	text-decoration: underline;
 }
 
 .text-block :deep(blockquote) {
 	margin: 0.75rem 0;
 	padding-left: 1rem;
-	border-left: 3px solid var(--ql-accent);
-	color: var(--ql-text-muted);
+	border-left: 3px solid var(--lumen-accent);
+	color: var(--lumen-text-muted);
 }
 
 .text-block :deep(table) {
@@ -684,12 +684,12 @@ function onCitationNavigate(n) {
 .text-block :deep(th),
 .text-block :deep(td) {
 	padding: 0.5rem 0.75rem;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	text-align: left;
 }
 
 .text-block :deep(th) {
-	background-color: var(--ql-subtle);
+	background-color: var(--lumen-subtle);
 	font-weight: 600;
 }
 
@@ -727,7 +727,7 @@ function onCitationNavigate(n) {
 .streaming-dot {
 	width: 0.375rem;
 	height: 0.375rem;
-	background-color: var(--ql-accent);
+	background-color: var(--lumen-accent);
 	border-radius: 50%;
 	animation: streaming-pulse 1.4s infinite;
 }

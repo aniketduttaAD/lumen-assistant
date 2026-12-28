@@ -8,7 +8,7 @@ Two ways to publish a page on the website: a **Web Page** record built in Desk, 
 
 - `route` is the URL path; `published` makes it live.
 - `content_type` picks how `main_section` (Rich Text), `main_section_md` (Markdown) or `main_section_html` (HTML) is used.
-- With `dynamic_template` on, the content is rendered as Jinja (`get_skill("jinja-templates")`).
+- With `dynamic_template` on, the content is rendered as Jinja (`load_skill("jinja-templates")`).
 - `javascript` and `css` hold the page's own script and style. Check names with `client_api_reference`; on the website the full Desk API is not loaded.
 - Check the fields this site has with `get_doctype_info` on `Web Page` before writing.
 

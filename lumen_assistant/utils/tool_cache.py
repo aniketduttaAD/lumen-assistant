@@ -19,12 +19,12 @@ Simplified tool cache utilities.
 The new plugin manager handles most state management, so this is now mainly for backward compatibility.
 """
 
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 
 
-def refresh_tool_cache(force: bool = False) -> Dict[str, Any]:
+def refresh_tool_cache(force: bool = False) -> dict[str, Any]:
     """
     Refresh tool cache by refreshing the plugin manager.
 

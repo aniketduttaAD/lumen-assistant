@@ -100,7 +100,7 @@ def can_use_lumen() -> dict:
                 "show_widget": False,
                 "can_use": False,
                 "status": "no_role",
-                "reason": _("Please log in to use the assistant."),
+                "reason": _("Please log in to use Lumen Chat."),
             }
 
         from lumen_assistant.chat.doctype.lumen_chat_user_preferences.lumen_chat_user_preferences import (

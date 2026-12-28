@@ -1,5 +1,10 @@
 # Lumen operations
 
+## MCP endpoint
+
+Clients connect to `/api/method/lumen_assistant.api.lumen_endpoint.handle_mcp`.
+Copy the full URL from Lumen Settings. OAuth discovery is `/.well-known/oauth-protected-resource`.
+
 ## Health endpoints (`api/health.py`)
 
 | Method | Purpose |
@@ -8,7 +13,7 @@
 | `metrics` | Usage log + audit aggregates for the last *n* hours |
 | `setup_checklist` | First-run checklist with optional `hint` text |
 
-Run as System Manager / Assistant Admin.
+Run as System Manager / Lumen Admin.
 
 ## Token policy
 
@@ -70,7 +75,3 @@ On v15, enable authorization-server metadata and (optionally) dynamic client
 registration on **Lumen Settings**. On v16+, native OAuth Settings apply;
 `utils/oauth_compat.py` routes reads.
 
-## Offline evals
-
-`lumen_assistant/evals/` — score recorded transcripts against fixtures without
-a live model (`python lumen_assistant/evals/run.py --fixture … --transcript …`).

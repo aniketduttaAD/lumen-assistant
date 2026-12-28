@@ -24,7 +24,7 @@ import re
 import time
 import traceback
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -72,7 +72,7 @@ def _plain_text(value: Any) -> str:
     return " ".join(strip_html_tags(str(value or "")).split())
 
 
-def exception_message(exc: BaseException, fallback: Optional[str] = None) -> str:
+def exception_message(exc: BaseException, fallback: str | None = None) -> str:
     """Return a non-empty, readable description of ``exc`` for a tool result or a log entry.
 
     Frappe raises a bare ``frappe.PermissionError`` for a document-level denial and keeps
@@ -94,7 +94,7 @@ def exception_message(exc: BaseException, fallback: Optional[str] = None) -> str
 ENGINE_OWNED = frozenset({"Lumen Import Session"})
 
 
-def permission_error_result(doctype: str, error: str, name: Optional[str] = None) -> Dict[str, Any]:
+def permission_error_result(doctype: str, error: str, name: str | None = None) -> dict[str, Any]:
     """Return the tool result for a permission denial.
 
     Every write tool reports a denial in this shape, so the model is told to stop rather
@@ -102,7 +102,7 @@ def permission_error_result(doctype: str, error: str, name: Optional[str] = None
     Frappe's document-level denial carries its reason in ``frappe.flags.error_message``,
     not in the exception.
     """
-    result: Dict[str, Any] = {
+    result: dict[str, Any] = {
         "success": False,
         "error": error,
         "error_type": "permission_error",
@@ -181,32 +181,32 @@ class BaseTool(ABC):
     #: Result fields that carry the user's file content (dotted paths, "groups[].examples" for
     #: a field of each list item). The MCP server wraps them in the untrusted-content fence
     #: before the model reads them (#34003).
-    untrusted_fields: Tuple[str, ...] = ()
+    untrusted_fields: tuple[str, ...] = ()
 
     def __init__(self):
         self.name: str = ""
         self.description: str = ""
-        self.inputSchema: Dict[str, Any] = {}
-        self.outputSchema: Optional[Dict[str, Any]] = None
-        self.requires_permission: Optional[str] = None
+        self.inputSchema: dict[str, Any] = {}
+        self.outputSchema: dict[str, Any] | None = None
+        self.requires_permission: str | None = None
         # If set, the user must hold at least one of these roles. Enforced in
         # check_permission() (execution) and by the registry (listing), so it
         # cannot be loosened by Lumen Settings tool config.
-        self.required_roles: Optional[List[str]] = None
+        self.required_roles: list[str] | None = None
         self.category: str = "Custom"
         self.source_app: str = "lumen_assistant"
-        self.dependencies: List[str] = []
-        self.default_config: Dict[str, Any] = {}
+        self.dependencies: list[str] = []
+        self.default_config: dict[str, Any] = {}
         # Opt out only for a hidden check that never writes: its row would repeat the input of
         # the write it checks, which that write's own row already records.
         self.audit_executions: bool = True
         self.retry_on_deadlock: bool = False
         self.confirmation_verb: str = ""
         self.logger = frappe.logger(self.__class__.__module__)
-        self._config_cache: Optional[Dict[str, Any]] = None
+        self._config_cache: dict[str, Any] | None = None
 
     @abstractmethod
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """
         Execute the tool with given arguments.
 
@@ -222,7 +222,7 @@ class BaseTool(ABC):
         """
         pass
 
-    def confirmation(self, arguments: Dict[str, Any]) -> Optional[str]:
+    def confirmation(self, arguments: dict[str, Any]) -> str | None:
         """Return the question to put to the user before this call runs, or None to run it at once.
 
         Called with the raw arguments, before validation, so it must never raise: a lookup that
@@ -232,7 +232,7 @@ class BaseTool(ABC):
         """
         return None
 
-    def validate_arguments(self, arguments: Dict[str, Any]) -> None:
+    def validate_arguments(self, arguments: dict[str, Any]) -> None:
         """
         Validate arguments against input schema.
 
@@ -298,11 +298,11 @@ class BaseTool(ABC):
             return isinstance(value, type_map[expected_type])
         return True
 
-    def to_mcp_format(self) -> Dict[str, Any]:
+    def to_mcp_format(self) -> dict[str, Any]:
         """Convert tool to MCP protocol format"""
         return {"name": self.name, "description": self.description, "inputSchema": self.inputSchema}
 
-    def _safe_execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def _safe_execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """
         Safely execute tool with error handling, timing, and audit logging.
 
@@ -335,7 +335,7 @@ class BaseTool(ABC):
         return self._lost_call_response(arguments, lost, time.time() - start_time)
 
     @staticmethod
-    def _undo_lost_call(savepoint: Optional[str]) -> None:
+    def _undo_lost_call(savepoint: str | None) -> None:
         """Undo what is left of a call the database undid. On MariaDB the transaction, and the
         savepoint with it, is already gone: a full rollback then runs Frappe's own rollback work
         (caches, files written for the call). A database that only undid the statement (the
@@ -348,7 +348,7 @@ class BaseTool(ABC):
                 frappe.db.rollback()
         frappe.clear_messages()
 
-    def _lost_call_response(self, arguments: Dict[str, Any], error: Exception, execution_time: float):
+    def _lost_call_response(self, arguments: dict[str, Any], error: Exception, execution_time: float):
         response = {
             "success": False,
             "error": lost_call_message(),
@@ -363,7 +363,7 @@ class BaseTool(ABC):
         self.logger.warning(f"{self.name}: the database undid the call: {error!r}")
         return response
 
-    def _execute_once(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def _execute_once(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """One run of the tool, with its audit row. frappe.QueryDeadlockError is raised on to
         _safe_execute: the database has undone everything this run did."""
         start_time = time.time()
@@ -494,7 +494,7 @@ class BaseTool(ABC):
 
             return response
 
-    def get_metadata(self) -> Dict[str, Any]:
+    def get_metadata(self) -> dict[str, Any]:
         """
         Get tool metadata for admin/debugging purposes.
 
@@ -514,7 +514,7 @@ class BaseTool(ABC):
             "default_config": self.default_config,
         }
 
-    def get_config(self) -> Dict[str, Any]:
+    def get_config(self) -> dict[str, Any]:
         """
         Get effective configuration using hierarchy: site > app > tool defaults.
 
@@ -541,7 +541,7 @@ class BaseTool(ABC):
         self._config_cache = config
         return config
 
-    def _get_app_config(self) -> Dict[str, Any]:
+    def _get_app_config(self) -> dict[str, Any]:
         """Get app-level configuration from the `assistant_tool_configs` hook.
 
         Each installed app's dict is read as written, in install order, so a
@@ -550,7 +550,7 @@ class BaseTool(ABC):
         ({"max_rows": [100]}), which hands the tool the wrong type and cannot
         tell a list-valued setting from the same key set by two apps.
         """
-        config: Dict[str, Any] = {}
+        config: dict[str, Any] = {}
         for app in frappe.get_installed_apps():
             try:
                 hooks = frappe.get_module(f"{app}.hooks")
@@ -567,7 +567,7 @@ class BaseTool(ABC):
             config.update(app_config)
         return config
 
-    def _get_site_config(self) -> Dict[str, Any]:
+    def _get_site_config(self) -> dict[str, Any]:
         """Get site-level configuration from site_config.json"""
         try:
             site_config = frappe.conf.get("assistant_tools", {})
@@ -575,7 +575,7 @@ class BaseTool(ABC):
         except Exception:
             return {}
 
-    def validate_dependencies(self) -> Tuple[bool, Optional[str]]:
+    def validate_dependencies(self) -> tuple[bool, str | None]:
         """
         Check if all tool dependencies are available.
 
@@ -604,11 +604,11 @@ class BaseTool(ABC):
 
     def log_execution(
         self,
-        arguments: Dict[str, Any],
-        result: Dict[str, Any],
+        arguments: dict[str, Any],
+        result: dict[str, Any],
         execution_time: float,
         status: str = "Success",
-        traceback_str: Optional[str] = None,
+        traceback_str: str | None = None,
     ):
         """
         Log tool execution for audit purposes.
@@ -652,7 +652,7 @@ class BaseTool(ABC):
             # Don't fail tool execution due to logging issues
             self.logger.warning(f"Failed to log execution for {self.name}: {str(e)}")
 
-    def _sanitize_arguments(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def _sanitize_arguments(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Remove sensitive data from arguments for logging"""
         sanitized = {}
         for key, value in arguments.items():

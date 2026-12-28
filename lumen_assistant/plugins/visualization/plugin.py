@@ -21,7 +21,7 @@ The main plugin class that registers all visualization tools and manages
 the comprehensive dashboard system for Business Intelligence.
 """
 
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -38,7 +38,7 @@ class VisualizationPlugin(BasePlugin):
     Business Intelligence suite with dashboard-focused approach.
     """
 
-    def get_info(self) -> Dict[str, Any]:
+    def get_info(self) -> dict[str, Any]:
         """Get plugin information"""
         return {
             "name": "visualization",
@@ -51,7 +51,7 @@ class VisualizationPlugin(BasePlugin):
             "requires_restart": False,
         }
 
-    def get_tools(self) -> List[str]:
+    def get_tools(self) -> list[str]:
         """Get list of tools provided by this plugin"""
         return [
             # Core dashboard management
@@ -60,7 +60,7 @@ class VisualizationPlugin(BasePlugin):
             "list_user_dashboards",
         ]
 
-    def get_tool_packs(self) -> List[ToolPack]:
+    def get_tool_packs(self) -> list[ToolPack]:
         return [
             ToolPack(
                 id="dashboards",
@@ -70,7 +70,7 @@ class VisualizationPlugin(BasePlugin):
             )
         ]
 
-    def validate_environment(self) -> Tuple[bool, Optional[str]]:
+    def validate_environment(self) -> tuple[bool, str | None]:
         """Validate that required dependencies are available"""
         info = self.get_info()
         dependencies = info["dependencies"]
@@ -102,7 +102,7 @@ class VisualizationPlugin(BasePlugin):
         except Exception as e:
             return False, _("Environment validation failed: {0}").format(str(e))
 
-    def get_capabilities(self) -> Dict[str, Any]:
+    def get_capabilities(self) -> dict[str, Any]:
         """Capabilities that match the three shipped tools."""
         return {
             "dashboard_creation": {
@@ -224,7 +224,7 @@ class VisualizationPlugin(BasePlugin):
             self.logger.warning(f"Failed to cleanup visualization: {str(e)}")
 
 
-    def get_usage_examples(self) -> List[Dict[str, Any]]:
+    def get_usage_examples(self) -> list[dict[str, Any]]:
         """Get usage examples for the plugin"""
         return [
             {

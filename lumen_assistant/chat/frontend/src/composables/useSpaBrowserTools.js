@@ -201,7 +201,7 @@ export function useSpaBrowserTools({ getSessionId }) {
 				takePageScreenshot(params, askedAbout.get(params), { unasked: unasked.has(params) }),
 		},
 		// The chat app's turns only, or a widget's turn this tab took over (the server retypes those
-		// calls); an older AR names no client and never offers the chat app a tool.
+		// calls); an older Lumen Chat names no client and never offers the chat app a tool.
 		ownsCall: (call) =>
 			call?.client_type === SPA_CLIENT_TYPE &&
 			(useChatStore().isOwnLiveTurn(call.session_id) || useChatStore().isClaimedLiveTurn(call.session_id)),

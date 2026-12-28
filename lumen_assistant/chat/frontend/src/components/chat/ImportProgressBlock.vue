@@ -43,10 +43,10 @@ const url = computed(() => {
 .import-progress {
 	margin: 6px 0;
 	padding: 10px 14px;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 10px;
-	background: var(--ql-subtle);
-	color: var(--ql-text);
+	background: var(--lumen-subtle);
+	color: var(--lumen-text);
 }
 .ip-head {
 	display: flex;
@@ -56,17 +56,17 @@ const url = computed(() => {
 	font-weight: 600;
 }
 .ip-title { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.ip-status { color: var(--ql-text-muted); font-weight: 500; }
+.ip-status { color: var(--lumen-text-muted); font-weight: 500; }
 .ip-bar {
 	height: 6px;
 	margin: 8px 0;
 	border-radius: 3px;
-	background: var(--ql-border);
+	background: var(--lumen-border);
 	overflow: hidden;
 }
 .ip-fill {
 	height: 100%;
-	background: var(--ql-accent);
+	background: var(--lumen-accent);
 	transition: width 0.4s ease;
 }
 .ip-figures {
@@ -74,8 +74,8 @@ const url = computed(() => {
 	flex-wrap: wrap;
 	gap: 4px 14px;
 	font-size: 13px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
-.ip-failed { color: var(--ql-danger, #c0392b); }
-.ip-link { color: var(--ql-accent); margin-left: auto; }
+.ip-failed { color: var(--lumen-danger, #c0392b); }
+.ip-link { color: var(--lumen-accent); margin-left: auto; }
 </style>

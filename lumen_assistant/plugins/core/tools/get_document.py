@@ -19,7 +19,7 @@ Document Retrieval Tool for Core Plugin.
 Retrieves detailed information about specific Frappe documents.
 """
 
-from typing import Any, Dict, List
+from typing import Any
 
 import frappe
 from frappe import _
@@ -47,7 +47,7 @@ def _is_empty(value: Any) -> bool:
     return value is None or value == "" or value == [] or value == {}
 
 
-def compact_record(data: Dict[str, Any], fields: List[str] | None = None) -> Dict[str, Any]:
+def compact_record(data: dict[str, Any], fields: list[str] | None = None) -> dict[str, Any]:
     """``data`` without empty values or child-row bookkeeping; only ``fields`` (and name) when given.
 
     Zeros stay: an outstanding amount of 0 means paid, not unknown.
@@ -63,7 +63,7 @@ def compact_record(data: Dict[str, Any], fields: List[str] | None = None) -> Dic
     return compact
 
 
-def _compact_row(row: Dict[str, Any]) -> Dict[str, Any]:
+def _compact_row(row: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in row.items() if k not in CHILD_ROW_BOOKKEEPING and not _is_empty(v)}
 
 
@@ -122,11 +122,11 @@ class DocumentGet(BaseTool):
             "required": ["doctype", "name"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Retrieve a specific document"""
         doctype = arguments.get("doctype")
         name = arguments.get("name")
-        # Called by ToolRegistry.execute_tool. Refuses another party's record in customer mode. Schema: doctype/name. User instruction: Implement the plan as specified.
+        # Called by ToolRegistry.execute_tool. Refuses another party's record in customer mode. Schema: doctype/name.
         from lumen_assistant.chat.party_bind import assert_readable
 
         refused = assert_readable(doctype, name)

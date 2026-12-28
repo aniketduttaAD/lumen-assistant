@@ -18,7 +18,7 @@ const card = () => ({
  * Live round 3 (B3): after a rebuild the decided card can sit on a bubble that
  * has no message_id (applyLiveSnapshot pushes one when the snapshot carries
  * none), while the paused row from history holds the same card with its id.
- * The resume went out with message_id null and AR minted a new row.
+ * The resume went out with message_id null and Lumen Chat minted a new row.
  */
 describe("the resume names the paused row", () => {
 	let store;

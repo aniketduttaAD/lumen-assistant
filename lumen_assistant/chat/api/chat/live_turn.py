@@ -27,7 +27,7 @@ ENTRY_TTL_SECONDS = 600
 TEXT_WRITE_INTERVAL = 0.5
 TERMINAL_EVENTS = frozenset({"stream_complete", "stream_error", "stream_aborted"})
 _THROTTLED_EVENTS = frozenset({"stream_chunk", "thinking"})
-# AR heartbeats every 10 s, so a live relay writes at least every 20 s.
+# Lumen Chat heartbeats every 10 s, so a live relay writes at least every 20 s.
 HEARTBEAT_SECONDS = 15
 STALE_AFTER_SECONDS = 60
 # A starting entry can wait behind a full relay pool with no heartbeat.
@@ -167,7 +167,7 @@ class LiveTurn:
         self.message_id = message_id
         self.turn = turn or uuid.uuid4().hex
         self.seq = 0
-        # "starting" keeps the starting bound (is_stale) until AR sends its first event.
+        # "starting" keeps the starting bound (is_stale) until Lumen Chat sends its first event.
         self.status = "starting"
         # The entry was taken from this relay (mark_turn_interrupted, or a Retry's new turn).
         self.lost = False
@@ -175,8 +175,8 @@ class LiveTurn:
         self._written_at = None
         self._save(check=False)
 
-    def ar_responded(self) -> None:
-        """AR sent its first event: from now the turn is stale after STALE_AFTER_SECONDS."""
+    def lumen_responded(self) -> None:
+        """Lumen Chat sent its first event: from now the turn is stale after STALE_AFTER_SECONDS."""
         if self.status == "streaming" or self._ended:
             return
         self.status = "streaming"
@@ -295,10 +295,10 @@ def current(session_id: str) -> LiveTurn | None:
     return _registry().get(session_id)
 
 
-def ar_responded(session_id: str) -> None:
+def lumen_responded(session_id: str) -> None:
     live = current(session_id)
     if live is not None:
-        live.ar_responded()
+        live.lumen_responded()
 
 
 def lost(session_id: str) -> bool:
@@ -383,7 +383,7 @@ def mark_turn_interrupted(session_id: str) -> dict:
 def claim_live_turn(session_id: str) -> dict:
     """Hand a running turn's browser calls to the chat app.
 
-    Open Full Assistant moves a conversation from the Desk widget to the chat app mid-turn. The turn
+    Open Lumen Chat moves a conversation from the Desk widget to the chat app mid-turn. The turn
     still asks for the widget's browser tools, and the widget is gone, so its calls would time out.
     From now until the next message, this conversation's browser calls go to the chat app.
     """

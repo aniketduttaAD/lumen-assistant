@@ -29,7 +29,7 @@ const PL_FIXTURE = {
 	add_total_row: 0,
 };
 
-const AR_FIXTURE = {
+const LUMEN_FIXTURE = {
 	columns: [
 		{ fieldname: "party", label: "Customer", fieldtype: "Dynamic Link" },
 		{ fieldname: "outstanding", label: "Outstanding Amount", fieldtype: "Currency" },
@@ -75,7 +75,7 @@ describe("report", () => {
 	});
 
 	it("maps the array total row to a dict and keeps it out of rows", async () => {
-		const r = await report(fakeFrappe({ run: AR_FIXTURE }), "Accounts Receivable");
+		const r = await report(fakeFrappe({ run: LUMEN_FIXTURE }), "Accounts Receivable");
 		expect(r.total).toMatchObject({ outstanding: 1873899.0, currency: "INR" });
 		expect(r.rows).toHaveLength(2);
 		expect(r.rows.every((row) => !Array.isArray(row))).toBe(true);
@@ -108,7 +108,7 @@ describe("report", () => {
 
 	it("reads a prepared report whose result has been generated", async () => {
 		// query_report.run adds prepared_report and the Prepared Report's doc to a completed result.
-		const r = await report(fakeFrappe({ run: { ...AR_FIXTURE, prepared_report: true, doc: { name: "PR-0001" } } }), "Accounts Receivable");
+		const r = await report(fakeFrappe({ run: { ...LUMEN_FIXTURE, prepared_report: true, doc: { name: "PR-0001" } } }), "Accounts Receivable");
 		expect(r.status).toBe("ok");
 		expect(r.rows).toHaveLength(2);
 		expect(r.total).toMatchObject({ outstanding: 1873899.0 });

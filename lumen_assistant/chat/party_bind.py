@@ -6,7 +6,7 @@
 
 Callers: plugins/core/tools create_document, update_document, list_documents, get_document, search_documents.
 No existing module binds party fields. Reads caller_profile; mutates tool argument dicts.
-User instruction: Implement the plan as specified.
+
 """
 
 from __future__ import annotations

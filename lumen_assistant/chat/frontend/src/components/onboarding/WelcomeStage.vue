@@ -35,7 +35,7 @@ defineProps({
 .welcome-backdrop {
 	position: absolute;
 	inset: 0;
-	background: var(--ql-surface);
+	background: var(--lumen-surface);
 	animation: welcome-fade-in 0.25s ease forwards;
 }
 
@@ -56,16 +56,16 @@ defineProps({
 }
 
 .welcome-title {
-	font-family: var(--ql-font-serif);
+	font-family: var(--lumen-font-serif);
 	font-size: 2rem;
 	font-weight: 700;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	margin: 0 0 0.5rem;
 }
 
 .welcome-subtitle {
 	font-size: 1rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	margin: 0;
 }
 

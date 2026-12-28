@@ -30,20 +30,15 @@ dependencies = [
     "numpy>=1.20.0",
     "matplotlib>=3.4.0",
     "plotly>=5.0.0",
-    "scipy>=1.7.0",
     "openpyxl>=3.0.0",
     "xlrd>=2.0.1",
     "lxml>=4.9.0",
-    "faster-whisper>=1.1.0",
-    "rapidocr>=3.10.1",
     "requests>=2.25.0",
     "jsonschema>=4.0.0",
     "pypdf>=3.0.0",
     "Pillow>=10.0.0",
     "python-docx>=1.1",
     "chardet>=5.1.0,<6.0.0",
-    "pymupdf>=1.24.0",
-    "python-magic>=0.4.27",
     "beautifulsoup4>=4.12,<5",
     "markdown2>=2.4.8,<3",
     "nh3>=0.3.2,<0.4",
@@ -58,6 +53,19 @@ dev = [
 ]
 pdf-tables = [
     "pdfplumber>=0.9.0",
+]
+voice = [
+    "faster-whisper>=1.1.0",
+]
+ocr = [
+    "rapidocr>=3.10.1",
+    "pymupdf>=1.24.0",
+]
+files = [
+    "python-magic>=0.4.27",
+]
+science = [
+    "scipy>=1.7.0",
 ]
 
 [project.urls]
@@ -75,6 +83,7 @@ include = ["lumen_assistant*"]
 lumen_assistant = [
     "templates/*.html",
     "public/**/*",
+    "assets/**/*",
     "*.json",
     "**/*.json",
 ]
@@ -147,6 +156,8 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "lumen_assistant/plugins/base_plugin.py" = ["B027"]
+"lumen_assistant/constants/__init__.py" = ["F403"]
+"lumen_assistant/plugins/visualization/tools/__init__.py" = ["F403"]
 
 [tool.bench.frappe-dependencies]
 frappe = ">=15.0.0,<17.0.0"
@@ -154,4 +165,4 @@ frappe = ">=15.0.0,<17.0.0"
 [tool.bench.assets]
 build_dir = "./lumen_assistant/chat/frontend"
 out_dir = "./lumen_assistant/public/chat/spa"
-index_html_path = "./lumen_assistant/www/copilot.html"
+index_html_path = "./lumen_assistant/www/lumen.html"

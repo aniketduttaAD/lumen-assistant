@@ -17,7 +17,7 @@ export default defineConfig({
 			lucideIcons: false,
 			jinjaBootData: true,
 			buildConfig: {
-				indexHtmlPath: "../../www/copilot.html",
+				indexHtmlPath: "../../www/lumen.html",
 				emptyOutDir: true,
 				// No sourcemaps. Frappe serves everything under public/ statically, so a
 				// shipped .map hands out the full source of a proprietary app; "hidden"
@@ -30,7 +30,7 @@ export default defineConfig({
 		}),
 		vue(),
 		// Installable app (PWA), following Raven's setup. The manifest and offline page
-		// are static files in public/; the worker is src/sw.js, served at /copilot/sw.js
+		// are static files in public/; the worker is src/sw.js, served at /lumen/sw.js
 		// by chat/service_worker.py so its scope covers the SPA's pages.
 		VitePWA({
 			strategies: "injectManifest",
@@ -40,7 +40,7 @@ export default defineConfig({
 			manifest: false, // public/manifest.webmanifest, linked from index.html
 			injectManifest: {
 				globPatterns: ["**/*.{js,css,html,woff2,png,svg,webmanifest}"],
-				// The built index.html is an unrendered Jinja shell; the page comes from /copilot.
+				// The built index.html is an unrendered Jinja shell; the page comes from /lumen.
 				globIgnores: ["index.html"],
 				// Precache entries are relative to the build directory; the page requests
 				// them under the asset base.

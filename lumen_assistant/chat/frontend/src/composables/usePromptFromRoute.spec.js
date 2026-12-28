@@ -13,7 +13,7 @@ function make(query, isNew = true) {
 
 describe("usePromptFromRoute", () => {
 	it("opens the named page beside a new chat whose prompt it fills, and strips both params", () => {
-		// The Desk Pages gallery links Edit with Lumen and Share as /copilot/chat?prompt=…&page=<name>.
+		// The Desk Pages gallery links Edit with Lumen and Share as /lumen/chat?prompt=…&page=<name>.
 		const { router, openPage, pendingPrompt } = make({ prompt: "Change my page", page: "payment-tracker-3fa9c1" });
 		expect(pendingPrompt.value).toBe("Change my page");
 		expect(openPage).toHaveBeenCalledWith("payment-tracker-3fa9c1");

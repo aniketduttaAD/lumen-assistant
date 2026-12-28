@@ -3,7 +3,7 @@ import { setActivePinia, createPinia } from "pinia";
 import { useChatStore } from "@/stores/chatStore";
 import { call } from "frappe-ui";
 
-// Live-bug repro: once a session summarizes, AR re-emits `context_summarized`
+// Live-bug repro: once a session summarizes, Lumen Chat re-emits `context_summarized`
 // AFTER the terminal stream event on every turn (streaming.py yields it right
 // below terminal_event_name(), and SummarizingConversationManager never clears
 // _summary_message). handleContextSummarized() pushes a `role: "divider"`
@@ -125,7 +125,7 @@ describe("HITL cards after a context_summarized divider", () => {
 	});
 
 	it("collapses a replayed event instead of stacking a second divider", () => {
-		// AR now fires context_summarized only for a turn that actually
+		// Lumen Chat now fires context_summarized only for a turn that actually
 		// summarized, but a socket reconnect or a second tab can still replay
 		// it. Two dividers in a row carry no extra information.
 		store.handleContextSummarized();
@@ -138,7 +138,7 @@ describe("HITL cards after a context_summarized divider", () => {
 		// Boundary marker, not a wish. The guard above only collapses
 		// *consecutive* dividers; once a turn lands behind one, the tail is an
 		// assistant message again and the guard can't fire. So "one divider per
-		// turn forever" is prevented solely by AR's one-shot
+		// turn forever" is prevented solely by Lumen Chat's one-shot
 		// consume_summarized_flag() — see test_resilient_summarizer.py. If that
 		// gate is ever reverted to checking _summary_message, this count goes
 		// back to one-per-turn and no client-side change will save it.

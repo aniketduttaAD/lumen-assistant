@@ -47,11 +47,11 @@ const budgetText = computed(() =>
 	gap: 0.5rem;
 	margin-top: 0.75rem;
 	padding: 0.5rem 0.75rem;
-	background-color: var(--ql-gold-soft);
-	border: 1px solid var(--ql-gold-soft);
+	background-color: var(--lumen-gold-soft);
+	border: 1px solid var(--lumen-gold-soft);
 	border-radius: 0.5rem;
 	font-size: 0.8125rem;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 	line-height: 1.4;
 }
 
@@ -59,25 +59,25 @@ const budgetText = computed(() =>
 	flex-shrink: 0;
 	width: 1rem;
 	height: 1rem;
-	color: var(--ql-warning);
+	color: var(--lumen-warning);
 }
 
 .credit-notice-btn {
 	margin-left: auto;
 	flex-shrink: 0;
 	padding: 0.3rem 0.75rem;
-	background-color: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	background-color: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.375rem;
 	font-size: 0.8125rem;
 	font-weight: 500;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	cursor: pointer;
 	transition: all 0.15s ease;
 }
 
 .credit-notice-btn:hover {
-	background-color: var(--ql-subtle);
-	border-color: var(--ql-text-muted);
+	background-color: var(--lumen-subtle);
+	border-color: var(--lumen-text-muted);
 }
 </style>

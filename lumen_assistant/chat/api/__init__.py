@@ -129,7 +129,7 @@ from .prompts import (
 from .settings import (
     can_use_lumen,
     get_capabilities,
-    get_copilot_status,
+    get_lumen_chat_status,
     get_widget_settings,
     update_user_preference,
     upload_message_file,

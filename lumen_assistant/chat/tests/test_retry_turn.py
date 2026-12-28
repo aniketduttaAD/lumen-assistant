@@ -63,7 +63,7 @@ class TestRetryTurn(BaseAssistantTest):
 
     def test_retry_reruns_without_a_new_user_row_and_replaces_the_partial(self):
         user = self._user_turn()
-        # An errored partial is what the relay persists when AR's stream fails mid-answer.
+        # An errored partial is what the relay persists when Lumen Chat's stream fails mid-answer.
         partial = self._assistant("Half an ans", errored=1)
 
         ack = messages.retry_turn(session_id=self.sid, user_message=user.name)
@@ -73,7 +73,7 @@ class TestRetryTurn(BaseAssistantTest):
         self.assertFalse(frappe.db.exists("Lumen Chat Message", partial))
         self.assertEqual(len(self.submitted), 1)
         args, kwargs = self.submitted[0]
-        self.assertIs(args[0], relay._relay_ar_stream)
+        self.assertIs(args[0], relay._relay_lumen_stream)
         session_id, full_prompt, message, context, message_name = args[1:6]
         self.assertEqual(
             (session_id, full_prompt, message), (self.sid, "What is overdue?", "What is overdue?")

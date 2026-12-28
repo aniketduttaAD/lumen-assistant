@@ -2,6 +2,7 @@
 import { computed, ref, onMounted, onBeforeUnmount } from "vue";
 import { useUserStore } from "@/stores/userStore";
 import LumenMark from "@/components/common/LumenMark.vue";
+import VectorIcon from "@/components/common/VectorIcon.vue";
 import IntroMockup from "@/components/onboarding/scenes/IntroMockup.vue";
 import KnowledgeMockup from "@/components/onboarding/scenes/KnowledgeMockup.vue";
 import VoiceMockup from "@/components/onboarding/scenes/VoiceMockup.vue";
@@ -31,7 +32,7 @@ const MOCKUPS = {
 const ALL_SCENES = [
 	{
 		id: "intro",
-		icon: "💬",
+		icon: "message-circle",
 		title: "Meet Lumen",
 		subtitle: "An assistant that works inside your ERP.",
 		mockup: "intro",
@@ -40,7 +41,7 @@ const ALL_SCENES = [
 	},
 	{
 		id: "knowledge",
-		icon: "📚",
+		icon: "book",
 		title: "It knows your site",
 		subtitle: "Ask about your DocTypes, custom apps, scripts and pages. Answers point to the code.",
 		mockup: "knowledge",
@@ -49,7 +50,7 @@ const ALL_SCENES = [
 	},
 	{
 		id: "voice",
-		icon: "🎙️",
+		icon: "mic",
 		title: "Speak your language",
 		subtitle:
 			"Tap the mic and talk — hindi, tamil, kannada, español, العربية.",
@@ -59,7 +60,7 @@ const ALL_SCENES = [
 	},
 	{
 		id: "privacy",
-		icon: "🔒",
+		icon: "lock",
 		title: "Your data stays on your site",
 		subtitle:
 			"Chats are stored in your own ERP. Only the message you send goes to the model.",
@@ -69,7 +70,7 @@ const ALL_SCENES = [
 	},
 	{
 		id: "outro",
-		icon: "🚀",
+		icon: "rocket",
 		title: "Let's go",
 		subtitle: "Two quick questions, then ask away.",
 		mockup: "outro",
@@ -176,7 +177,9 @@ onBeforeUnmount(() => {
 	<div v-if="reducedMotion" data-static-stack class="reel reel-static">
 		<div v-for="s in scenes" :key="s.id" class="scene scene-static">
 			<LumenMark v-if="s.id === 'intro' || s.id === 'outro'" :size="48" />
-			<div v-else class="icon" aria-hidden="true">{{ s.icon }}</div>
+			<div v-else class="icon" aria-hidden="true">
+				<VectorIcon :name="s.icon" :size="48" motion="pulse" />
+			</div>
 			<h3>{{ s.title }}</h3>
 			<p class="subtitle">{{ s.subtitle }}</p>
 			<component :is="MOCKUPS[s.mockup]" />
@@ -196,15 +199,16 @@ onBeforeUnmount(() => {
 
 		<Transition name="cinematic" mode="out-in">
 			<div v-if="currentScene" :key="currentScene.id" class="scene">
-				<!-- Intro + outro use the actual Lumen robot for warmth.
-				     Other scenes use a glowing medallion with the scene's emoji. -->
+				<!-- Intro + outro use the Lumen mark. Other scenes use a glowing medallion with an animated SVG icon. -->
 				<div v-if="currentScene.id === 'intro' || currentScene.id === 'outro'" class="hero-robot" aria-hidden="true">
 					<LumenMark :size="72" />
 				</div>
 				<div v-else class="hero-icon" aria-hidden="true">
 					<div class="hero-ring hero-ring-outer"></div>
 					<div class="hero-ring hero-ring-inner"></div>
-					<span class="hero-icon-glyph">{{ currentScene.icon }}</span>
+					<span class="hero-icon-glyph">
+						<VectorIcon :name="currentScene.icon" :size="56" motion="float" />
+					</span>
 				</div>
 				<h3>{{ currentScene.title }}</h3>
 				<p class="subtitle">{{ currentScene.subtitle }}</p>
@@ -249,9 +253,9 @@ onBeforeUnmount(() => {
 	cursor: pointer;
 	overflow: hidden;
 	isolation: isolate;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	/* Warm paper base — covers the underlying app before the gradient + washes paint. */
-	background: var(--ql-bg);
+	background: var(--lumen-bg);
 }
 
 /* Base layer — soft paper gradient (surface → bg) that anchors the stage. */
@@ -259,7 +263,7 @@ onBeforeUnmount(() => {
 	position: absolute;
 	inset: 0;
 	z-index: -3;
-	background: radial-gradient(ellipse at 50% 0%, var(--ql-surface) 0%, var(--ql-bg) 70%);
+	background: radial-gradient(ellipse at 50% 0%, var(--lumen-surface) 0%, var(--lumen-bg) 70%);
 }
 
 /* Two faint teal washes drift on the paper — warmth, not a galaxy. */
@@ -271,7 +275,7 @@ onBeforeUnmount(() => {
 	opacity: 0.4;
 	pointer-events: none;
 	will-change: transform;
-	background: radial-gradient(circle, var(--ql-accent-soft), transparent 70%);
+	background: radial-gradient(circle, var(--lumen-accent-soft), transparent 70%);
 }
 .bg-blob-a {
 	width: 620px;
@@ -294,7 +298,7 @@ onBeforeUnmount(() => {
 	position: absolute;
 	inset: 0;
 	z-index: -1;
-	background: radial-gradient(ellipse 80% 60% at 50% 50%, transparent 0%, var(--ql-bg) 92%);
+	background: radial-gradient(ellipse 80% 60% at 50% 50%, transparent 0%, var(--lumen-bg) 92%);
 	pointer-events: none;
 }
 
@@ -304,9 +308,9 @@ onBeforeUnmount(() => {
 	top: 28px;
 	right: 32px;
 	z-index: 2;
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border);
-	color: var(--ql-text-muted);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
+	color: var(--lumen-text-muted);
 	font-size: 13px;
 	font-weight: 500;
 	cursor: pointer;
@@ -315,9 +319,9 @@ onBeforeUnmount(() => {
 	transition: background 180ms ease, color 180ms ease, transform 180ms ease, border-color 180ms ease;
 }
 .skip:hover {
-	background: var(--ql-subtle);
-	border-color: var(--ql-border-hover);
-	color: var(--ql-text);
+	background: var(--lumen-subtle);
+	border-color: var(--lumen-border-hover);
+	color: var(--lumen-text);
 	transform: translateY(-1px);
 }
 
@@ -331,8 +335,7 @@ onBeforeUnmount(() => {
 	width: min(720px, 100%);
 }
 
-/* Hero icon — glowing orb with rotating rings.
-   The hero stops being "an emoji" and becomes the establishing shot. */
+/* Hero icon — glowing orb with rotating rings. */
 .hero-icon {
 	position: relative;
 	width: 132px;
@@ -347,17 +350,17 @@ onBeforeUnmount(() => {
 	position: absolute;
 	inset: 16px;
 	border-radius: 50%;
-	background: radial-gradient(circle at 35% 30%, var(--ql-surface), var(--ql-accent-soft) 60%, transparent 85%);
-	border: 1px solid var(--ql-border);
+	background: radial-gradient(circle at 35% 30%, var(--lumen-surface), var(--lumen-accent-soft) 60%, transparent 85%);
+	border: 1px solid var(--lumen-border);
 	box-shadow:
 		inset 0 1px 1px rgba(255, 255, 255, 0.4),
-		0 0 50px var(--ql-accent-soft),
+		0 0 50px var(--lumen-accent-soft),
 		0 18px 40px -18px rgba(0, 0, 0, 0.25);
 }
 .hero-ring {
 	position: absolute;
 	border-radius: 50%;
-	border: 1px dashed var(--ql-accent);
+	border: 1px dashed var(--lumen-accent);
 	opacity: 0.45;
 	pointer-events: none;
 }
@@ -368,37 +371,36 @@ onBeforeUnmount(() => {
 .hero-ring-inner {
 	inset: 8px;
 	border-style: solid;
-	border-color: var(--ql-accent-soft);
+	border-color: var(--lumen-accent-soft);
 	opacity: 0.6;
 	animation: spin-ccw 30s linear infinite;
 }
 .hero-icon-glyph {
 	position: relative;
-	font-size: 60px;
-	line-height: 1;
 	z-index: 1;
-	filter: drop-shadow(0 4px 14px var(--ql-accent-soft));
+	color: var(--lumen-accent);
+	filter: drop-shadow(0 4px 14px var(--lumen-accent-soft));
 }
 
 /* Lumen robot lands in intro + outro — center him with a soft glow. */
 .hero-robot {
 	margin-bottom: 16px;
-	filter: drop-shadow(0 8px 26px var(--ql-accent-soft));
+	filter: drop-shadow(0 8px 26px var(--lumen-accent-soft));
 }
 
-.scene .icon { font-size: 48px; } /* static-stack fallback */
+.scene .icon { color: var(--lumen-accent); }
 .scene h3 {
-	font-family: var(--ql-font-serif);
+	font-family: var(--lumen-font-serif);
 	font-size: clamp(34px, 5vw, 52px);
 	font-weight: 600;
 	margin: 0;
 	letter-spacing: -0.02em;
 	line-height: 1.08;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 .scene .subtitle {
-	color: var(--ql-text-secondary);
-	font-family: var(--ql-font-sans);
+	color: var(--lumen-text-secondary);
+	font-family: var(--lumen-font-sans);
 	margin: 0;
 	font-size: clamp(15px, 1.4vw, 18px);
 	max-width: 540px;
@@ -411,9 +413,9 @@ onBeforeUnmount(() => {
 	max-width: 480px;
 	padding: 24px;
 	margin-top: 12px;
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border);
-	border-radius: var(--ql-radius-lg);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
+	border-radius: var(--lumen-radius-lg);
 	display: flex;
 	justify-content: center;
 	box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 20px 44px -20px rgba(0, 0, 0, 0.25);
@@ -428,17 +430,17 @@ onBeforeUnmount(() => {
 .pill {
 	width: 28px;
 	height: 3px;
-	background: var(--ql-border);
+	background: var(--lumen-border);
 	border-radius: 2px;
 	transition: background 220ms ease, width 280ms ease, box-shadow 220ms ease;
 }
 .pill-past {
-	background: var(--ql-accent-soft);
+	background: var(--lumen-accent-soft);
 }
 .pill-active {
-	background: var(--ql-accent);
+	background: var(--lumen-accent);
 	width: 44px;
-	box-shadow: 0 0 10px var(--ql-accent-soft);
+	box-shadow: 0 0 10px var(--lumen-accent-soft);
 }
 
 .controls {
@@ -451,7 +453,7 @@ onBeforeUnmount(() => {
 .ghost {
 	background: transparent;
 	border: none;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	font-size: 13px;
 	font-weight: 500;
 	cursor: pointer;
@@ -460,21 +462,21 @@ onBeforeUnmount(() => {
 	transition: color 150ms ease, background 150ms ease;
 }
 .ghost:hover {
-	color: var(--ql-text);
-	background: var(--ql-subtle);
+	color: var(--lumen-text);
+	background: var(--lumen-subtle);
 }
-.ghost-primary { color: var(--ql-accent); }
-.ghost-primary:hover { color: var(--ql-accent-hover); background: var(--ql-accent-soft); }
+.ghost-primary { color: var(--lumen-accent); }
+.ghost-primary:hover { color: var(--lumen-accent-hover); background: var(--lumen-accent-soft); }
 /* The outro is a commit moment — the one sanctioned gold use in the reel. */
-.ghost-commit { color: var(--ql-gold); }
-.ghost-commit:hover { color: var(--ql-gold); background: var(--ql-gold-soft); }
-.dot { color: var(--ql-text-muted); }
+.ghost-commit { color: var(--lumen-gold); }
+.ghost-commit:hover { color: var(--lumen-gold); background: var(--lumen-gold-soft); }
+.dot { color: var(--lumen-text-muted); }
 
 /* ----------------- Static fallback (reduced-motion users) ----------------- */
 .reel-static {
 	position: static;
-	color: var(--ql-text);
-	background: var(--ql-bg);
+	color: var(--lumen-text);
+	background: var(--lumen-bg);
 	padding: 32px 24px;
 	gap: 32px;
 	cursor: default;
@@ -482,12 +484,12 @@ onBeforeUnmount(() => {
 	overflow: visible;
 	isolation: auto;
 }
-.scene-static { padding: 16px; border-bottom: 1px solid var(--ql-border); }
+.scene-static { padding: 16px; border-bottom: 1px solid var(--lumen-border); }
 .scene-static:last-of-type { border-bottom: none; }
 .primary {
 	margin-top: 8px;
 	padding: 10px 20px;
-	background: var(--ql-accent);
+	background: var(--lumen-accent);
 	color: #fff;
 	border: none;
 	border-radius: 8px;
@@ -495,7 +497,7 @@ onBeforeUnmount(() => {
 	font-weight: 600;
 	cursor: pointer;
 }
-.primary:hover { background: var(--ql-accent-hover); }
+.primary:hover { background: var(--lumen-accent-hover); }
 
 /* ----------------- Scene transition — horizontal "cut" like a teaser ----------------- */
 .cinematic-enter-active, .cinematic-leave-active {

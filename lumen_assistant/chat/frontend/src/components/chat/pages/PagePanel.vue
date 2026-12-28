@@ -172,19 +172,19 @@ function share() {
 	flex-direction: column;
 	height: 100%;
 	min-height: 0;
-	background: var(--ql-surface);
+	background: var(--lumen-surface);
 }
 .page-panel-note {
 	margin: 0;
 	padding: 8px 16px;
-	border-bottom: 1px solid var(--ql-border);
-	background: var(--ql-subtle);
+	border-bottom: 1px solid var(--lumen-border);
+	background: var(--lumen-subtle);
 	font-size: 13px;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 .page-panel-open-desk {
 	margin-left: 6px;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	font-weight: 600;
 }
 /* The page sits on the chat's background as a sheet, the way it prints. */
@@ -195,7 +195,7 @@ function share() {
 	flex: 1;
 	min-height: 0;
 	padding: 14px;
-	background: var(--ql-bg);
+	background: var(--lumen-bg);
 }
 .page-panel-body > :deep(.page-view-frame),
 .page-panel-body > :deep(.page-view-draft) {
@@ -207,7 +207,7 @@ function share() {
 	margin: 0;
 	padding: 4px 2px;
 	font-size: 13px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 @media (max-width: 767px) {
 	.page-panel-body {

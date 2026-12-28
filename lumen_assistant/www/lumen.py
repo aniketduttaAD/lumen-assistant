@@ -18,7 +18,7 @@ def get_context(context):
         raise frappe.PageDoesNotExistError
 
     # Security: CSP, X-Frame-Options, Referrer-Policy for the SPA shell.
-    # Applied to all /copilot/* routes since conversations.py and
+    # Applied to all /lumen/* routes since conversations.py and
     # settings.py re-export this get_context unchanged.
     apply_spa_headers()
 
@@ -27,7 +27,7 @@ def get_context(context):
     if frappe.session.user == "Guest":
         import urllib.parse
 
-        target = frappe.request.path if frappe.request else "/copilot"
+        target = frappe.request.path if frappe.request else "/lumen"
         query = frappe.request.query_string if frappe.request else b""
         if query:
             target = f"{target}?{query.decode()}"
@@ -95,10 +95,10 @@ def get_boot():
     app_logo = (
         frappe.db.get_single_value("Navbar Settings", "app_logo")
         or frappe.db.get_single_value("Website Settings", "app_logo")
-        or "/assets/lumen_assistant/images/LUMEN_mark.svg"
+        or "/assets/lumen_assistant/images/lumen-animated.svg"
     )
     bootinfo["app_logo"] = app_logo
-    # Called by /copilot get_context. Reads branding.resolve. Schema: name/byline/logo/accent. User instruction: Implement the plan as specified.
+    # Called by /lumen get_context. Reads branding.resolve. Schema: name/byline/logo/accent.
     from lumen_assistant.chat.branding import resolve as branding
 
     bootinfo["branding"] = branding()

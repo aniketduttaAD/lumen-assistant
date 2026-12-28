@@ -322,7 +322,7 @@ export function routingRows(receipt, name) {
 			`Thinking was off; this model always thinks a little (${LEVEL_LABELS[effort.applied]}).`
 		);
 	} else if (t.requested) {
-		// Receipts from an AR that predates levels carry no effort.
+		// Receipts from an Lumen Chat that predates levels carry no effort.
 		parts.push(t.applied ? "Thinking was on." : notApplied);
 	}
 	if (receipt.also_ran?.length) {

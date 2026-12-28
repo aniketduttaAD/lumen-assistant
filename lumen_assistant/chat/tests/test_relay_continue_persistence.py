@@ -83,15 +83,15 @@ def _event(name: str, **data) -> dict:
 
 
 CONTINUE_START = _event("stream_start", message_id=MESSAGE_ID, zero_retention=False)
-# AR seeds a Continue's full_response with its own copy of the answer, the text
+# Lumen Chat seeds a Continue's full_response with its own copy of the answer, the text
 # of the answer's last model message, which on a multi-step answer is shorter
 # than the row's.
-AR_COPY = "the first half of the report"
+LUMEN_COPY = "the first half of the report"
 
 
 class TestAContinueAppendsToItsTurn(BaseAssistantTest):
-    """Drives ``_relay_ar_stream`` as ``continue_response`` queues it, over a fake
-    AR stream, against a real truncated answer owned by a throwaway user. The
+    """Drives ``_relay_lumen_stream`` as ``continue_response`` queues it, over a fake
+    Lumen Chat stream, against a real truncated answer owned by a throwaway user. The
     worker-thread Frappe context, the cancel flag, the socket and the quota cache
     are stubbed; the row writes are real and roll back with the test."""
 
@@ -124,7 +124,7 @@ class TestAContinueAppendsToItsTurn(BaseAssistantTest):
 
     def _continue(self, events, polls=None) -> tuple[MagicMock, list[dict]]:
         """Run the Continue over ``events``; the cancel flag answers ``polls`` in
-        turn (the first read is the relay's check before it calls AR)."""
+        turn (the first read is the relay's check before it calls Lumen Chat)."""
         client = MagicMock()
         client.stream_chat.return_value = iter(events)
         emitted = []
@@ -148,7 +148,7 @@ class TestAContinueAppendsToItsTurn(BaseAssistantTest):
                     relay, "_emit_socket_event", side_effect=lambda _sid, payload: emitted.append(payload)
                 )
             )
-            relay._relay_ar_stream(
+            relay._relay_lumen_stream(
                 self.sid,
                 full_prompt=None,
                 original_message=None,
@@ -176,10 +176,10 @@ class TestAContinueAppendsToItsTurn(BaseAssistantTest):
         self.assertEqual(len(answers), 1, "a Continue writes to the answer it continues, never a copy")
 
     def test_a_finished_continue_keeps_the_first_part_its_tools_and_its_spend(self):
-        # Whatever AR's full_response holds (its copy of the answer, the same or
+        # Whatever Lumen Chat's full_response holds (its copy of the answer, the same or
         # shorter than the row's, or none), the row appends what was streamed.
-        for ar_full_response in (FIRST_PART + REST, AR_COPY + REST, REST):
-            with self.subTest(ar_full_response=ar_full_response):
+        for lumen_full_response in (FIRST_PART + REST, LUMEN_COPY + REST, REST):
+            with self.subTest(lumen_full_response=lumen_full_response):
                 frappe.db.set_value(
                     "Lumen Chat Message",
                     self.answer,
@@ -198,7 +198,7 @@ class TestAContinueAppendsToItsTurn(BaseAssistantTest):
                         _event("stream_chunk", content=REST),
                         _event(
                             "stream_complete",
-                            full_response=ar_full_response,
+                            full_response=lumen_full_response,
                             credits_used=4,
                             model="m1",
                             model_breakdown=[{"model_id": "m1", "role": "orchestrator", "credits": 4}],
@@ -228,13 +228,13 @@ class TestAContinueAppendsToItsTurn(BaseAssistantTest):
         self.assertEqual(emitted[-1]["blocks"], json.loads(row.blocks))
 
     def test_a_continue_whose_relay_fails_appends_its_partial(self):
-        def ar_stream():
+        def lumen_stream():
             yield CONTINUE_START
             yield _event("stream_chunk", content=REST)
-            raise ConnectionError("AR went away")
+            raise ConnectionError("Lumen Chat went away")
 
         with patch("frappe.log_error"):
-            self._continue(ar_stream())
+            self._continue(lumen_stream())
 
         row = self._stored()
         self.assertEqual(row.content, FIRST_PART + REST)
@@ -275,7 +275,7 @@ class TestAContinueAppendsToItsTurn(BaseAssistantTest):
         self.assertOneAnswer()
         self.assertEqual(emitted[-1]["event"], "stream_aborted")
 
-    def test_a_continue_stopped_before_ar_is_called_marks_the_answer_and_makes_no_copy(self):
+    def test_a_continue_stopped_before_lumen_is_called_marks_the_answer_and_makes_no_copy(self):
         client, emitted = self._continue([CONTINUE_START], polls=[True])
 
         client.stream_chat.assert_not_called()
@@ -283,17 +283,17 @@ class TestAContinueAppendsToItsTurn(BaseAssistantTest):
         self.assertEqual(row.content, FIRST_PART + MARKER)
         self.assertTrue(row.aborted)
         self.assertOneAnswer()
-        # AR's own stream_start never ran, so ar_message_id is still None, but
+        # Lumen Chat's own stream_start never ran, so lumen_message_id is still None, but
         # the turn this Continue continues already has an id — the emitted
         # event must name it, not leave message_id null.
         self.assertEqual(emitted[-1]["message_id"], MESSAGE_ID)
 
-    def test_ar_cancelling_a_continue_appends_what_was_streamed(self):
+    def test_lumen_cancelling_a_continue_appends_what_was_streamed(self):
         self._continue(
             [
                 CONTINUE_START,
                 _event("stream_chunk", content=REST),
-                _event("stream_cancelled", full_response=AR_COPY + REST, credits_used=1),
+                _event("stream_cancelled", full_response=LUMEN_COPY + REST, credits_used=1),
             ]
         )
 
@@ -307,7 +307,7 @@ class TestAContinueAppendsToItsTurn(BaseAssistantTest):
         the row first, before the continuation reached it. The relay's write
         still holds the whole turn, with a single marker."""
 
-        def ar_stream():
+        def lumen_stream():
             yield CONTINUE_START
             frappe.db.set_value(  # cancel_stream's finalizer
                 "Lumen Chat Message",
@@ -321,7 +321,7 @@ class TestAContinueAppendsToItsTurn(BaseAssistantTest):
             yield _event("stream_chunk", content=REST)
             yield _event("stream_chunk", content=" More")
 
-        self._continue(ar_stream(), polls=[False, False, False, True])
+        self._continue(lumen_stream(), polls=[False, False, False, True])
 
         row = self._stored()
         self.assertEqual(row.content, FIRST_PART + REST + MARKER)
@@ -331,7 +331,7 @@ class TestAContinueAppendsToItsTurn(BaseAssistantTest):
 
     def test_a_stop_polled_after_stream_complete_does_not_append_the_cycle_again(self):
         """Once a Continue's stream_complete has persisted the cycle, a Stop
-        polled on a later event (compaction, a heartbeat while AR finishes) must
+        polled on a later event (compaction, a heartbeat while Lumen Chat finishes) must
         not re-add the cycle or reset its credits."""
         _client, emitted = self._continue(
             [
@@ -339,7 +339,7 @@ class TestAContinueAppendsToItsTurn(BaseAssistantTest):
                 _event("stream_chunk", content=REST),
                 _event(
                     "stream_complete",
-                    full_response=FIRST_PART + REST,  # AR seeds full_response with its own stored copy
+                    full_response=FIRST_PART + REST,  # Lumen Chat seeds full_response with its own stored copy
                     credits_used=4,
                     model="m1",
                     model_breakdown=[{"model_id": "m1", "role": "orchestrator", "credits": 4}],
@@ -358,7 +358,7 @@ class TestAContinueAppendsToItsTurn(BaseAssistantTest):
 
     def test_a_stream_error_after_stream_complete_does_not_append_the_cycle_again(self):
         """Same guarantee for a stream_error arriving after stream_complete —
-        AR's context_summarized housekeeping, or a dropped connection the SDK
+        Lumen Chat's context_summarized housekeeping, or a dropped connection the SDK
         turns into a synthetic CONNECTION_INTERRUPTED."""
         self._continue(
             [
@@ -386,7 +386,7 @@ class TestAContinueAppendsToItsTurn(BaseAssistantTest):
         on the *next* event, after stream_complete's write and reset have both
         already landed — a dropped connection right after the answer finished."""
 
-        def ar_stream():
+        def lumen_stream():
             yield CONTINUE_START
             yield _event("stream_chunk", content=REST)
             yield _event(
@@ -396,10 +396,10 @@ class TestAContinueAppendsToItsTurn(BaseAssistantTest):
                 model="m1",
                 model_breakdown=[{"model_id": "m1", "role": "orchestrator", "credits": 4}],
             )
-            raise ConnectionError("AR went away after the answer finished")
+            raise ConnectionError("Lumen Chat went away after the answer finished")
 
         with patch("frappe.log_error"):
-            self._continue(ar_stream())
+            self._continue(lumen_stream())
 
         row = self._stored()
         self.assertEqual(row.content, FIRST_PART + REST)
@@ -413,7 +413,7 @@ class TestAContinueAppendsToItsTurn(BaseAssistantTest):
         get_quota_snapshot) can still raise into the outer except between
         stream_complete's persist and its own socket emit; an earlier version
         of this code ran the reset only after that emit, so the accumulator
-        still held AR's combined text and the except duplicated the whole
+        still held Lumen Chat's combined text and the except duplicated the whole
         answer."""
         with (
             patch.object(relay, "_persist_session_blob", side_effect=RuntimeError("boom")),
@@ -443,7 +443,7 @@ class TestAContinueAppendsToItsTurn(BaseAssistantTest):
         """_set_lumen_message_with_retry only retries QueryDeadlockError
         (1020); anything else propagates before continued_turn is rebased and
         before the accumulators reset. The row must still end up with the
-        first part and this cycle's text exactly once, never AR's combined
+        first part and this cycle's text exactly once, never Lumen Chat's combined
         text, and the failed cycle's own credits are not billed on the row."""
         real_write = relay._set_lumen_message_with_retry
         calls = {"n": 0}

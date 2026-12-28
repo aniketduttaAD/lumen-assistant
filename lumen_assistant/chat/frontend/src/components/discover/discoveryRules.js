@@ -1,11 +1,11 @@
 /**
  * Your Lumen progress. Pure: no Vue, no network.
  *
- * The Your Lumen powers come from AR's capabilities.discovery; this file keeps the stored state
+ * The Your Lumen powers come from Lumen Chat's capabilities.discovery; this file keeps the stored state
  * clean and works out the ring from real usage.
  */
 
-/** The ids the site knows how to check. A power AR sends with any other id is ignored. */
+/** The ids the site knows how to check. A power Lumen Chat sends with any other id is ignored. */
 export const POWER_IDS = ["setup", "ask", "templates", "pages"];
 
 export const LIST_KEYS = ["seen", "used", "celebrated", "guides_dismissed"];
@@ -52,7 +52,7 @@ export function safeRoute(route) {
 	return typeof route === "string" && /^\/(?![/\\])/.test(route) && !/\s/.test(route) ? route : null;
 }
 
-/** The Your Lumen powers AR listed, in AR's order, keeping only ids the site can check . */
+/** The Your Lumen powers Lumen Chat listed, in Lumen Chat's order, keeping only ids the site can check . */
 export function availablePowers(capabilities) {
 	const discovery = capabilities && capabilities.discovery;
 	if (!discovery || discovery.progress_enabled === false || !Array.isArray(discovery.powers)) return [];
@@ -77,9 +77,9 @@ export function progressOf(powers, used) {
 	return { done, total: powers.length, next: powers.find((p) => !isPowerUsed(p.id, used)) || null };
 }
 
-/** Each power's colour, by its place in AR's list: --ql-power-1 … --ql-power-6, then round again. */
+/** Each power's colour, by its place in Lumen Chat's list: --lumen-power-1 … --lumen-power-6, then round again. */
 export function powerColor(index) {
-	return `var(--ql-power-${(index % 6) + 1})`;
+	return `var(--lumen-power-${(index % 6) + 1})`;
 }
 
 /**

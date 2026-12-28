@@ -43,7 +43,7 @@ export function startStreamWatch({ getSessionId, isMounted, ensurePanel, onAppro
 	const attach = () => {
 		const realtime = getHost().realtime();
 		realtime.on("lumen_message_stream", onStream);
-		realtime.on("ar_interrupt_event", onInterrupt);
+		realtime.on("lumen_interrupt_event", onInterrupt);
 		realtime.on("connect", subscribe);
 		attached = true;
 		subscribe();
@@ -66,7 +66,7 @@ export function startStreamWatch({ getSessionId, isMounted, ensurePanel, onAppro
 		const realtime = getHost().realtime();
 		if (attached && realtime && realtime.off) {
 			realtime.off("lumen_message_stream", onStream);
-			realtime.off("ar_interrupt_event", onInterrupt);
+			realtime.off("lumen_interrupt_event", onInterrupt);
 			realtime.off("connect", subscribe);
 		}
 	}

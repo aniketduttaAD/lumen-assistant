@@ -6,11 +6,11 @@
 
 Outbound, a HITL resume has to carry the model the turn was sent with. The
 resume path skips auto-mode classification, so a resume that forwards nothing
-lets AR pick its own default and the approved turn can finish on a different
+lets Lumen Chat pick its own default and the approved turn can finish on a different
 model than it started on. Only an explicit user choice travels — auto mode
 sends nothing, because "auto" is a mode, not a model.
 
-Inbound, AR names the model twice (``stream_start.model_id`` and
+Inbound, Lumen Chat names the model twice (``stream_start.model_id`` and
 ``stream_complete.model``) and the relay dropped both, so ``meta.model_id`` in
 ``chatStore.completeStreaming`` always read undefined and the model chip never
 rendered. Both loops relay it, under the key the SPA reads: ``model_id``.
@@ -22,17 +22,17 @@ from contextlib import ExitStack
 from unittest.mock import MagicMock, patch
 
 from lumen_assistant.chat.api.chat import messages, relay
-from lumen_assistant.chat.api.chat.relay import _relay_ar_interrupt_resume
+from lumen_assistant.chat.api.chat.relay import _relay_lumen_interrupt_resume
 
 MODEL = "claude-opus-4-1"
 
 
 def _stream_start() -> dict:
-    return {"event": "stream_start", "data": {"message_id": "AR-MSG-1", "model_id": MODEL}}
+    return {"event": "stream_start", "data": {"message_id": "Lumen Chat-MSG-1", "model_id": MODEL}}
 
 
 def _stream_complete() -> dict:
-    # AR says "model" here and "model_id" on stream_start; the socket says
+    # Lumen Chat says "model" here and "model_id" on stream_start; the socket says
     # "model_id" on both, because that is the key the SPA reads.
     return {
         "event": "stream_complete",
@@ -41,10 +41,10 @@ def _stream_complete() -> dict:
 
 
 def _run_relay(target, events, **kwargs):
-    """Drive one relay loop over a canned AR event list.
+    """Drive one relay loop over a canned Lumen Chat event list.
 
     Everything outside the event loop — Frappe context, persistence, quota —
-    is stubbed. Returns the AR client (to inspect the outbound call) and the
+    is stubbed. Returns the Lumen Chat client (to inspect the outbound call) and the
     socket payloads the loop emitted.
     """
     client = MagicMock()
@@ -83,7 +83,7 @@ def _run_relay(target, events, **kwargs):
 
 def _run_send(events, **extra):
     return _run_relay(
-        relay._relay_ar_stream,
+        relay._relay_lumen_stream,
         events,
         session_id="s1",
         full_prompt="hi",
@@ -98,7 +98,7 @@ def _run_send(events, **extra):
 
 def _run_resume(events, **extra):
     return _run_relay(
-        relay._relay_ar_interrupt_resume,
+        relay._relay_lumen_interrupt_resume,
         events,
         session_id="s1",
         interrupt_response=[{"interruptId": "i1", "response": "approve"}],
@@ -112,8 +112,8 @@ def _run_resume(events, **extra):
 def _last(emitted, event_name):
     """The final payload of that event type.
 
-    The send loop emits a bare stream_start of its own before AR answers —
-    the model can only be on the one AR sourced, which comes after.
+    The send loop emits a bare stream_start of its own before Lumen Chat answers —
+    the model can only be on the one Lumen Chat sourced, which comes after.
     """
     matches = [p for p in emitted if p.get("event") == event_name]
     if not matches:
@@ -124,7 +124,7 @@ def _last(emitted, event_name):
 class TestModelReachesTheResumeRelay(unittest.TestCase):
     def _bind(self, submit):
         call_args, call_kwargs = submit.call_args[0], submit.call_args[1]
-        return inspect.signature(_relay_ar_interrupt_resume).bind(*call_args[1:], **call_kwargs)
+        return inspect.signature(_relay_lumen_interrupt_resume).bind(*call_args[1:], **call_kwargs)
 
     def _resume(self, **kwargs):
         # can_use_lumen is patched — the house pattern for these endpoints — so
@@ -150,7 +150,7 @@ class TestModelReachesTheResumeRelay(unittest.TestCase):
 
     def test_auto_mode_reaches_the_relay_as_absence(self):
         """The SPA omits the key entirely in auto mode rather than sending
-        "auto": the resume path never classifies, so "auto" would reach AR as
+        "auto": the resume path never classifies, so "auto" would reach Lumen Chat as
         the literal name of a model that does not exist.
         """
         bound = self._resume()
@@ -163,7 +163,7 @@ class TestModelReachesTheResumeRelay(unittest.TestCase):
 
     def test_absence_stays_absence_on_the_sdk_hop(self):
         # The SDK omits the wire key on a falsy model_id, so None here is
-        # exactly the absence AR needs to fall back to its own selection.
+        # exactly the absence Lumen Chat needs to fall back to its own selection.
         client, _ = _run_resume([])
         self.assertIsNone(client.stream_chat.call_args.kwargs.get("model_id"))
 

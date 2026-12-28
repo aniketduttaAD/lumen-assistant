@@ -2,7 +2,7 @@
 flag lives in frappe.cache(), so every gunicorn worker sees it. Only
 the endpoint that accepts a turn clears it (pinned at runtime by
 test_early_stop_is_honoured.py), and a funnel only reads it: once before
-it contacts AR, then between events. A funnel that cleared it again, at
+it contacts Lumen Chat, then between events. A funnel that cleared it again, at
 its top or in its `finally`, would erase a Stop pressed while it waited
 in the relay pool, or the next turn's Stop. Nothing at runtime marks the
 difference until a stopped turn runs and bills, so only a source-level
@@ -11,7 +11,7 @@ check catches a future edit that adds the call back.
 Also pins which finalizer each funnel's cancellation branches call —
 the check above the event loop, the local `if is_cancelled(session_id):`
 poll inside it and the `elif event_type == "stream_cancelled":` branch
-that reacts to AR's own authoritative cancel confirmation. The send
+that reacts to Lumen Chat's own authoritative cancel confirmation. The send
 funnel's `full_response` holds the whole turn, so its branches must call
 `_handle_stream_aborted` (replace semantics). The resume funnel's
 `full_response` holds only the current resume cycle, so its branches in
@@ -139,7 +139,7 @@ class TestCancelWiringPresentAndOrderedInBothFunnels(unittest.TestCase):
     def test_neither_funnel_clears_the_cancel_flag(self):
         from lumen_assistant.chat.api.chat import relay
 
-        for func in (relay._relay_ar_stream, relay._relay_ar_interrupt_resume):
+        for func in (relay._relay_lumen_stream, relay._relay_lumen_interrupt_resume):
             with self.subTest(funnel=func.__name__):
                 tree = self._tree(func)
                 self.assertFalse(
@@ -152,27 +152,27 @@ class TestCancelWiringPresentAndOrderedInBothFunnels(unittest.TestCase):
     def test_both_funnels_check_the_flag_before_they_call_ar(self):
         from lumen_assistant.chat.api.chat import relay
 
-        for func in (relay._relay_ar_stream, relay._relay_ar_interrupt_resume):
+        for func in (relay._relay_lumen_stream, relay._relay_lumen_interrupt_resume):
             with self.subTest(funnel=func.__name__):
                 self.assertLess(
                     _pre_start_check(func).lineno,
                     min(_attr_call_linenos(self._tree(func), "stream_chat")),
                     "a Stop pressed after the endpoint accepted the turn, before the relay "
-                    "started, must stop it before AR runs (and bills) it",
+                    "started, must stop it before Lumen Chat runs (and bills) it",
                 )
 
     def test_send_funnel_polls_is_cancelled(self):
         from lumen_assistant.chat.api.chat import relay
 
-        tree = self._tree(relay._relay_ar_stream)
-        self.assertTrue(_call_linenos(tree, "is_cancelled"), "_relay_ar_stream must call is_cancelled")
+        tree = self._tree(relay._relay_lumen_stream)
+        self.assertTrue(_call_linenos(tree, "is_cancelled"), "_relay_lumen_stream must call is_cancelled")
 
     def test_resume_funnel_polls_is_cancelled(self):
         from lumen_assistant.chat.api.chat import relay
 
-        tree = self._tree(relay._relay_ar_interrupt_resume)
+        tree = self._tree(relay._relay_lumen_interrupt_resume)
         self.assertTrue(
-            _call_linenos(tree, "is_cancelled"), "_relay_ar_interrupt_resume must call is_cancelled"
+            _call_linenos(tree, "is_cancelled"), "_relay_lumen_interrupt_resume must call is_cancelled"
         )
 
     def _assert_branch_finalizes_via(
@@ -199,7 +199,7 @@ class TestCancelWiringPresentAndOrderedInBothFunnels(unittest.TestCase):
         # test_relay_resume_abort_persistence.py).
         from lumen_assistant.chat.api.chat import relay
 
-        branch = _is_cancelled_branch(relay._relay_ar_interrupt_resume)
+        branch = _is_cancelled_branch(relay._relay_lumen_interrupt_resume)
         self._assert_branch_finalizes_via(
             branch,
             "_persist_resume_cycle",
@@ -209,13 +209,13 @@ class TestCancelWiringPresentAndOrderedInBothFunnels(unittest.TestCase):
 
     def test_resume_funnel_stream_cancelled_branch_uses_append_aware_persist_not_replace_helper(self):
         # Same invariant as the local-poll branch above, pinned separately:
-        # AR's own authoritative stream_cancelled confirmation must also
+        # Lumen Chat's own authoritative stream_cancelled confirmation must also
         # finalize through the append-aware helper, not the send funnel's
         # replace helper — a mutation scoped to just this branch can't hide
         # behind the local-poll branch calling the right thing.
         from lumen_assistant.chat.api.chat import relay
 
-        branch = _stream_cancelled_branch(relay._relay_ar_interrupt_resume)
+        branch = _stream_cancelled_branch(relay._relay_lumen_interrupt_resume)
         self._assert_branch_finalizes_via(
             branch,
             "_persist_resume_cycle",
@@ -231,7 +231,7 @@ class TestCancelWiringPresentAndOrderedInBothFunnels(unittest.TestCase):
         # (no existing row to append onto, on a fresh send).
         from lumen_assistant.chat.api.chat import relay
 
-        branch = _is_cancelled_branch(relay._relay_ar_stream)
+        branch = _is_cancelled_branch(relay._relay_lumen_stream)
         self._assert_branch_finalizes_via(
             branch,
             "_handle_stream_aborted",
@@ -240,12 +240,12 @@ class TestCancelWiringPresentAndOrderedInBothFunnels(unittest.TestCase):
         )
 
     def test_send_funnel_pre_start_check_uses_replace_helper(self):
-        # Before AR is called the turn has no row: _handle_stream_aborted with
-        # no AR message_id writes the Stop on a row of its own (tier 3).
+        # Before Lumen Chat is called the turn has no row: _handle_stream_aborted with
+        # no Lumen Chat message_id writes the Stop on a row of its own (tier 3).
         from lumen_assistant.chat.api.chat import relay
 
         self._assert_branch_finalizes_via(
-            _pre_start_check(relay._relay_ar_stream),
+            _pre_start_check(relay._relay_lumen_stream),
             "_handle_stream_aborted",
             "_persist_resume_cycle",
             "append semantics; belongs to the resume funnel only",
@@ -258,7 +258,7 @@ class TestCancelWiringPresentAndOrderedInBothFunnels(unittest.TestCase):
         from lumen_assistant.chat.api.chat import relay
 
         self._assert_branch_finalizes_via(
-            _pre_start_check(relay._relay_ar_interrupt_resume),
+            _pre_start_check(relay._relay_lumen_interrupt_resume),
             "_abort_pending_interactions",
             "_handle_stream_aborted",
             "replace semantics would overwrite the paused turn",
@@ -266,10 +266,10 @@ class TestCancelWiringPresentAndOrderedInBothFunnels(unittest.TestCase):
 
     def test_send_funnel_stream_cancelled_branch_uses_replace_helper(self):
         # Same invariant as the local-poll branch above, pinned separately
-        # for AR's own authoritative stream_cancelled confirmation.
+        # for Lumen Chat's own authoritative stream_cancelled confirmation.
         from lumen_assistant.chat.api.chat import relay
 
-        branch = _stream_cancelled_branch(relay._relay_ar_stream)
+        branch = _stream_cancelled_branch(relay._relay_lumen_stream)
         self._assert_branch_finalizes_via(
             branch,
             "_handle_stream_aborted",

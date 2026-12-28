@@ -21,7 +21,7 @@ export function cycleStart(status, now = new Date()) {
 }
 
 /**
- * The first cycle date strictly after today. AR only moves `billing_cycle_start` when the cycle
+ * The first cycle date strictly after today. Lumen Chat only moves `billing_cycle_start` when the cycle
  * rolls, so a stale start is walked forward month by month (clamping to short months).
  */
 export function nextResetDate(status, now = new Date()) {

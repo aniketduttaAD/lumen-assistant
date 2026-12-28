@@ -6,7 +6,7 @@
 
 Callers: chat/engine/tools.py after customisation writes; hooks scheduler expire_proposals.
 Writes Lumen Change Log and Lumen Proposed Change.
-User instruction: Implement the plan as specified.
+
 """
 
 from __future__ import annotations

@@ -26,7 +26,7 @@ Import stays on the session, which reports them all.
 import csv
 import io
 import os
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -100,7 +100,7 @@ def check_card(
     fingerprint: Any = None,
     file_name: Any = None,
     submit: Any = None,
-    left: Optional[int] = None,
+    left: int | None = None,
 ) -> None:
     """The approval card shows what Lumen passed: refuse unless it is what the last check found.
 
@@ -146,7 +146,7 @@ def check_card(
         )
 
 
-def _bool(value) -> Optional[bool]:
+def _bool(value) -> bool | None:
     if isinstance(value, bool):
         return value
     if cstr(value).strip().lower() in ("1", "true", "yes"):
@@ -156,7 +156,7 @@ def _bool(value) -> Optional[bool]:
     return None
 
 
-def _int(value) -> Optional[int]:
+def _int(value) -> int | None:
     try:
         return int(value)
     except (TypeError, ValueError):
@@ -225,10 +225,10 @@ def start(session) -> str:
 def _new_import(
     session,
     purpose: str,
-    earlier: List[str],
-    only: Optional[set] = None,
+    earlier: list[str],
+    only: set | None = None,
     waiting: set = frozenset(),
-    message: Optional[str] = None,
+    message: str | None = None,
 ) -> str:
     """A Data Import of the session's cleaned file (only the rows in ``only`` when given, never
     the ``waiting`` ones), recorded on the session and started."""
@@ -320,7 +320,7 @@ def _forget_lost_executions(job) -> None:
             job.execution_registry.remove(execution, pipeline=job.connection)
 
 
-def resume(session) -> Tuple[str, str]:
+def resume(session) -> tuple[str, str]:
     """Continue the session's Data Import: "running" if it still is; "finished" if it had
     ended (its result is recorded); else it is started again ("continued"), skipping the
     records already imported and trying the failed ones again."""
@@ -364,7 +364,7 @@ def _ran_to_end(session, data_import: str) -> bool:
 
 
 def _record_start(
-    session, data_import: str, purpose: str, source_file: Optional[str], message: Optional[str] = None
+    session, data_import: str, purpose: str, source_file: str | None, message: str | None = None
 ) -> None:
     session.append(
         "data_imports",
@@ -442,14 +442,14 @@ def _remove_from_disk(file_doc) -> None:
 PARSE_OPTIONS = ("column_to_date_format_map",)
 
 
-def data_import_options(session, column_map: Dict[str, str]) -> Dict[str, Any]:
+def data_import_options(session, column_map: dict[str, str]) -> dict[str, Any]:
     """The template_options the real Data Import is given: the cleaned file's mapping, and the
     session's parse options as the dry run read them. The cleaned file keeps the columns' places."""
     options = frappe.parse_json(session.template_options or "{}") or {}
     return {"column_to_field_map": column_map, **{k: options[k] for k in PARSE_OPTIONS if options.get(k)}}
 
 
-def _cleaned_file(session, earlier: List[str], only: Optional[set] = None, waiting: set = frozenset()):
+def _cleaned_file(session, earlier: list[str], only: set | None = None, waiting: set = frozenset()):
     """The session's sheet as a private CSV: value maps applied, records left out or already
     imported blanked (every row of them, so no child row is left to join another record). It
     is saved unattached, for the Data Import made from it to take. Returns it with the column
@@ -519,7 +519,7 @@ def _cleaned_file(session, earlier: List[str], only: Optional[set] = None, waiti
     return file_doc, column_map
 
 
-def _warning_text(warning: Dict[str, Any]) -> str:
+def _warning_text(warning: dict[str, Any]) -> str:
     text = " ".join(strip_html(cstr(warning.get("message"))).split())
     row = warning.get("row")
     return _("row {0}: {1}").format(row, text) if row else text
@@ -542,14 +542,14 @@ def rows_left(session) -> int:
     )
 
 
-def _checked_rows(session) -> List[Dict[str, Any]]:
+def _checked_rows(session) -> list[dict[str, Any]]:
     """The rows of the session's last check, as its result file has them."""
     file_doc = dry_run._results_file(session)
     content = (frappe.parse_json(file_doc.get_content()) or {}) if file_doc else {}
     return content.get("rows") or []
 
 
-def _waiting(rows: List[Dict[str, Any]], imported: set) -> set:
+def _waiting(rows: list[dict[str, Any]], imported: set) -> set:
     """Rows not imported yet whose parent rows aren't all in ERPNext."""
     return {
         row["row"]
@@ -558,7 +558,7 @@ def _waiting(rows: List[Dict[str, Any]], imported: set) -> set:
     }
 
 
-def _latest_import(session_name: str) -> Optional[str]:
+def _latest_import(session_name: str) -> str | None:
     names = frappe.get_all(
         "Lumen Import Session Data Import",
         filters={"parent": session_name, "parenttype": dry_run.SESSION_DOCTYPE},
@@ -619,7 +619,7 @@ def _next_level(session_name: str, data_import: str) -> bool:
 # -- the result ------------------------------------------------------------------------------
 
 
-def record_result(session_name: str, data_import: str) -> Dict[str, Any]:
+def record_result(session_name: str, data_import: str) -> dict[str, Any]:
     """Where the Data Import ended, recorded on the session: its status, the counts on its
     Data Import row, and the step log. Returns the result, as Lumen reports it."""
     session = engine_session(session_name)
@@ -650,7 +650,7 @@ def record_result(session_name: str, data_import: str) -> Dict[str, Any]:
     return result
 
 
-def result_of(session, data_import: str) -> Dict[str, Any]:
+def result_of(session, data_import: str) -> dict[str, Any]:
     """The Data Import's result in the session's terms: created, failed and skipped counts, the
     failed rows by reason, the rows left out, and what Lumen says."""
     if not import_failures.own_import(session, data_import):
@@ -751,5 +751,5 @@ def result_of(session, data_import: str) -> Dict[str, Any]:
     return result
 
 
-def _rows_text(rows: List[int]) -> str:
+def _rows_text(rows: list[int]) -> str:
     return (_("row {0}") if len(rows) == 1 else _("rows {0}")).format(import_fixes.row_ranges(rows))

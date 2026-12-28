@@ -81,16 +81,16 @@ async function undo(change) {
 .changes-block {
 	margin: 8px 0;
 	padding: 10px 14px;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 10px;
-	background: var(--ql-subtle);
+	background: var(--lumen-subtle);
 }
 
 .cb-title {
 	margin: 0 0 6px;
 	font-size: 12px;
 	font-weight: 600;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 
 .cb-list {
@@ -100,7 +100,7 @@ async function undo(change) {
 }
 
 .cb-row + .cb-row {
-	border-top: 1px solid var(--ql-border);
+	border-top: 1px solid var(--lumen-border);
 }
 
 .cb-line {
@@ -114,19 +114,19 @@ async function undo(change) {
 
 .cb-text {
 	min-width: 0;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	overflow-wrap: anywhere;
 }
 
 .cb-undone {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	text-decoration: line-through;
 }
 
 .cb-state {
 	flex: none;
 	font-size: 12px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .cb-undo {
@@ -135,20 +135,20 @@ async function undo(change) {
 	font-family: inherit;
 	font-size: 12px;
 	font-weight: 500;
-	color: var(--ql-text-secondary);
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border-hover);
-	border-radius: var(--ql-radius-md, 8px);
+	color: var(--lumen-text-secondary);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border-hover);
+	border-radius: var(--lumen-radius-md, 8px);
 	cursor: pointer;
 }
 
 .cb-undo:hover:not(:disabled) {
-	color: var(--ql-accent);
-	border-color: var(--ql-accent);
+	color: var(--lumen-accent);
+	border-color: var(--lumen-accent);
 }
 
 .cb-undo:focus-visible {
-	outline: 2px solid var(--ql-accent);
+	outline: 2px solid var(--lumen-accent);
 	outline-offset: 2px;
 }
 
@@ -160,6 +160,6 @@ async function undo(change) {
 .cb-refusal {
 	margin: 0 0 6px;
 	font-size: 12px;
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 }
 </style>

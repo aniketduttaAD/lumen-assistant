@@ -20,7 +20,7 @@ Asks Frappe's permission rules what another user may do, without saving,
 running code or switching user.
 """
 
-from typing import Any, Dict, List
+from typing import Any
 
 import frappe
 from frappe import _
@@ -57,13 +57,13 @@ def _permission_doctype(doctype: str, parent_doctype: str | None, name: str | No
     return parent_doctype or doctype
 
 
-def _roles_that_allow(doctype: str, ptype: str) -> List[str]:
+def _roles_that_allow(doctype: str, ptype: str) -> list[str]:
     """Roles granting ``ptype`` at permission level 0, in role-table order without repeats."""
     permissions = frappe.get_meta(doctype).get("permissions")
     return list(dict.fromkeys(row.role for row in permissions if row.get(ptype) and not row.get("permlevel")))
 
 
-def _check_one(user: str, check: Dict[str, Any]) -> Dict[str, Any]:
+def _check_one(user: str, check: dict[str, Any]) -> dict[str, Any]:
     """Answer one check as ``allowed``, ``refused`` or ``error``."""
     ptype = check.get("ptype")
     doctype = check.get("doctype")
@@ -115,7 +115,7 @@ def _check_one(user: str, check: Dict[str, Any]) -> Dict[str, Any]:
     return result
 
 
-def _run_checks(user: str, checks: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def _run_checks(user: str, checks: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Run every check, then drop messages permission hooks added to the message log."""
     logged = len(frappe.local.message_log)
     try:
@@ -199,7 +199,7 @@ class TestAsUser(BaseTool):
             "required": ["user", "checks"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Answer each permission check for the named user."""
         checks = arguments["checks"]
         if not MIN_CHECKS <= len(checks) <= MAX_CHECKS:

@@ -2,7 +2,7 @@
 
 ## Overview
 
-Sends an email, a system alert or a message when something happens to a document, such as "email the sales manager when an invoice above 100,000 is submitted" or "remind the owner a week before a contract ends". This creates a `Notification` document. Follow `get_skill("setup-change-protocol")` for the plan, the confirmation and the change log. This skill covers what goes into the record.
+Sends an email, a system alert or a message when something happens to a document, such as "email the sales manager when an invoice above 100,000 is submitted" or "remind the owner a week before a contract ends". This creates a `Notification` document. Follow `load_skill("setup-change-protocol")` for the plan, the confirmation and the change log. This skill covers what goes into the record.
 
 **Who can do this:** Frappe's normal permissions apply, so anyone allowed to create notifications can. If the write is refused, relay the error in plain words. Do not turn someone away because they are not a System Manager.
 
@@ -12,7 +12,7 @@ Sends an email, a system alert or a message when something happens to a document
 
 - "Email X when Y happens", "alert the manager if X", "remind someone N days before a date".
 
-**Not for** approvals ("someone must approve first"). That is a `Workflow` (`get_skill("set-up-approval-workflow")`), which has its own notifications.
+**Not for** approvals ("someone must approve first"). That is a `Workflow` (`load_skill("set-up-approval-workflow")`), which has its own notifications.
 
 ## Workflow
 

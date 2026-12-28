@@ -87,7 +87,7 @@ class LumenChatMessage(Document):
             is_archived=self.is_archived or 0,
             message_name=self.name,
         )
-        # Callers: Frappe after_insert on Lumen Chat Message. Fans the saved row to the user's other tabs. User instruction: Implement the plan as specified.
+        # Callers: Frappe after_insert on Lumen Chat Message. Fans the saved row to the user's other tabs.
         try:
             frappe.publish_realtime(
                 event="lumen_chat_message",
@@ -127,7 +127,7 @@ class LumenChatMessage(Document):
         total = frappe.db.count("Lumen Chat Message", base_filters)
 
         if total == 0:
-            return None  # Signal to caller to try AR fallback
+            return None  # Signal to caller to try Lumen Chat fallback
 
         # Calculate pagination — load from the end (most recent first)
         start = max(0, total - limit - offset)

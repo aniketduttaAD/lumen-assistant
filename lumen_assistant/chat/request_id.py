@@ -6,7 +6,7 @@
 
 Callers: chat/api/chat/messages.py send_message, api/lumen_endpoint.py handle_mcp.
 No existing chat request-id helper. Reads inbound X-Request-ID; writes frappe.local.lumen_request_id.
-User instruction: Implement the plan as specified.
+
 """
 
 from __future__ import annotations

@@ -87,7 +87,7 @@ class Turn:
         self.provider = provider
         self.session_id = session_id
         self.user = user
-        # Callers: LocalAssistantEngine.stream_chat. API turns must not see browser tools. User instruction: Implement the plan as specified.
+        # Callers: LocalAssistantEngine.stream_chat. API turns must not see browser tools.
         self.client_type = client_type or "api"
         self.addendum = addendum
         self.page_context = page_context or {}
@@ -117,7 +117,7 @@ class Turn:
         self.sources: list[dict] = []
         self.thinking_open = False
         self.tool_calls_log: list[dict] = []
-        # Callers: Turn.run and _loop. Holds leak filter, repeat guard, and turn evidence. User instruction: Implement the plan as specified.
+        # Callers: Turn.run and _loop. Holds leak filter, repeat guard, and turn evidence.
         from lumen_assistant.chat.loop_guards import LeakFilter, RepeatGuard
 
         self.leak = LeakFilter()

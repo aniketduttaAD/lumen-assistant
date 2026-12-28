@@ -19,7 +19,7 @@ Pending Approvals Discovery Tool for Core Plugin.
 Queries Workflow Actions to find documents awaiting the current user's approval.
 """
 
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -216,7 +216,7 @@ class GetPendingApprovals(BaseTool):
             "required": [],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Find open Workflow Actions assigned to the current user."""
         doctype_filter = arguments.get("doctype")
         include_actions = arguments.get("include_actions", True)
@@ -248,12 +248,12 @@ class GetPendingApprovals(BaseTool):
             filters={"parent": ["in", action_names]},
             fields=["parent", "role"],
         )
-        roles_map: Dict[str, list] = {}
+        roles_map: dict[str, list] = {}
         for r in all_roles:
             roles_map.setdefault(r.parent, []).append(r.role)
 
         # Fetch available transitions per document (capped)
-        transitions_map: Dict[tuple, list] = {}
+        transitions_map: dict[tuple, list] = {}
         if include_actions:
             seen = set()
             for action in pending_actions:
@@ -275,7 +275,7 @@ class GetPendingApprovals(BaseTool):
                     transitions_map[key] = []
 
         # Group results by doctype
-        grouped: Dict[str, list] = {}
+        grouped: dict[str, list] = {}
         for action in pending_actions:
             dt = action.reference_doctype
             key = (dt, action.reference_name)

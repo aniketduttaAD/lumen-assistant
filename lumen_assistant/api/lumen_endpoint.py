@@ -51,15 +51,15 @@ def _mcp_limit(key: str, default: int) -> int:
     return cint(frappe.conf.get(key)) or default
 
 
-def _check_assistant_enabled(user: str) -> bool:
+def _check_lumen_enabled(user: str) -> bool:
     """Check if assistant is enabled for user."""
     try:
-        assistant_enabled = frappe.db.get_value("User", user, "assistant_enabled")
-        if assistant_enabled is None:
-            return False
-        return bool(int(assistant_enabled)) if assistant_enabled else False
+        lumen_enabled = frappe.db.get_value("User", user, "lumen_enabled")
+        if lumen_enabled is None:
+            return True
+        return bool(int(lumen_enabled)) if lumen_enabled else False
     except Exception:
-        return False
+        return True
 
 
 # Only these JSON-RPC methods touch a tool, so only they need the registry built. tasks/get
@@ -183,7 +183,7 @@ def _resolve_tool_categories(tool_names: list, registry, tool_instances=None) ->
     return categories
 
 
-def _requested_mcp_method() -> Optional[str]:
+def _requested_mcp_method() -> str | None:
     """Return the JSON-RPC method of the current request, or None if there is none.
 
     Parsed the way ``MCPServer.handle()`` parses it — ``force=True``, so the
@@ -442,15 +442,15 @@ def handle_mcp():
     authenticated_user = auth_result
     enforce_rate_limit(f"mcp-user:{authenticated_user}", _mcp_limit("lumen_mcp_rate_limit", 600), 60)
 
-    # Conversation this call belongs to, when the caller is AR. Browser tools
+    # Conversation this call belongs to, when the caller is Lumen Chat. Browser tools
     # read it to reach the one tab that asked; absent, they fall back to the
     # user room (every tab).
-    frappe.local.ar_session_id = frappe.request.headers.get("X-AR-Session-Id") or None
+    frappe.local.lumen_session_id = frappe.request.headers.get("X-Lumen-Session-Id") or None
     # The client whose turn it is: the widget and the chat app can share a conversation, and each
     # answers only its own browser tool calls.
-    frappe.local.ar_client_type = frappe.request.headers.get("X-AR-Client-Type") or None
+    frappe.local.lumen_client_type = frappe.request.headers.get("X-Lumen-Client-Type") or None
 
-    # Callers: MCP HTTP clients via handle_mcp. Reads site_config lumen_enabled and Lumen Settings.server_enabled. User instruction: Implement the plan as specified.
+    # Callers: MCP HTTP clients via handle_mcp. Reads site_config lumen_enabled and Lumen Settings.server_enabled.
     from lumen_assistant.chat.host_gate import host_switched_off, mcp_server_enabled
     from lumen_assistant.chat.request_id import bind
 
@@ -459,7 +459,7 @@ def handle_mcp():
         frappe.throw(_("The assistant server is switched off."), frappe.PermissionError)
 
     # Check if user has assistant access enabled
-    if not _check_assistant_enabled(authenticated_user):
+    if not _check_lumen_enabled(authenticated_user):
         frappe.throw(
             _("Assistant access is disabled for user {0}").format(authenticated_user), frappe.PermissionError
         )

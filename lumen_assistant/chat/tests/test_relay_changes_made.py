@@ -9,7 +9,7 @@ from lumen_assistant.chat.api.block_builder import BlockBuilder, mark_change_und
 from lumen_assistant.chat.api.chat import relay
 from lumen_assistant.tests.base_test import BaseAssistantTest
 
-# What AR's receipt carries; Lumen keeps only doctype, name, action and undo.
+# What Lumen Chat's receipt carries; Lumen keeps only doctype, name, action and undo.
 _RECEIPT = {
     "tool": "create_document",
     "doctype": "ToDo",
@@ -23,7 +23,7 @@ _CHANGE = {"doctype": "ToDo", "name": "TD-1", "action": "create", "undo": "delet
 def _dispatch(builder, changes, message_id="m1"):
     with patch.object(relay, "_emit_socket_event") as emit:
         handled = relay._dispatch_relay_event(
-            "changes_made", {"changes": changes}, "s1", builder, ar_message_id=message_id
+            "changes_made", {"changes": changes}, "s1", builder, lumen_message_id=message_id
         )
     return handled, emit
 
@@ -35,7 +35,7 @@ def _changes_blocks(builder):
 class TestRelayChangesMade(unittest.TestCase):
     def test_changes_made_is_relayed_and_persisted_in_stream(self):
         # The main loop hands every event to _dispatch_relay_event first.
-        self.assertIn("_dispatch_relay_event(", inspect.getsource(relay._relay_ar_stream))
+        self.assertIn("_dispatch_relay_event(", inspect.getsource(relay._relay_lumen_stream))
         builder = BlockBuilder()
 
         handled, emit = _dispatch(builder, [_RECEIPT])
@@ -53,14 +53,14 @@ class TestRelayChangesMade(unittest.TestCase):
 
     def test_changes_made_is_relayed_on_resume(self):
         # The resume loop dispatches through the same function, and the event
-        # proves AR is running the resumed turn, so it consumes the pause.
-        self.assertIn("_dispatch_relay_event(", inspect.getsource(relay._relay_ar_interrupt_resume))
+        # proves Lumen Chat is running the resumed turn, so it consumes the pause.
+        self.assertIn("_dispatch_relay_event(", inspect.getsource(relay._relay_lumen_interrupt_resume))
         self.assertIn("changes_made", relay._RESUME_PROGRESS_EVENTS)
         self.assertIn("changes_made", relay._SHARED_RELAY_EVENTS)
 
     def test_approval_reason_keeps_level(self):
         # Both loops forward the interrupts list whole, so reason["level"] passes.
-        for fn in (relay._relay_ar_stream, relay._relay_ar_interrupt_resume):
+        for fn in (relay._relay_lumen_stream, relay._relay_lumen_interrupt_resume):
             self.assertIn('"interrupts": data.get("interrupts", [])', inspect.getsource(fn))
         interrupts = [{"id": "i1", "reason": {"level": "R3", "kind": "write"}}]
         builder = BlockBuilder()
@@ -93,7 +93,7 @@ class TestRelayChangesMade(unittest.TestCase):
         self.assertEqual(_changes_blocks(builder), [])
 
     def test_malformed_changes_are_dropped_not_raised(self):
-        # AR's payload is untrusted: only well-formed create/delete entries may reach the
+        # Lumen Chat's payload is untrusted: only well-formed create/delete entries may reach the
         # block that gates undo_change, or the socket.
         changes = [
             "x",
@@ -141,7 +141,7 @@ class TestRelayChangesMade(unittest.TestCase):
 
 
 class TestRelayStaleReceipt(BaseAssistantTest):
-    """A receipt AR drained on a later turn lands on the message of the turn that made it."""
+    """A receipt Lumen Chat drained on a later turn lands on the message of the turn that made it."""
 
     def setUp(self):
         super().setUp()
@@ -176,7 +176,7 @@ class TestRelayStaleReceipt(BaseAssistantTest):
         fresh = {**_RECEIPT, "name": "TD-B", "message_id": "msg-b"}
         with patch.object(relay, "_emit_socket_event") as emit:
             relay._dispatch_relay_event(
-                "changes_made", {"changes": [stale, fresh]}, self.sid, builder, ar_message_id="msg-b"
+                "changes_made", {"changes": [stale, fresh]}, self.sid, builder, lumen_message_id="msg-b"
             )
 
         (block_a,) = self._blocks(self.row_a)
@@ -193,7 +193,7 @@ class TestRelayStaleReceipt(BaseAssistantTest):
         stale = {**_RECEIPT, "name": "TD-A", "message_id": "msg-a"}
         with patch.object(relay, "_emit_socket_event"):
             relay._dispatch_relay_event(
-                "changes_made", {"changes": [stale]}, self.sid, BlockBuilder(), ar_message_id="msg-b"
+                "changes_made", {"changes": [stale]}, self.sid, BlockBuilder(), lumen_message_id="msg-b"
             )
         mark_change_undone(self.row_a, "ToDo", "TD-A")
         self.assertTrue(self._blocks(self.row_a)[0]["changes"][0]["undone"])
@@ -203,7 +203,7 @@ class TestRelayStaleReceipt(BaseAssistantTest):
         orphan = {**_RECEIPT, "name": "TD-X", "message_id": "msg-gone"}
         with patch.object(relay, "_emit_socket_event") as emit:
             relay._dispatch_relay_event(
-                "changes_made", {"changes": [orphan, _RECEIPT]}, self.sid, builder, ar_message_id="msg-b"
+                "changes_made", {"changes": [orphan, _RECEIPT]}, self.sid, builder, lumen_message_id="msg-b"
             )
         (block,) = _changes_blocks(builder)
         self.assertEqual([c["name"] for c in block["changes"]], ["TD-X", "TD-1"])

@@ -4,11 +4,11 @@ import { readHandoff } from "@/utils/sessionHandoff";
 
 /**
  * Initialize ChatView on mount: hydrate or load sessions, load suggestions/models
- * (staggered to avoid Gunicorn callback deadlock with AR's MCP list_prompts), handle
+ * (staggered to avoid Gunicorn callback deadlock with Lumen Chat's MCP list_prompts), handle
  * widget handoff via localStorage, load session from route, and apply deep-link redirects
  * (?tab=billing, ?success). Also watches the route sessionId and loads messages on change.
  *
- * IMPORTANT: calls must be staggered — AR's list_prompts calls BACK to this Lumen site
+ * IMPORTANT: calls must be staggered — Lumen Chat's list_prompts calls BACK to this Lumen site
  * (MCP callback), so a Gunicorn worker must be free. Firing all at once causes deadlock.
  *
  * @param {object} stores - { chatStore, userStore, modelStore, suggestionStore }
@@ -44,7 +44,7 @@ export function useChatViewInit(stores, routing, state, hooks = {}) {
 			}
 
 			// Load suggestions and models in background (non-blocking).
-			// Stagger to free a Gunicorn worker for AR's MCP callback.
+			// Stagger to free a Gunicorn worker for Lumen Chat's MCP callback.
 			suggestionStore.loadSuggestions({});
 			setTimeout(() => modelStore.loadModels(), 500);
 

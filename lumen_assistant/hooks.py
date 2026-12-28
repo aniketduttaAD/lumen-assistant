@@ -23,9 +23,13 @@ app_name = "lumen_assistant"
 app_title = "Lumen Assistant"
 app_publisher = "Aniket Dutta"
 app_description = "AI Assistant with MCP and Lumen Chat for the Frappe framework"
-app_logo_url = "/assets/lumen_assistant/images/LUMEN_mark.svg"
+app_logo_url = "/assets/lumen_assistant/images/lumen-icon.png"
+website_context = {
+    "favicon": "/assets/lumen_assistant/images/lumen-animated.svg",
+    "splash_image": "/assets/lumen_assistant/images/lumen-animated.svg",
+}
 app_email = "aniketdutta318@gmail.com"
-app_license = "AGPL-3.0"
+app_license = "AGPL-3.0-or-later"
 app_version = app_version
 
 # Includes in <head>
@@ -97,7 +101,7 @@ after_install = [
 after_uninstall = "lumen_assistant.utils.migration_hooks.after_uninstall"
 
 # Fired before ANY app is uninstalled (including other apps). Used to clean up
-# Lumen Skill rows registered by that app via its assistant_skills hook.
+# Lumen skill rows registered by that app via its assistant_skills hook.
 before_app_uninstall = "lumen_assistant.utils.migration_hooks.before_app_uninstall"
 
 # Desk Notifications
@@ -185,7 +189,7 @@ scheduler_events = {
         # a migration plan whose worker died is Running for ever: end it (#34431)
         "*/10 * * * *": ["lumen_assistant.utils.import_plan.sweep_dead_plans"],
     },
-    # Callers: Frappe scheduler. Expires Lumen Proposed Change rows. User instruction: Implement the plan as specified.
+    # Callers: Frappe scheduler. Expires Lumen Proposed Change rows.
     "hourly": ["lumen_assistant.chat.customisation_queue.expire_proposals"],
 }
 
@@ -209,7 +213,7 @@ override_whitelisted_methods = {
 # ----------------------
 
 # Handle .well-known OAuth endpoints with custom renderer, and serve Lumen Chat's
-# service worker at /copilot/sw.js (in scope for the SPA; see chat/service_worker.py)
+# service worker at /lumen/sw.js (in scope for the SPA; see chat/service_worker.py)
 page_renderer = [
     "lumen_assistant.api.oauth_wellknown_renderer.WellKnownRenderer",
     "lumen_assistant.chat.service_worker.LumenChatServiceWorker",
@@ -288,8 +292,8 @@ before_request = ["lumen_assistant.api.oauth_cors.set_cors_for_oauth_endpoints"]
 # ---------------
 
 standard_roles = [
-    {"role": "Assistant User", "role_color": "#3498db"},
-    {"role": "Assistant Admin", "role_color": "#e74c3c"},
+    {"role": "Lumen User", "role_color": "#3498db"},
+    {"role": "Lumen Admin", "role_color": "#e74c3c"},
 ]
 
 # Boot
@@ -313,12 +317,12 @@ after_migrate = [
 # --------
 
 fixtures = [
-    {"doctype": "Custom Field", "filters": {"dt": "User", "fieldname": ["in", ["assistant_enabled"]]}},
+    {"doctype": "Custom Field", "filters": {"dt": "User", "fieldname": ["in", ["lumen_enabled"]]}},
     {
         "doctype": "Custom Field",
         "filters": {"dt": "File", "fieldname": ["in", ["lumen_pending_chat_attachment"]]},
     },
-    {"doctype": "Role", "filters": {"role_name": ["in", ["Assistant User", "Assistant Admin"]]}},
+    {"doctype": "Role", "filters": {"role_name": ["in", ["Lumen User", "Lumen Admin"]]}},
     # System prompt templates - these are installed via after_migrate hook
     # because they require special handling for child table data (arguments)
 ]
@@ -348,7 +352,7 @@ assistant_tool_configs = {
 # gate at request time via `lumen_assistant.chat.gate.is_chat_enabled()`:
 #
 #   - Widget JS: the launcher mounts nothing when the gate is off
-#   - SPA `/copilot` controller: returns 404 when off
+#   - SPA `/lumen` controller: returns 404 when off
 #   - `add_to_apps_screen`: `has_permission` (can_use_lumen) returns False
 #   - `doc_events` dispatcher: early-returns when off
 #   - `scheduler_events`: handlers early-return when off
@@ -405,7 +409,9 @@ def _widget_asset(path: str) -> str:
 
 # The widget ships its own stylesheet inside its Shadow DOM, so the Desk
 # loads no widget CSS.
-app_include_css = []
+app_include_css = [
+    "/assets/lumen_assistant/css/lumen_desk.css",
+]
 
 # The widget itself is a hashed Vite build; `widget_loader.js` imports it from
 # the entry that `extend_bootinfo` reads out of the build manifest.
@@ -424,17 +430,17 @@ app_include_js = [
     _widget_asset("/assets/lumen_assistant/chat/widget/widget_loader.js"),
 ]
 
-# SPA route — always registered. `www/copilot.py` returns 404 when the gate
+# SPA route — always registered. `www/lumen.py` returns 404 when the gate
 # is off so the route exists but is inert.
 website_route_rules = [
-    {"from_route": "/copilot/<path:app_path>", "to_route": "copilot"},
+    {"from_route": "/lumen/<path:app_path>", "to_route": "lumen"},
 ]
 
 # Apps-screen entry. `can_use_lumen` enforces the chat gate at request time.
 add_to_apps_screen = [
     {
         "name": "Lumen",
-        "logo": "/assets/lumen_assistant/images/LUMEN_mark.svg",
+        "logo": "/assets/lumen_assistant/images/lumen-icon.png",
         "title": "Lumen",
         "route": "/desk/lumen-settings",
         "has_permission": "lumen_assistant.chat.api.settings.access.can_use_lumen",

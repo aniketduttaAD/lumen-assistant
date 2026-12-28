@@ -506,7 +506,7 @@ export const useChatStore = defineStore("chat", () => {
 		if (orphans.length === 1) {
 			const knownIds = new Set(prevMessages.map((m) => m.message_id).filter(Boolean));
 			const lastRow = serverMessages[serverMessages.length - 1];
-			// A failed or stopped turn that AR never named is persisted without a
+			// A failed or stopped turn that Lumen Chat never named is persisted without a
 			// message_id, so an id-less row has nothing to dedupe on. It is this turn's
 			// only when it directly follows the user message the live turn answers.
 			const priorRow = serverMessages[serverMessages.length - 2];
@@ -691,7 +691,7 @@ export const useChatStore = defineStore("chat", () => {
 					{
 						web_search: modes.webSearch,
 						reasoning_effort: modes.effort,
-						// Older AR servers only read the boolean.
+						// Older Lumen Chat servers only read the boolean.
 						thinking_enabled: modes.effort !== "off",
 						// A Stop names this request by the same id (streamManager.abortStream).
 						client_turn_id: assistantMessage._requestId,
@@ -760,7 +760,7 @@ export const useChatStore = defineStore("chat", () => {
 					api.chat.retryTurn(sessionId, userMessageName, {
 						web_search: modes.webSearch,
 						reasoning_effort: modes.effort,
-						// Older AR servers only read the boolean.
+						// Older Lumen Chat servers only read the boolean.
 						thinking_enabled: modes.effort !== "off",
 						client_turn_id: bubble._requestId,
 						client_type: getSurface().clientType,
@@ -821,13 +821,13 @@ export const useChatStore = defineStore("chat", () => {
 
 		try {
 			// A continuation is the same turn finishing — it has to run under the
-			// toggles the turn was sent with, not AR's absence defaults.
+			// toggles the turn was sent with, not Lumen Chat's absence defaults.
 			const modes = useComposerModesStore().modesFor(currentSessionId.value);
 			const ack = await sendWithRestartRetry(() =>
 				api.chat.continueResponse(currentSessionId.value, messageId, {
 					web_search: modes.webSearch,
 					reasoning_effort: modes.effort,
-					// Older AR servers only read the boolean.
+					// Older Lumen Chat servers only read the boolean.
 					thinking_enabled: modes.effort !== "off",
 					client_turn_id: lastMsg._requestId,
 					client_type: getSurface().clientType,
@@ -944,11 +944,11 @@ export const useChatStore = defineStore("chat", () => {
 	 * a single batched resume_interrupt call covering all of them.
 	 *
 	 * Rationale: when the model emits N parallel tool_use blocks that each
-	 * need approval, AR streams N separate `approval_required` events and the
+	 * need approval, Lumen Chat streams N separate `approval_required` events and the
 	 * UI renders N cards. Strands' resume contract requires a single resume
 	 * call carrying responses for every pending interrupt — firing one HTTP
 	 * call per card races against Strands' per-agent threading lock and also
-	 * corrupts AR Message history (orphaned tool_result blocks on follow-up
+	 * corrupts Lumen Chat Message history (orphaned tool_result blocks on follow-up
 	 * turns). Batching here keeps parallel tool calls fast for read-only
 	 * cases while making the approval flow correct.
 	 */
@@ -980,8 +980,8 @@ export const useChatStore = defineStore("chat", () => {
 		try {
 			const { call } = await import("frappe-ui");
 			// A resume continues the very turn the user approved, so it must
-			// carry that turn's toggles. Omitting them reaches AR as absence,
-			// which AR reads as "search available" — silently re-enabling web
+			// carry that turn's toggles. Omitting them reaches Lumen Chat as absence,
+			// which Lumen Chat reads as "search available" — silently re-enabling web
 			// search against a pill the user has switched off.
 			const modes = useComposerModesStore().modesFor(sessionId);
 			const payload = {
@@ -990,7 +990,7 @@ export const useChatStore = defineStore("chat", () => {
 				message_id: resumingRowId,
 				web_search: modes.webSearch,
 				reasoning_effort: modes.effort,
-				// Older AR servers only read the boolean.
+				// Older Lumen Chat servers only read the boolean.
 				thinking_enabled: modes.effort !== "off",
 				client_turn_id: clientTurnId,
 				client_type: getSurface().clientType,
@@ -1000,7 +1000,7 @@ export const useChatStore = defineStore("chat", () => {
 			// resume skips classification, so only a concrete id is a model.
 			// Test the resolved value, not isAutoModeSelected: that flag reads
 			// selectedModel, while currentModelId falls back to the tenant
-			// default, which AR is allowed to set to "auto" itself.
+			// default, which Lumen Chat is allowed to set to "auto" itself.
 			const models = useModelStore();
 			const resumeModelId = models.currentModelId;
 			if (resumeModelId && resumeModelId !== "auto") {
@@ -1108,7 +1108,7 @@ export const useChatStore = defineStore("chat", () => {
 			}
 
 			// Belt-and-suspenders: schedule a local expiry flip in case the
-			// server's ar_interrupt_event arrives while we're disconnected.
+			// server's lumen_interrupt_event arrives while we're disconnected.
 			// The server-side delete + emit is the primary path; this is a
 			// safety net for the disconnect race.
 			// Cancel any prior timer; schedule a new one scoped to this session
@@ -1152,7 +1152,7 @@ export const useChatStore = defineStore("chat", () => {
 	}
 
 	function handleContextSummarized() {
-		// AR only fires this for a turn that actually summarized. This guard is
+		// Lumen Chat only fires this for a turn that actually summarized. This guard is
 		// the second layer: a socket reconnect or a second tab can replay the
 		// event, and two dividers in a row say nothing the first didn't.
 		const last = messages.value[messages.value.length - 1];

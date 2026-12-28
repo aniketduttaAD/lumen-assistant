@@ -77,7 +77,7 @@ describe("chatStore.continueMessage", () => {
 	});
 
 	it("carries the conversation's composer toggles into the continuation", async () => {
-		// A continuation that forwards nothing reaches AR as absence, and AR
+		// A continuation that forwards nothing reaches Lumen Chat as absence, and Lumen Chat
 		// reads absence as "search available" — so a turn the user marked
 		// search-off would finish with search silently back on.
 		const modes = useComposerModesStore();

@@ -1,6 +1,6 @@
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 
-export const COMPOSER_FOCUSED_CLASS = "ql-composer-focused";
+export const COMPOSER_FOCUSED_CLASS = "lumen-composer-focused";
 
 const focusRequests = ref(0);
 
@@ -35,7 +35,7 @@ export function keepComposerFocus(event) {
 /**
  * Mark the page while the chat composer has focus, so small screens can give the conversation
  * the room a phone keyboard takes: TopBar, App and InputArea collapse their chrome under
- * `html.ql-composer-focused` in a max-width media query. Desktop styles never read the class.
+ * `html.lumen-composer-focused` in a max-width media query. Desktop styles never read the class.
  *
  * iOS does not resize the layout for its keyboard; it scrolls the document to the field
  * instead, and the shell then shrinks to the visual viewport (useVisualViewportFrame). A

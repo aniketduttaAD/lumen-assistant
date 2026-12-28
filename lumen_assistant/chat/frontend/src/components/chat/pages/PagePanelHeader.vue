@@ -78,8 +78,8 @@ const emit = defineEmits(["close", "share", "pdf", "present"]);
 	gap: 12px;
 	min-height: 52px;
 	padding: 8px 10px 8px 16px;
-	border-bottom: 1px solid var(--ql-border);
-	background: var(--ql-surface);
+	border-bottom: 1px solid var(--lumen-border);
+	background: var(--lumen-surface);
 }
 .page-panel-heading {
 	display: flex;
@@ -96,14 +96,14 @@ const emit = defineEmits(["close", "share", "pdf", "present"]);
 	white-space: nowrap;
 	font-size: 15px;
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 .page-panel-version,
 .page-panel-updating {
 	flex: none;
 	font-size: 12px;
 	font-variant-numeric: tabular-nums;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 .page-panel-actions {
 	display: flex;
@@ -121,15 +121,15 @@ const emit = defineEmits(["close", "share", "pdf", "present"]);
 	min-width: 32px;
 	padding: 0 6px;
 	border: none;
-	border-radius: var(--ql-radius-sm);
+	border-radius: var(--lumen-radius-sm);
 	background: none;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 	cursor: pointer;
 	transition: background-color 0.15s ease, color 0.15s ease;
 }
 .page-panel-icon:hover {
-	background: var(--ql-subtle);
-	color: var(--ql-text);
+	background: var(--lumen-subtle);
+	color: var(--lumen-text);
 }
 .page-panel-icon svg,
 .page-panel-pdf svg, .page-panel-present svg {
@@ -148,18 +148,18 @@ const emit = defineEmits(["close", "share", "pdf", "present"]);
 	height: 32px;
 	margin: 0 4px 0 6px;
 	padding: 0 12px 0 10px;
-	border: 1px solid var(--ql-border);
-	border-radius: var(--ql-radius-md);
-	background: var(--ql-surface);
-	color: var(--ql-text);
+	border: 1px solid var(--lumen-border);
+	border-radius: var(--lumen-radius-md);
+	background: var(--lumen-surface);
+	color: var(--lumen-text);
 	font-size: 13px;
 	font-weight: 500;
 	cursor: pointer;
 	transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 .page-panel-pdf:hover:not(:disabled), .page-panel-present:hover:not(:disabled) {
-	border-color: var(--ql-border-hover);
-	background: var(--ql-subtle);
+	border-color: var(--lumen-border-hover);
+	background: var(--lumen-subtle);
 }
 .page-panel-pdf:disabled, .page-panel-present:disabled {
 	opacity: 0.5;
@@ -167,7 +167,7 @@ const emit = defineEmits(["close", "share", "pdf", "present"]);
 }
 .page-panel-icon:focus-visible,
 .page-panel-pdf:focus-visible, .page-panel-present:focus-visible {
-	outline: 2px solid var(--ql-accent);
+	outline: 2px solid var(--lumen-accent);
 	outline-offset: 1px;
 }
 .page-panel-back {

@@ -13,7 +13,7 @@ import ComposerPlusMenu from "../ComposerPlusMenu.vue";
 import ThinkingLevelMenu from "../ThinkingLevelMenu.vue";
 import InputToolbar from "../InputToolbar.vue";
 
-const PLUS_TRIGGER = 'button[aria-label="Attach or toggle composer modes"]';
+const PLUS_TRIGGER = 'button[aria-label="Composer options"]';
 
 const PlusHarness = defineComponent({
 	components: { ComposerPlusMenu, InputToolbar },

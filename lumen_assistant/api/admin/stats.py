@@ -19,7 +19,7 @@ def get_usage_statistics() -> dict:
             f"with roles: {frappe.get_roles(frappe.session.user)}"
         )
 
-    frappe.only_for(["System Manager", "Assistant Admin"])
+    frappe.only_for(["System Manager", "Lumen Admin"])
 
     try:
         api_logger.info(f"Usage statistics requested by user: {frappe.session.user}")

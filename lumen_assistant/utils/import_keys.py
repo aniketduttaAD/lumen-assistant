@@ -29,7 +29,8 @@ model. Nothing here shows a user a record they can't read.
 """
 
 import re
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from collections.abc import Iterable
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -83,7 +84,7 @@ def normalise(value: Any) -> str:
     return text
 
 
-def distinct_keys(values: Iterable[Any]) -> List[str]:
+def distinct_keys(values: Iterable[Any]) -> list[str]:
     """The non-empty IDs of ``values``, each once, in order."""
     seen, out = set(), []
     for value in values:
@@ -94,7 +95,7 @@ def distinct_keys(values: Iterable[Any]) -> List[str]:
     return out
 
 
-def _chunks(items: List[Any], size: int = CHUNK):
+def _chunks(items: list[Any], size: int = CHUNK):
     for start in range(0, len(items), size):
         yield items[start : start + size]
 
@@ -108,11 +109,11 @@ KEY_MAPS = "key_maps"
 RULE_KEYS = (SOURCE_KEY, KEY_MAPS)
 
 
-def _rules(session) -> Dict[str, Any]:
+def _rules(session) -> dict[str, Any]:
     return frappe.parse_json(session.transformation_rules or "{}") or {}
 
 
-def source_key(session) -> Optional[Dict[str, Any]]:
+def source_key(session) -> dict[str, Any] | None:
     """The column of the session's file that holds each row's old ID: ``{"position": 0, "system":
     "odoo"}``, or None when the file has none."""
     found = _rules(session).get(SOURCE_KEY)
@@ -133,18 +134,18 @@ def clear_source_key(session) -> None:
         session.transformation_rules = frappe.as_json(rules) if rules else None
 
 
-def key_maps(session) -> Dict[int, Dict[str, str]]:
+def key_maps(session) -> dict[int, dict[str, str]]:
     """The columns of the session's file whose values are old IDs of another DocType's records, to be
     translated to the record names: ``{position: {"doctype": "Customer", "system": "odoo"}}``."""
     found = _rules(session).get(KEY_MAPS)
-    out: Dict[int, Dict[str, str]] = {}
+    out: dict[int, dict[str, str]] = {}
     for position, spec in (found or {}).items() if isinstance(found, dict) else []:
         if str(position).isdigit() and isinstance(spec, dict) and spec.get("doctype") and spec.get("system"):
             out[int(position)] = {"doctype": spec["doctype"], "system": system_name(spec["system"])}
     return out
 
 
-def set_key_maps(session, entries: Dict[int, Dict[str, str]]) -> None:
+def set_key_maps(session, entries: dict[int, dict[str, str]]) -> None:
     """Keep ``entries`` as the session's old ID translations (those not in it are dropped). The session is
     saved by the caller."""
     rules = _rules(session)
@@ -158,11 +159,11 @@ def set_key_maps(session, entries: Dict[int, Dict[str, str]]) -> None:
     session.transformation_rules = frappe.as_json(rules) if rules else None
 
 
-def link_targets(target_doctype: str, column_map: Dict[str, str]) -> Dict[int, str]:
+def link_targets(target_doctype: str, column_map: dict[str, str]) -> dict[int, str]:
     """``{position: DocType}`` for each mapped column whose field links to a DocType: a field of the
     record, or of one of its child tables (``items.item_code``)."""
     meta = frappe.get_meta(target_doctype)
-    out: Dict[int, str] = {}
+    out: dict[int, str] = {}
     for position, key in column_map.items():
         if not str(position).isdigit() or not key or key == "Don't Import":
             continue
@@ -177,7 +178,7 @@ def link_targets(target_doctype: str, column_map: Dict[str, str]) -> Dict[int, s
     return out
 
 
-def systems_for(doctype: str) -> List[str]:
+def systems_for(doctype: str) -> list[str]:
     """The source systems whose old IDs of ``doctype`` the site keeps somewhere."""
     prefix = _CHOICE_KEY.format(doctype=doctype, system="")
     rows = frappe.get_all(
@@ -186,7 +187,7 @@ def systems_for(doctype: str) -> List[str]:
     return sorted(row["defkey"][len(prefix) :] for row in rows)
 
 
-def translate(session, rows: List[List[Any]]) -> List[List[Any]]:
+def translate(session, rows: list[list[Any]]) -> list[list[Any]]:
     """The file's rows (header first) with each old ID column's values replaced by the names of the
     records they stand for. An ID that is not kept stays as it is, so the check reports it. Nothing is
     written back: the rule is the session's, the names are looked up each time the rows are read."""
@@ -238,7 +239,7 @@ def translated_fields(session) -> set:
     return fields
 
 
-def suggest(session, rows: List[List[Any]], limit: int = 2000) -> List[Dict[str, Any]]:
+def suggest(session, rows: list[list[Any]], limit: int = 2000) -> list[dict[str, Any]]:
     """The mapped columns that hold old IDs the site keeps: for each column that links to a DocType with
     kept IDs and isn't translated yet, the source system in which at least 90 % of its (distinct)
     values resolve. ``rows`` is the file with its header; only its first ``limit`` rows are read."""
@@ -272,10 +273,10 @@ def suggest(session, rows: List[List[Any]], limit: int = 2000) -> List[Dict[str,
     return found
 
 
-def duplicates(rows: List[List[Any]], position: int, shown: int = 10) -> List[Dict[str, Any]]:
+def duplicates(rows: list[list[Any]], position: int, shown: int = 10) -> list[dict[str, Any]]:
     """The old IDs that more than one row of the file has: ``{"key", "rows"}`` (file row numbers, the
     header being row 1), at most ``shown`` of them."""
-    seen: Dict[str, List[int]] = {}
+    seen: dict[str, list[int]] = {}
     for number, row in enumerate(rows[1:], start=2):
         key = normalise(row[position]) if position < len(row) else ""
         if key:
@@ -286,7 +287,7 @@ def duplicates(rows: List[List[Any]], position: int, shown: int = 10) -> List[Di
 # -- where a DocType keeps its old IDs ----------------------------------------------------------
 
 
-def choice(doctype: str, system: str) -> Optional[str]:
+def choice(doctype: str, system: str) -> str | None:
     """``field:<fieldname>`` or ``key_map`` (``refused_field`` from before), or None: the key map."""
     return frappe.defaults.get_global_default(_CHOICE_KEY.format(doctype=doctype, system=system_name(system)))
 
@@ -306,13 +307,13 @@ def set_choice(doctype: str, system: str, value: str) -> None:
     frappe.defaults.set_global_default(_CHOICE_KEY.format(doctype=doctype, system=system), value)
 
 
-def systems_of(doctype: str, fieldname: str) -> List[str]:
+def systems_of(doctype: str, fieldname: str) -> list[str]:
     """The source systems whose old IDs ``doctype.fieldname`` keeps, the first one first."""
     value = frappe.defaults.get_global_default(_SYSTEMS_KEY.format(doctype=doctype, fieldname=fieldname))
     return [s for s in cstr(value).split(",") if s]
 
 
-def storage_for(doctype: str, system: str) -> Dict[str, Any]:
+def storage_for(doctype: str, system: str) -> dict[str, Any]:
     """Where ``doctype`` keeps ``system``'s old IDs: ``{"kind": "field", "fieldname": ...}`` when a
     System Manager chose a field (set_column_mapping old_id_field), else ``{"kind": "key_map"}``:
     Lumen's own table, which adds nothing to the DocType and needs nobody to choose it."""
@@ -338,10 +339,10 @@ def field_value(doctype: str, system: str, key: str) -> str:
 # -- finding a field that already holds the IDs -------------------------------------------------
 
 
-def _candidate_fields(doctype: str) -> List[Tuple[str, str, bool]]:
+def _candidate_fields(doctype: str) -> list[tuple[str, str, bool]]:
     """``(fieldname, label, standard)`` for each field of ``doctype`` that may hold old IDs."""
     meta = frappe.get_meta(doctype)
-    found: Dict[str, Tuple[str, str, bool]] = {}
+    found: dict[str, tuple[str, str, bool]] = {}
     for fieldname in STANDARD_FIELDS.get(doctype, ()):
         df = meta.get_field(fieldname)
         if df:
@@ -362,7 +363,7 @@ def _candidate_fields(doctype: str) -> List[Tuple[str, str, bool]]:
     return list(found.values())
 
 
-def looks_like_id(fieldname: str, label: Optional[str] = None) -> bool:
+def looks_like_id(fieldname: str, label: str | None = None) -> bool:
     """Whether a field's name or label says it may hold another system's ID (id, code, legacy ...),
     or it is the field Lumen adds for the purpose."""
     if fieldname == FIELD_NAME:
@@ -370,7 +371,7 @@ def looks_like_id(fieldname: str, label: Optional[str] = None) -> bool:
     return bool(set(re.split(r"[^a-z0-9]+", f"{fieldname} {label or ''}".lower())) & _WORDS)
 
 
-def find_fields(doctype: str, values: Iterable[Any]) -> List[Dict[str, Any]]:
+def find_fields(doctype: str, values: Iterable[Any]) -> list[dict[str, Any]]:
     """The fields of ``doctype`` that already hold the file's IDs, best first: for each, how many of
     the file's distinct IDs it holds (``matched`` of ``total``), whether a value sits on more than
     one record (``ambiguous``), and whether it is a standard field. A field is listed when it holds
@@ -397,9 +398,9 @@ def find_fields(doctype: str, values: Iterable[Any]) -> List[Dict[str, Any]]:
     return sorted(found, key=lambda f: (-f["matched"], f["standard"]))
 
 
-def _count_matches(doctype: str, fieldname: str, keys: List[str]) -> Tuple[int, bool]:
+def _count_matches(doctype: str, fieldname: str, keys: list[str]) -> tuple[int, bool]:
     """How many of ``keys`` ``doctype.fieldname`` holds, and whether one of them is on two records."""
-    held: Dict[str, int] = {}
+    held: dict[str, int] = {}
     # Only the records the user can read count, as in _from_field: a count over the others would
     # tell them which IDs exist on records they can't see.
     try:
@@ -418,8 +419,8 @@ def _count_matches(doctype: str, fieldname: str, keys: List[str]) -> Tuple[int, 
 
 
 def resolve(
-    doctype: str, system: str, keys: Iterable[Any], user: Optional[str] = None
-) -> Dict[str, Optional[str]]:
+    doctype: str, system: str, keys: Iterable[Any], user: str | None = None
+) -> dict[str, str | None]:
     """``{key: record name or None}`` for each old ID: through the field when ``doctype`` keeps its
     IDs in one, else through the key map. A record ``user`` can't read counts as not found, and
     its name is never returned."""
@@ -436,9 +437,9 @@ def resolve(
     return {key: found.get(key) for key in keys}
 
 
-def _from_field(doctype: str, system: str, fieldname: str, keys: List[str], user: str) -> Dict[str, str]:
+def _from_field(doctype: str, system: str, fieldname: str, keys: list[str], user: str) -> dict[str, str]:
     stored = {field_value(doctype, system, key).casefold(): key for key in keys}
-    found: Dict[str, str] = {}
+    found: dict[str, str] = {}
     for chunk in _chunks([field_value(doctype, system, key) for key in keys]):
         try:
             rows = frappe.get_list(
@@ -457,8 +458,8 @@ def _from_field(doctype: str, system: str, fieldname: str, keys: List[str], user
     return found
 
 
-def _from_map(doctype: str, system: str, keys: List[str], user: str) -> Dict[str, str]:
-    rows: List[Dict[str, Any]] = []
+def _from_map(doctype: str, system: str, keys: list[str], user: str) -> dict[str, str]:
+    rows: list[dict[str, Any]] = []
     for chunk in _chunks(keys):
         rows += frappe.get_all(
             KEY_MAP,
@@ -473,7 +474,7 @@ def _from_map(doctype: str, system: str, keys: List[str], user: str) -> Dict[str
     return {row["source_key"]: row["target_name"] for row in rows if row["target_name"] in visible}
 
 
-def _visible(doctype: str, names: List[str], user: str) -> set:
+def _visible(doctype: str, names: list[str], user: str) -> set:
     """Which of the records ``names`` of ``doctype`` exist and ``user`` may read."""
     seen = set()
     for chunk in _chunks(sorted(set(names))):
@@ -492,14 +493,14 @@ def _visible(doctype: str, names: List[str], user: str) -> set:
 
 
 def record_pairs(
-    session_name: Optional[str], doctype: str, system: str, pairs: Iterable[Tuple[Any, str]]
-) -> Dict[str, List[str]]:
+    session_name: str | None, doctype: str, system: str, pairs: Iterable[tuple[Any, str]]
+) -> dict[str, list[str]]:
     """Keep the old ID of each ``(old ID, record name)`` where ``doctype`` keeps them: in its field,
     or as a key-map row. Running it again for the same pairs adds nothing. Returns ``{"written": [...],
     "conflicts": [...]}``: a conflict is an old ID that already names another record that still
     exists, which is never overwritten; one naming a record that is gone is overwritten."""
     storage = storage_for(doctype, system)
-    out: Dict[str, List[str]] = {"written": [], "conflicts": []}
+    out: dict[str, list[str]] = {"written": [], "conflicts": []}
     if not storage:
         return out
     pairs = [(normalise(key), name) for key, name in pairs if normalise(key) and name]
@@ -553,7 +554,7 @@ def _write_map(session_name, doctype: str, system: str, pairs, out) -> None:
         out["written"].append(key)
 
 
-def record(session, data_import: str) -> Dict[str, Any]:
+def record(session, data_import: str) -> dict[str, Any]:
     """After a Data Import of ``session`` ended: keep the old ID of every record it created, from the
     key column of the file it imported. Rows that failed or were left out have no record, so get
     nothing; a record spread over several rows takes the first non-empty key. Run again for the same
@@ -569,7 +570,7 @@ def record(session, data_import: str) -> Dict[str, Any]:
 
     rows = import_failures._import_file_rows(data_import)
     position = int(kept["position"])
-    pairs: List[Tuple[str, str]] = []
+    pairs: list[tuple[str, str]] = []
     for log in frappe.get_all(
         "Data Import Log",
         filters={"data_import": data_import, "success": 1},

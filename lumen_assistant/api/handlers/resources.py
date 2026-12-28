@@ -12,7 +12,7 @@ Handles resources/list and resources/read requests backed by the settings store.
 """
 
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -45,7 +45,7 @@ class SkillManager:
         "modified",
     )
 
-    def get_user_accessible_skills(self, user: str = None) -> List[Dict[str, Any]]:
+    def get_user_accessible_skills(self, user: str = None) -> list[dict[str, Any]]:
         """
         Return all skills accessible to ``user``. A skill is accessible when:
 
@@ -61,7 +61,7 @@ class SkillManager:
         user_roles = set(frappe.get_roles(user))
         installed = set(frappe.get_installed_apps())
 
-        deduped: List[Dict[str, Any]] = []
+        deduped: list[dict[str, Any]] = []
         seen_ids = set()
         for raw in settings_store.get_skills().values():
             s = frappe._dict(raw)
@@ -86,7 +86,7 @@ class SkillManager:
             deduped.append(s)
         return deduped
 
-    def get_skill_as_resource(self, skill_info: Dict) -> Dict[str, Any]:
+    def get_skill_as_resource(self, skill_info: dict) -> dict[str, Any]:
         """Convert a skill row to an MCP resource descriptor."""
         return {
             "uri": f"{_SKILL_URI_PREFIX}{skill_info['skill_id']}",
@@ -95,7 +95,7 @@ class SkillManager:
             "mimeType": "text/markdown",
         }
 
-    def read_skill_content(self, skill_id: str) -> Optional[str]:
+    def read_skill_content(self, skill_id: str) -> str | None:
         """
         Return a skill's markdown content. Published skills are readable per
         the standard permission model; Drafts are readable only by the owner.
@@ -124,7 +124,7 @@ class SkillManager:
 
         return skill.get("content") or ""
 
-    def get_accessible_skill(self, skill_id: str) -> Optional[Dict[str, Any]]:
+    def get_accessible_skill(self, skill_id: str) -> dict[str, Any] | None:
         """
         Return a Published skill row, including ``content``, when the session user may read it.
         """
@@ -135,7 +135,7 @@ class SkillManager:
                 return row
         return None
 
-    def get_skill_by_tool(self, tool_name: str, user: str = None) -> Optional[Dict[str, Any]]:
+    def get_skill_by_tool(self, tool_name: str, user: str = None) -> dict[str, Any] | None:
         """
         Find the Published skill linked to ``tool_name`` that ``user`` can see.
         """
@@ -177,7 +177,7 @@ class SkillManager:
             frappe.logger("skill_manager").warning(f"Failed to increment usage for {skill_name}: {e}")
 
     @staticmethod
-    def _sort_by_precedence(skills: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    def _sort_by_precedence(skills: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """
         Order skills so that competing entries for the same tool resolve the same
         way every time: app-shipped ``is_system`` skills first, then the most
@@ -215,7 +215,7 @@ class SkillManager:
 
         return False
 
-    def get_tool_skill_map(self, user: str = None) -> Dict[str, Dict[str, str]]:
+    def get_tool_skill_map(self, user: str = None) -> dict[str, dict[str, str]]:
         """
         Map of ``tool_name -> {description, skill_id}`` for Published Tool-Usage
         skills accessible to ``user``. Drives token-optimization in replace mode.
@@ -235,7 +235,7 @@ class SkillManager:
             if s.get("status") == "Published" and s.get("skill_type") == "Tool Usage" and s.get("linked_tool")
         ]
 
-        tool_map: Dict[str, Dict[str, str]] = {}
+        tool_map: dict[str, dict[str, str]] = {}
         for s in self._sort_by_precedence(skills):
             if s["linked_tool"] not in tool_map:
                 tool_map[s["linked_tool"]] = {"description": s["description"], "skill_id": s["skill_id"]}
@@ -247,7 +247,7 @@ def get_skill_manager() -> SkillManager:
     return SkillManager()
 
 
-def handle_resources_list(request_id: Optional[Any] = None) -> Dict[str, Any]:
+def handle_resources_list(request_id: Any | None = None) -> dict[str, Any]:
     """Handle resources/list request - return available skill resources."""
     try:
         from lumen_assistant.mcp.skill_audience import visible_to_caller
@@ -266,7 +266,7 @@ def handle_resources_list(request_id: Optional[Any] = None) -> Dict[str, Any]:
         return {"resources": []}
 
 
-def handle_resources_read(params: Dict[str, Any], request_id: Optional[Any] = None) -> Dict[str, Any]:
+def handle_resources_read(params: dict[str, Any], request_id: Any | None = None) -> dict[str, Any]:
     """Handle resources/read request - return skill content by URI."""
     uri = params.get("uri", "")
 

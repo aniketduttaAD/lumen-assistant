@@ -53,7 +53,7 @@
 						:title="__('More options for {0}', [row.item.title])"
 						@click.stop="toggleMenu(row.item.id)"
 					>
-						⋯
+						<VectorIcon name="more-horizontal" :size="16" />
 					</button>
 					<div v-if="openMenuId === row.item.id" class="ny-menu" role="menu" @click.stop>
 						<button type="button" class="ny-menu-item" role="menuitem" @click="hide(row)">
@@ -69,6 +69,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { __ } from "@/utils/i18n";
+import VectorIcon from "@/components/common/VectorIcon.vue";
 
 const NOTE_LIFETIME_MS = 6000;
 
@@ -198,51 +199,51 @@ onBeforeUnmount(() => {
 <style scoped>
 .ny { width: 100%; }
 .ny-heading {
-	margin: 0 0 var(--ql-space-2);
-	font-size: var(--ql-label-size);
+	margin: 0 0 var(--lumen-space-2);
+	font-size: var(--lumen-label-size);
 	font-weight: 600;
-	letter-spacing: var(--ql-label-tracking);
+	letter-spacing: var(--lumen-label-tracking);
 	text-transform: uppercase;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
-.ny-empty { margin: 0; font-size: 13px; color: var(--ql-text-muted); }
-.ny-items { display: grid; gap: var(--ql-space-2); margin: 0; padding: 0; list-style: none; }
-.ny--cards .ny-items { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--ql-space-3); }
+.ny-empty { margin: 0; font-size: 13px; color: var(--lumen-text-muted); }
+.ny-items { display: grid; gap: var(--lumen-space-2); margin: 0; padding: 0; list-style: none; }
+.ny--cards .ny-items { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--lumen-space-3); }
 .ny-item {
 	position: relative; display: flex; align-items: stretch;
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border);
-	border-radius: var(--ql-radius-xl);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
+	border-radius: var(--lumen-radius-xl);
 	transition: border-color 0.15s ease;
 }
-.ny-item:hover { border-color: var(--ql-border-hover); }
-.ny--list .ny-item { border-radius: var(--ql-radius-lg); }
+.ny-item:hover { border-color: var(--lumen-border-hover); }
+.ny--list .ny-item { border-radius: var(--lumen-radius-lg); }
 .ny-main {
-	display: flex; flex-direction: column; gap: var(--ql-space-2); flex: 1; min-width: 0;
-	min-height: 44px; padding: var(--ql-space-3) var(--ql-space-4);
+	display: flex; flex-direction: column; gap: var(--lumen-space-2); flex: 1; min-width: 0;
+	min-height: 44px; padding: var(--lumen-space-3) var(--lumen-space-4);
 	background: transparent; border: none; border-radius: inherit;
-	font-family: var(--ql-font-sans); text-align: left; color: var(--ql-text); cursor: pointer;
+	font-family: var(--lumen-font-sans); text-align: left; color: var(--lumen-text); cursor: pointer;
 }
-.ny--list .ny-main { flex-direction: row; align-items: flex-start; gap: var(--ql-space-3); padding: var(--ql-space-2) var(--ql-space-3); }
-.ny-source { display: flex; align-items: center; gap: var(--ql-space-2); }
+.ny--list .ny-main { flex-direction: row; align-items: flex-start; gap: var(--lumen-space-3); padding: var(--lumen-space-2) var(--lumen-space-3); }
+.ny-source { display: flex; align-items: center; gap: var(--lumen-space-2); }
 .ny--list .ny-source { padding-top: 6px; }
-.ny-source-label { font-size: 11px; font-weight: 500; color: var(--ql-text-muted); }
-.ny-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ql-text-muted); flex: none; }
-.ny-item--danger .ny-dot { background: var(--ql-danger); }
-.ny-item--warning .ny-dot { background: var(--ql-warning); }
-.ny-body { display: flex; flex-direction: column; gap: var(--ql-space-1); min-width: 0; }
-.ny-headline { display: flex; align-items: baseline; gap: var(--ql-space-2); }
-.ny-count { font-family: var(--ql-font-display); font-size: 28px; line-height: 1.1; font-weight: 500; }
+.ny-source-label { font-size: 11px; font-weight: 500; color: var(--lumen-text-muted); }
+.ny-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lumen-text-muted); flex: none; }
+.ny-item--danger .ny-dot { background: var(--lumen-danger); }
+.ny-item--warning .ny-dot { background: var(--lumen-warning); }
+.ny-body { display: flex; flex-direction: column; gap: var(--lumen-space-1); min-width: 0; }
+.ny-headline { display: flex; align-items: baseline; gap: var(--lumen-space-2); }
+.ny-count { font-family: var(--lumen-font-display); font-size: 28px; line-height: 1.1; font-weight: 500; }
 .ny-title { font-size: 14px; font-weight: 500; }
-.ny--list .ny-count { font-family: var(--ql-font-sans); font-size: 14px; font-weight: 700; }
+.ny--list .ny-count { font-family: var(--lumen-font-sans); font-size: 14px; font-weight: 700; }
 .ny-detail {
-	font-size: 12px; color: var(--ql-text-secondary); overflow: hidden;
+	font-size: 12px; color: var(--lumen-text-secondary); overflow: hidden;
 	display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
 }
-.ny-ask { font-size: 12px; font-weight: 600; color: var(--ql-accent); }
-.ny-main:hover .ny-ask { color: var(--ql-accent-hover); }
+.ny-ask { font-size: 12px; font-weight: 600; color: var(--lumen-accent); }
+.ny-main:hover .ny-ask { color: var(--lumen-accent-hover); }
 .ny-main:focus-visible, .ny-icon-btn:focus-visible, .ny-menu-item:focus-visible {
-	outline: 2px solid var(--ql-accent); outline-offset: -2px;
+	outline: 2px solid var(--lumen-accent); outline-offset: -2px;
 }
 /* Both icon buttons sit in the card's top-right corner, level with the source label; the visible
    glyph is small but the 44px box is the hit area. The card's text reserves room for them. */
@@ -250,10 +251,10 @@ onBeforeUnmount(() => {
 	position: absolute; top: 0; inset-inline-end: 0; z-index: 1;
 	display: flex; align-items: center; justify-content: center;
 	width: 44px; height: 44px; padding: 0;
-	background: transparent; border: none; border-radius: var(--ql-radius-lg);
-	font-size: 13px; color: var(--ql-text-muted); cursor: pointer;
+	background: transparent; border: none; border-radius: var(--lumen-radius-lg);
+	font-size: 13px; color: var(--lumen-text-muted); cursor: pointer;
 }
-.ny-icon-btn:hover { color: var(--ql-text); background: var(--ql-subtle); }
+.ny-icon-btn:hover { color: var(--lumen-text); background: var(--lumen-subtle); }
 .ny-dismiss { inset-inline-end: 44px; }
 .ny-options { font-size: 18px; line-height: 1; }
 /* Cards reserve the corner on the source row; list rows reserve it on the whole row instead. */
@@ -262,27 +263,27 @@ onBeforeUnmount(() => {
 .ny--list .ny-main { padding-inline-end: 44px; }
 .ny--list .ny-item--dismissible .ny-main { padding-inline-end: 88px; }
 .ny-menu {
-	position: absolute; top: 40px; inset-inline-end: var(--ql-space-1); z-index: 10;
-	min-width: min(200px, calc(100% - var(--ql-space-2))); padding: var(--ql-space-1);
-	background: var(--ql-surface); border: 1px solid var(--ql-border);
-	border-radius: var(--ql-radius-lg); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+	position: absolute; top: 40px; inset-inline-end: var(--lumen-space-1); z-index: 10;
+	min-width: min(200px, calc(100% - var(--lumen-space-2))); padding: var(--lumen-space-1);
+	background: var(--lumen-surface); border: 1px solid var(--lumen-border);
+	border-radius: var(--lumen-radius-lg); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
 }
 .ny-menu-item {
-	display: block; width: 100%; min-height: 44px; padding: var(--ql-space-2) var(--ql-space-3);
-	background: transparent; border: none; border-radius: var(--ql-radius-md);
-	font-family: var(--ql-font-sans); font-size: 13px; text-align: start; color: var(--ql-text); cursor: pointer;
+	display: block; width: 100%; min-height: 44px; padding: var(--lumen-space-2) var(--lumen-space-3);
+	background: transparent; border: none; border-radius: var(--lumen-radius-md);
+	font-family: var(--lumen-font-sans); font-size: 13px; text-align: start; color: var(--lumen-text); cursor: pointer;
 }
-.ny-menu-item:hover { background: var(--ql-subtle); }
+.ny-menu-item:hover { background: var(--lumen-subtle); }
 .ny-note {
 	display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0;
-	min-height: 44px; padding: var(--ql-space-2) var(--ql-space-4);
-	font-size: 13px; color: var(--ql-text-muted);
+	min-height: 44px; padding: var(--lumen-space-2) var(--lumen-space-4);
+	font-size: 13px; color: var(--lumen-text-muted);
 }
 .ny-note-link {
-	min-height: 44px; padding: 0 var(--ql-space-1); margin-inline-start: calc(-1 * var(--ql-space-1));
-	background: transparent; border: none; border-radius: var(--ql-radius-md);
-	font-family: var(--ql-font-sans); font-size: 13px; font-weight: 600; color: var(--ql-accent); cursor: pointer;
+	min-height: 44px; padding: 0 var(--lumen-space-1); margin-inline-start: calc(-1 * var(--lumen-space-1));
+	background: transparent; border: none; border-radius: var(--lumen-radius-md);
+	font-family: var(--lumen-font-sans); font-size: 13px; font-weight: 600; color: var(--lumen-accent); cursor: pointer;
 }
-.ny-note-link:hover { color: var(--ql-accent-hover); }
-.ny-note-link:focus-visible { outline: 2px solid var(--ql-accent); outline-offset: 2px; }
+.ny-note-link:hover { color: var(--lumen-accent-hover); }
+.ny-note-link:focus-visible { outline: 2px solid var(--lumen-accent); outline-offset: 2px; }
 </style>

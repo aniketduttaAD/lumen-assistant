@@ -70,8 +70,8 @@ defineProps({
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	background: color-mix(in srgb, var(--ql-accent) 14%, transparent);
-	color: var(--ql-accent);
+	background: color-mix(in srgb, var(--lumen-accent) 14%, transparent);
+	color: var(--lumen-accent);
 }
 
 .status-chip svg {
@@ -80,18 +80,18 @@ defineProps({
 }
 
 .chip-running {
-	background: color-mix(in srgb, var(--ql-warning) 16%, transparent);
-	color: var(--ql-warning);
+	background: color-mix(in srgb, var(--lumen-warning) 16%, transparent);
+	color: var(--lumen-warning);
 }
 
 .chip-stopped {
-	background: color-mix(in srgb, var(--ql-text-muted) 16%, transparent);
-	color: var(--ql-text-muted);
+	background: color-mix(in srgb, var(--lumen-text-muted) 16%, transparent);
+	color: var(--lumen-text-muted);
 }
 
 .chip-error {
-	background: color-mix(in srgb, var(--ql-danger) 16%, transparent);
-	color: var(--ql-danger);
+	background: color-mix(in srgb, var(--lumen-danger) 16%, transparent);
+	color: var(--lumen-danger);
 }
 
 .chip-spinner {

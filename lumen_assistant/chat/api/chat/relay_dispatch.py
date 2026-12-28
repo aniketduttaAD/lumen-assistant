@@ -26,7 +26,7 @@ JOB_METHOD = "lumen_assistant.chat.api.chat.relay_job.run"
 PROBE_TTL_SECONDS = 15
 FAILED_PROBE_TTL_SECONDS = 30
 
-RELAYS: dict[str, str] = {"stream": "_relay_ar_stream", "resume": "_relay_ar_interrupt_resume"}
+RELAYS: dict[str, str] = {"stream": "_relay_lumen_stream", "resume": "_relay_lumen_interrupt_resume"}
 
 _GONE_STATUSES = frozenset({JobStatus.FINISHED, JobStatus.FAILED, JobStatus.STOPPED, JobStatus.CANCELED})
 _WAITING_STATUSES = frozenset({JobStatus.QUEUED, JobStatus.DEFERRED, JobStatus.SCHEDULED})

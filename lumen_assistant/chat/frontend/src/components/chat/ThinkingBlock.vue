@@ -131,7 +131,7 @@ const duration = computed(() => {
 }
 
 .thinking-block.thinking-streaming {
-	background-color: var(--ql-accent-soft);
+	background-color: var(--lumen-accent-soft);
 }
 
 .thinking-header {
@@ -144,19 +144,19 @@ const duration = computed(() => {
 	border: none;
 	cursor: pointer;
 	text-align: left;
-	color: var(--ql-text-muted, #9ca3af);
+	color: var(--lumen-text-muted, #9ca3af);
 	transition: color 0.15s ease;
 }
 
 .thinking-header:hover {
-	color: var(--ql-text-secondary, #6b7280);
+	color: var(--lumen-text-secondary, #6b7280);
 }
 
 .thinking-icon {
 	flex-shrink: 0;
 	width: 0.875rem;
 	height: 0.875rem;
-	color: var(--ql-text-muted, #9ca3af);
+	color: var(--lumen-text-muted, #9ca3af);
 }
 
 .thinking-icon svg {
@@ -180,7 +180,7 @@ const duration = computed(() => {
 .thinking-summary {
 	flex: 1;
 	font-size: 0.8125rem;
-	color: var(--ql-text-muted, #9ca3af);
+	color: var(--lumen-text-muted, #9ca3af);
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -192,7 +192,7 @@ const duration = computed(() => {
 
 .thinking-summary :deep(code) {
 	padding: 0 0.25rem;
-	background-color: var(--ql-subtle);
+	background-color: var(--lumen-subtle);
 	border-radius: 0.1875rem;
 	font-size: 0.9em;
 	font-family: "SF Mono", "Monaco", "Cascadia Code", monospace;
@@ -200,13 +200,13 @@ const duration = computed(() => {
 
 .thinking-streaming .thinking-summary {
 	font-style: italic;
-	color: var(--ql-text-secondary, #6b7280);
+	color: var(--lumen-text-secondary, #6b7280);
 }
 
 .thinking-duration {
 	flex-shrink: 0;
 	font-size: 0.6875rem;
-	color: var(--ql-text-muted, #9ca3af);
+	color: var(--lumen-text-muted, #9ca3af);
 	opacity: 0.7;
 }
 
@@ -214,7 +214,7 @@ const duration = computed(() => {
 	flex-shrink: 0;
 	width: 0.75rem;
 	height: 0.75rem;
-	color: var(--ql-text-muted, #9ca3af);
+	color: var(--lumen-text-muted, #9ca3af);
 	transition: transform 0.2s ease;
 	opacity: 0.6;
 }
@@ -225,7 +225,7 @@ const duration = computed(() => {
 
 .thinking-content {
 	padding: 0.375rem 0.25rem 0.5rem 1.5rem;
-	border-left: 2px solid var(--ql-border, rgba(156, 163, 175, 0.2));
+	border-left: 2px solid var(--lumen-border, rgba(156, 163, 175, 0.2));
 	margin-left: 0.4375rem;
 	max-height: 24rem;
 	overflow-y: auto;
@@ -235,7 +235,7 @@ const duration = computed(() => {
 .thinking-text {
 	font-size: 0.8125rem;
 	line-height: 1.6;
-	color: var(--ql-text-muted, #9ca3af);
+	color: var(--lumen-text-muted, #9ca3af);
 	word-break: break-word;
 }
 
@@ -294,7 +294,7 @@ const duration = computed(() => {
 .thinking-text :deep(blockquote) {
 	margin: 0.5rem 0;
 	padding-left: 0.75rem;
-	border-left: 2px solid var(--ql-text-muted, #9ca3af);
+	border-left: 2px solid var(--lumen-text-muted, #9ca3af);
 	opacity: 0.85;
 }
 </style>

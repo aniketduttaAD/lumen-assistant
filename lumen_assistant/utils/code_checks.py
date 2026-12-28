@@ -18,8 +18,9 @@
 """
 
 import re
+from collections.abc import Iterable
 from html.parser import HTMLParser
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -114,7 +115,7 @@ FRAPPE_NAME = re.compile(r"\bfrappe((?:\.[A-Za-z_]\w*)+)")
 JINJA_TAG = re.compile(r"{%.*?%}|{{.*?}}|{#.*?#}", re.S)
 
 
-def _payloads(tool_name: str, args: Dict[str, Any]) -> Iterable[Tuple[str, Dict[str, Any], Optional[str]]]:
+def _payloads(tool_name: str, args: dict[str, Any]) -> Iterable[tuple[str, dict[str, Any], str | None]]:
     """(doctype, data, stored name) for each record a write tool call writes."""
     if not isinstance(args, dict):
         return
@@ -129,7 +130,7 @@ def _payloads(tool_name: str, args: Dict[str, Any]) -> Iterable[Tuple[str, Dict[
                 yield doctype, rec, None
 
 
-def _value(doctype: str, data: dict, name: Optional[str], field: str) -> Any:
+def _value(doctype: str, data: dict, name: str | None, field: str) -> Any:
     if field in data:
         return data[field]
     if name and isinstance(name, str):
@@ -147,7 +148,7 @@ def _line(text: str, pos: int) -> int:
 # ── Python ───────────────────────────────────────────────────────────────────
 
 
-def python_errors(code: str, label: str, mode: str = "exec") -> List[str]:
+def python_errors(code: str, label: str, mode: str = "exec") -> list[str]:
     try:
         compile(code, label, mode)
         return []
@@ -158,7 +159,7 @@ def python_errors(code: str, label: str, mode: str = "exec") -> List[str]:
 # ── Jinja ────────────────────────────────────────────────────────────────────
 
 
-def jinja_errors(source: str, label: str) -> List[str]:
+def jinja_errors(source: str, label: str) -> list[str]:
     from jinja2 import TemplateSyntaxError
 
     try:
@@ -168,7 +169,7 @@ def jinja_errors(source: str, label: str) -> List[str]:
         return [_("{0} line {1}: {2}").format(label, e.lineno, e.message)]
 
 
-def render_errors(source: str, doctype: Optional[str], label: str) -> List[str]:
+def render_errors(source: str, doctype: str | None, label: str) -> list[str]:
     """Render against the latest record the user can read, then roll back whatever it did."""
     if not doctype or not frappe.db.exists("DocType", doctype):
         return []
@@ -194,8 +195,8 @@ def render_errors(source: str, doctype: Optional[str], label: str) -> List[str]:
 class _TagBalance(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.stack: List[Tuple[str, int]] = []
-        self.problems: List[str] = []
+        self.stack: list[tuple[str, int]] = []
+        self.problems: list[str] = []
 
     def handle_starttag(self, tag, attrs):
         if tag not in VOID_TAGS:
@@ -216,7 +217,7 @@ class _TagBalance(HTMLParser):
             self.problems.append(_("line {0}: <{1}> is never closed").format(line, open_tag))
 
 
-def html_warnings(html: str, label: str) -> List[str]:
+def html_warnings(html: str, label: str) -> list[str]:
     parser = _TagBalance()
     try:
         parser.feed(JINJA_TAG.sub("", html))
@@ -232,7 +233,7 @@ def html_warnings(html: str, label: str) -> List[str]:
 # ── JS ───────────────────────────────────────────────────────────────────────
 
 
-def js_warnings(code: str, form_doctype: Optional[str], label: str) -> List[str]:
+def js_warnings(code: str, form_doctype: str | None, label: str) -> list[str]:
     from lumen_assistant.chat.engine.app_knowledge.references import client_api
 
     try:
@@ -275,9 +276,9 @@ def js_warnings(code: str, form_doctype: Optional[str], label: str) -> List[str]
 # ── entry point ──────────────────────────────────────────────────────────────
 
 
-def check_record(doctype: str, data: dict, name: Optional[str] = None) -> Dict[str, List[str]]:
-    errors: List[str] = []
-    warnings: List[str] = []
+def check_record(doctype: str, data: dict, name: str | None = None) -> dict[str, list[str]]:
+    errors: list[str] = []
+    warnings: list[str] = []
 
     def val(field):
         return _value(doctype, data, name, field)
@@ -315,9 +316,9 @@ def check_record(doctype: str, data: dict, name: Optional[str] = None) -> Dict[s
     return {"errors": errors, "warnings": warnings}
 
 
-def check_call(tool_name: str, args: Any) -> Dict[str, List[str]]:
+def check_call(tool_name: str, args: Any) -> dict[str, list[str]]:
     """Errors and warnings for one tool call; empty lists when it writes no code."""
-    out: Dict[str, List[str]] = {"errors": [], "warnings": []}
+    out: dict[str, list[str]] = {"errors": [], "warnings": []}
     try:
         if tool_name == "run_python_code" and isinstance(args, dict) and isinstance(args.get("code"), str):
             out["errors"] += python_errors(args["code"], "code")

@@ -12,6 +12,9 @@ describe("launcher view", () => {
 		const view = createLauncherView(document);
 		expect(document.querySelector(".lumen-mark")).toBeNull();
 		expect(view.host.shadowRoot.querySelector(".lumen-toggle-btn .lumen-mark")).not.toBeNull();
+		expect(view.host.shadowRoot.querySelector(".lumen-mark").getAttribute("src")).toBe(
+			"/assets/lumen_assistant/images/lumen-animated.svg"
+		);
 	});
 
 	it("mirrors open state, attention and the spotlight dot onto the markup", () => {
@@ -127,7 +130,8 @@ describe("tooltips about the page, in a user's first days", () => {
 	it("a new user on a record gets one message about it, then quiet", () => {
 		const view = createLauncherView(document);
 		startTooltips(view, () => false);
-		expect(shownTexts(view)).toEqual(["💬Ask me anything about ACC-SINV-00412"]);
+		expect(shownTexts(view)).toEqual(["Ask me anything about ACC-SINV-00412"]);
+		expect(view.tooltip.querySelector(".lumen-tooltip-icon svg")).not.toBeNull();
 	});
 
 	it("after the first 7 days, or on a page with no record, the usual three messages", () => {

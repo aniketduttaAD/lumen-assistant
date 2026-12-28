@@ -40,14 +40,14 @@ _ATTR_RE = re.compile(r'(\w+)="([^"]*)"')
 # Callouts, metric trends and the template accent are drawn from the same
 # family, so a document uses one set of colours rather than three.
 _CHART_PALETTE = (
-    "#5470c6",
-    "#91cc75",
-    "#fac858",
-    "#ee6666",
-    "#73c0de",
-    "#3ba272",
-    "#fc8452",
-    "#9a60b4",
+    "#4F46E5",
+    "#0891B2",
+    "#6366F1",
+    "#0E7490",
+    "#4338CA",
+    "#64748B",
+    "#0F766E",
+    "#DC2626",
 )
 
 # Icons are SVG paths on a 16-unit grid, not text glyphs: the ★ ✓ ✕ characters
@@ -64,11 +64,11 @@ _ICON_PATHS = {
 # ``border`` is the palette colour; ``fg`` is a darker shade of it for the
 # icon, readable on the pale ``bg``.
 _CALLOUT_STYLES = {
-    "info": {"bg": "#eef1fa", "border": "#5470c6", "fg": "#3d56a8"},
-    "tip": {"bg": "#f5eff8", "border": "#9a60b4", "fg": "#7d4796"},
-    "success": {"bg": "#ecf6f0", "border": "#3ba272", "fg": "#2b7d57"},
-    "warning": {"bg": "#fef8e8", "border": "#fac858", "fg": "#a8740f"},
-    "error": {"bg": "#fdf0f0", "border": "#ee6666", "fg": "#c94141"},
+    "info": {"bg": "#EEF0F8", "border": "#4F46E5", "fg": "#4338CA"},
+    "tip": {"bg": "#ECFEFF", "border": "#0891B2", "fg": "#0E7490"},
+    "success": {"bg": "#F0FDFA", "border": "#0F766E", "fg": "#115E59"},
+    "warning": {"bg": "#FFFBEB", "border": "#B45309", "fg": "#92400E"},
+    "error": {"bg": "#FEF2F2", "border": "#DC2626", "fg": "#991B1B"},
 }
 
 # Metric trend colour and arrow. Arrows are SVG for the same reason as the icons.

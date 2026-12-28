@@ -135,7 +135,7 @@ export const useTemplateStore = defineStore("templates", () => {
 	}
 
 	/**
-	 * Hydrate templates from suggestion response (avoids a separate AR call).
+	 * Hydrate templates from suggestion response (avoids a separate Lumen Chat call).
 	 * Only populates if store is empty and not currently loading.
 	 */
 	function hydrateFromResponse(data) {

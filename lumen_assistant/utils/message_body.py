@@ -25,3 +25,13 @@ def as_html_body(text: str) -> str:
     if not _LOOKS_LIKE_HTML.search(text):
         text = html.escape(text, quote=False).replace("\n", "<br>")
     return f"<div>{text}</div>"
+
+
+def sanitized_html_body(text: str) -> str:
+    """Keep a confirmed HTML body after removing scripts and unsafe markup."""
+    text = text or ""
+    if not _LOOKS_LIKE_HTML.search(text):
+        return as_html_body(text)
+    import nh3
+
+    return f"<div>{nh3.clean(text)}</div>"

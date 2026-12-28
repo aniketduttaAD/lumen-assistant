@@ -19,7 +19,7 @@ Document Delete Tool for Core Plugin.
 Deletes existing Frappe documents.
 """
 
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _, _lt
@@ -73,7 +73,7 @@ class DocumentDelete(BaseTool):
             "required": ["doctype"],
         }
 
-    def confirmation(self, arguments: Dict[str, Any]) -> Optional[str]:
+    def confirmation(self, arguments: dict[str, Any]) -> str | None:
         """Always asks: a delete can't be undone."""
         if not isinstance(arguments, dict):
             return None
@@ -82,19 +82,22 @@ class DocumentDelete(BaseTool):
             return None
         if ("name" in arguments) == ("names" in arguments):
             return None
+        force_note = _(" This also removes linked records.") if arguments.get("force") else ""
         if "names" in arguments:
             if not (isinstance(names, list) and names):
                 return None
             shown = ", ".join(one_line(n, 40) for n in names[:3])
             more = "…" if len(names) > 3 else ""
-            return _("Delete {0} {1} records ({2}{3})? This can't be undone.").format(
-                len(names), one_line(doctype), shown, more
+            return _("Delete {0} {1} records ({2}{3})? This can't be undone.{4}").format(
+                len(names), one_line(doctype), shown, more, force_note
             )
         if not (isinstance(name, str) and name.strip()):
             return None
-        return _("Delete {0} {1}? This can't be undone.").format(one_line(doctype), one_line(name))
+        return _("Delete {0} {1}? This can't be undone.{2}").format(
+            one_line(doctype), one_line(name), force_note
+        )
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Delete one document, or several from ``names``"""
         doctype = arguments.get("doctype")
         force = arguments.get("force", False)
@@ -106,7 +109,8 @@ class DocumentDelete(BaseTool):
             }
 
         if "name" in arguments:
-            return self._delete_one(doctype, arguments["name"], force, commit=True)
+            # Stay inside the chat savepoint. The request commits after the turn succeeds.
+            return self._delete_one(doctype, arguments["name"], force, commit=False)
 
         names = arguments["names"]
         mode = arguments.get("mode", "all_or_nothing")
@@ -122,7 +126,7 @@ class DocumentDelete(BaseTool):
             mode,
         )
 
-    def _delete_one(self, doctype: str, name: str, force: bool, commit: bool) -> Dict[str, Any]:
+    def _delete_one(self, doctype: str, name: str, force: bool, commit: bool) -> dict[str, Any]:
         """Delete an existing document"""
 
         # Same guard the other document tools use: blocks deletes of code-execution and
@@ -185,7 +189,7 @@ class DocumentDelete(BaseTool):
             except frappe.LinkExistsError as link_error:
                 return {
                     "success": False,
-                    "error": f"Cannot delete {doctype} '{name}' because it is linked to other documents. Use force=true to override.",
+                    "error": f"Cannot delete {doctype} '{name}' because it is linked to other documents. Ask the user before retrying with force=true.",
                     "doctype": doctype,
                     "name": name,
                     "dependency_error": True,

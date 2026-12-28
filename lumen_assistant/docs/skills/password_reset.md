@@ -1,6 +1,6 @@
 # Password Reset
 
-Loaded by Lumen load_skill. Never handle secrets; if pasted, warn and urge rotation; point to Forgot Password / Desk reset. No existing skill covers this. User instruction: Implement the plan as specified.
+Loaded by Lumen load_skill. Never handle secrets; if pasted, warn and urge rotation; point to Forgot Password / Desk reset. No existing skill covers this.
 
 Never handle a password. Do not ask the user to paste one. Do not write a password onto a User.
 

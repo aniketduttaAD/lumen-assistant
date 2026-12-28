@@ -295,7 +295,7 @@ def restrict_my_processing(restrict: bool = True) -> dict:
 
 
 def _set_processing_restricted_flag(user: str, restricted: bool) -> None:
-    """Write the local mirror of AR's processing_restricted flag."""
+    """Write the local mirror of Lumen Chat's processing_restricted flag."""
     if not frappe.db.exists("Lumen Chat User Preferences", user):
         prefs = frappe.get_doc(
             {
@@ -346,7 +346,7 @@ _CONSENT_POLICIES = ("Opt-In", "Opt-Out")
 
 
 def _consent_policy(tenant_config: dict | None) -> str | None:
-    """The workspace's memory-consent policy, or None when AR states no known one."""
+    """The workspace's memory-consent policy, or None when Lumen Chat states no known one."""
     if not isinstance(tenant_config, dict):
         return None
     policy = tenant_config.get("default_memory_consent")

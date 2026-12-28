@@ -22,8 +22,9 @@ import inspect
 import io
 import re
 from collections import Counter
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
-from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
+from typing import Any, Optional
 
 from frappe import _
 from lxml import etree
@@ -120,18 +121,18 @@ _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]+")
 class Part:
     part: str
     count: int = 0
-    sample: List[str] = field(default_factory=list)
+    sample: list[str] = field(default_factory=list)
     by_parent: Counter = field(default_factory=Counter)
 
 
 @dataclass
 class Survey:
-    company: Optional[str]
-    parts: Dict[str, Part]
-    other_records: Dict[str, int]
+    company: str | None
+    parts: dict[str, Part]
+    other_records: dict[str, int]
 
 
-def capped(counter: Counter, limit: int = MAX_LISTED) -> Dict[str, int]:
+def capped(counter: Counter, limit: int = MAX_LISTED) -> dict[str, int]:
     """The ``limit`` biggest entries (ties in first-seen order), a blank key shown as (none). When
     more were left out, one more entry "(N more)" holds the records under them."""
     ranked = counter.most_common()
@@ -163,7 +164,7 @@ def _local(tag: Any) -> str:
     return tag.rsplit("}", 1)[-1] if isinstance(tag, str) else ""
 
 
-def _text(value: Optional[str]) -> str:
+def _text(value: str | None) -> str:
     return " ".join(_CONTROL.sub("", value or "").split())
 
 
@@ -188,7 +189,7 @@ MAX_ELEMENTS = 2_000_000
 MAX_RECORD_ELEMENTS = 100_000
 
 
-def _walk(content: bytes, company: List[str]) -> Iterator[Tuple[str, Any]]:
+def _walk(content: bytes, company: list[str]) -> Iterator[tuple[str, Any]]:
     """(tag, element) for every child of a TALLYMESSAGE, one at a time. The company name, when
     the export carries one, is appended to ``company``."""
     events = etree.iterparse(
@@ -267,16 +268,16 @@ def part_sheet(file_doc, part: str) -> Sheet:
     return sheet
 
 
-def read(file_doc, wanted: Iterable[str] = ()) -> Tuple[Survey, Dict[str, Any]]:
+def read(file_doc, wanted: Iterable[str] = ()) -> tuple[Survey, dict[str, Any]]:
     """The survey, and the sheet of each ``wanted`` part read in the same pass, so a file of up to
     the site's size limit is parsed once (#34438). A part too large to import has its FileProblem
     in place of its sheet. Raises FileProblem when the file is not a Tally masters export."""
-    company: List[str] = []
-    parts: Dict[str, Part] = {}
+    company: list[str] = []
+    parts: dict[str, Part] = {}
     other: Counter = Counter()
     rows = {part: [[column for column, _paths in COLUMNS[part]]] for part in wanted if part in COLUMNS}
-    too_large: Dict[str, FileProblem] = {}
-    group_parents: Dict[str, str] = {}
+    too_large: dict[str, FileProblem] = {}
+    group_parents: dict[str, str] = {}
     for tag, element in _walk(_content(file_doc), company):
         part = PARTS.get(tag)
         if not part:
@@ -331,7 +332,7 @@ def _at(part: str, column: str) -> int:
     return [name for name, _paths in COLUMNS[part]].index(column)
 
 
-def _add_row(rows, too_large, part: str, element, row: Optional[List[str]] = None) -> None:
+def _add_row(rows, too_large, part: str, element, row: list[str] | None = None) -> None:
     """The record as a row of ``part``'s sheet, when that part is read and not too large."""
     if part not in rows or part in too_large:
         return
@@ -347,12 +348,12 @@ def _add_row(rows, too_large, part: str, element, row: Optional[List[str]] = Non
     rows[part].append(row if row is not None else _row(part, element))
 
 
-def _route_sub_groups(rows: List[List[str]], group_parents: Dict[str, str], at: int) -> None:
+def _route_sub_groups(rows: list[list[str]], group_parents: dict[str, str], at: int) -> None:
     """A ledger in a group under Sundry Debtors or Sundry Creditors ("Local Debtors") is a party
     too: its group column says the reserved group it is under, which the ledgers preset routes
     by. The export lists every group with its parent, before or after the ledgers. Each group is
     walked up once, so a long or looping chain costs no more than the groups in it."""
-    party: Dict[str, str] = {name: name for name in PARTY_GROUPS}  # group -> its reserved group, or ""
+    party: dict[str, str] = {name: name for name in PARTY_GROUPS}  # group -> its reserved group, or ""
     for row in rows[1:]:
         group, chain, seen = row[at], [], set()
         while group and group not in party and group not in seen:
@@ -366,7 +367,7 @@ def _route_sub_groups(rows: List[List[str]], group_parents: Dict[str, str], at: 
             row[at] = found
 
 
-def _row(part: str, element) -> List[str]:
+def _row(part: str, element) -> list[str]:
     """A record as a row of its part's columns."""
     row = []
     for column, paths in COLUMNS[part]:
@@ -380,7 +381,7 @@ def _row(part: str, element) -> List[str]:
     return row
 
 
-def parts_problem(parts: List[str], found: Survey) -> Optional[str]:
+def parts_problem(parts: list[str], found: Survey) -> str | None:
     """Why these parts can't be imported from this export, or None."""
     if not parts:
         return _("Give at least one part to import: {0}.").format(", ".join(IMPORTABLE))

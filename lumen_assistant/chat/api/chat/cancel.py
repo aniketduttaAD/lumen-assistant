@@ -2,13 +2,13 @@
 # Copyright (C) 2025-2026 Aniket Dutta
 # AGPL-3.0 License
 
-"""Cooperative cancellation of in-flight AR streams.
+"""Cooperative cancellation of in-flight Lumen Chat streams.
 
 When the user clicks Stop, the SPA hits :func:`cancel_stream`, which
 records the cancellation against ``session_id``. The background relay
 in :mod:`api.chat.relay` polls :func:`is_cancelled` between SSE events
 and, on a positive hit, closes the SDK iterator (dropping the SSE
-connection to AR), persists the partial response with ``aborted=1``,
+connection to Lumen Chat), persists the partial response with ``aborted=1``,
 and emits a final ``stream_aborted`` socket event so the SPA can stop
 its activity timeout and mark the message.
 
@@ -103,7 +103,7 @@ def clear(session_id: str, *, keep_turn: str | None = None) -> None:
 
     ``keep_turn`` is the accepted request's client turn id. A flag that names
     it is a Stop pressed for this very request while it was on its way, so it
-    stays up and the relay stops the turn before it calls AR. Any other flag
+    stays up and the relay stops the turn before it calls Lumen Chat. Any other flag
     belongs to an earlier request and is dropped.
     """
     if not session_id:
@@ -121,11 +121,11 @@ def cancel_stream(session_id: str, message_id: str | None = None, client_turn_id
     Two cancellation regimes are handled here:
 
     1. **Live relay.** A relay is iterating ``stream_chat``, or is queued
-       and checks the flag before it calls AR. We flip the cancel flag;
+       and checks the flag before it calls Lumen Chat. We flip the cancel flag;
        the relay observes it and runs the proper abort handler (closes
        the SDK iterator, persists ``aborted=1``, emits ``stream_aborted``).
 
-    2. **HITL pause.** AR emitted ``approval_required`` followed by
+    2. **HITL pause.** Lumen Chat emitted ``approval_required`` followed by
        ``stream_complete interrupted=true`` — at that point the relay
        thread exited cleanly and nothing is iterating anything. The
        persisted assistant row has ``pending`` interaction blocks
@@ -141,7 +141,7 @@ def cancel_stream(session_id: str, message_id: str | None = None, client_turn_id
     keeps it, so a Stop that reaches Lumen before that request is accepted is
     not cleared by its accept (:func:`clear`).
 
-    The ``stream_cancel_requested`` ping below names AR's own id for the
+    The ``stream_cancel_requested`` ping below names Lumen Chat's own id for the
     turn when :func:`_abort_pending_interactions` found one, falling back to
     the caller's ``message_id`` only when it didn't: a caller's id can be a
     client-side UUID with no meaning to any other client watching the same
@@ -164,7 +164,7 @@ def cancel_stream(session_id: str, message_id: str | None = None, client_turn_id
         frappe.throw(_("You can only cancel your own conversation"), frappe.PermissionError)
 
     # Regime 1: signal any live relay loop to bail at its next iteration, or
-    # the relay of the request this Stop names to stop before it calls AR.
+    # the relay of the request this Stop names to stop before it calls Lumen Chat.
     mark_cancelled(session_id, client_turn_id)
 
     # Regime 2: also handle the HITL-pause case where no relay is alive.
@@ -173,11 +173,11 @@ def cancel_stream(session_id: str, message_id: str | None = None, client_turn_id
     # we do here is the only state change either path needs.
     #
     # Guarded: a local failure (DB error, retry-writer exhaustion) must not
-    # stop the AR cancel below — otherwise AR keeps the agent running and
+    # stop the Lumen Chat cancel below — otherwise Lumen Chat keeps the agent running and
     # burning tokens on a turn the user already stopped.
-    ar_message_id = None
+    lumen_message_id = None
     try:
-        ar_message_id = _abort_pending_interactions(session_id, message_id)
+        lumen_message_id = _abort_pending_interactions(session_id, message_id)
     except Exception:
         frappe.logger("lumen.chat.cancel").warning(
             f"_abort_pending_interactions failed for {session_id}", exc_info=True
@@ -191,7 +191,7 @@ def cancel_stream(session_id: str, message_id: str | None = None, client_turn_id
         {
             "event": "stream_cancel_requested",
             "session_id": session_id,
-            "message_id": ar_message_id if ar_message_id is not None else message_id,
+            "message_id": lumen_message_id if lumen_message_id is not None else message_id,
         },
     )
 
@@ -213,7 +213,7 @@ def _is_open_turn(blocks: list, aborted: int | bool | None, session_id: str, row
     is neither.
 
     A stale pending card or an unmarked ``aborted`` flag can also belong to
-    an *older* turn nobody ever settled — AR expired the pause, or a new
+    an *older* turn nobody ever settled — Lumen Chat expired the pause, or a new
     turn started without going through the SPA's abort-then-send composer.
     A new turn's prompt always lands after the previous answer, so once a
     ``user`` row newer than this candidate exists, this row is no longer
@@ -240,8 +240,8 @@ def _abort_pending_interactions(session_id: str, message_id: str | None) -> str 
     Primarily handles the case where Stop is pressed while the conversation
     is paused at an HITL approval — there is no relay loop alive to do this
     for us. The persisted blocks would otherwise render an active approval
-    card on reload, and clicking Approve there would hit AR with a stale
-    interrupt id (AR responds "These approvals were already submitted.").
+    card on reload, and clicking Approve there would hit Lumen Chat with a stale
+    interrupt id (Lumen Chat responds "These approvals were already submitted.").
     It is also the marker-writer for a Stop during a HITL resume, whose relay
     finalizer (``_persist_resume_cycle``) writes none: see
     :func:`append_abort_marker`. It is ALSO the writer that races the relay's
@@ -267,7 +267,7 @@ def _abort_pending_interactions(session_id: str, message_id: str | None) -> str 
     missing (typically just ``aborted``) on top of whatever the other writer
     already committed.
 
-    Returns the row's own ``message_id`` (AR's id for the turn) when a row
+    Returns the row's own ``message_id`` (Lumen Chat's id for the turn) when a row
     was identified, so the caller can name it correctly even when it was
     itself called with a client-side id, or none. None when no row applied,
     or the write never completed (retries exhausted; already logged).
@@ -352,7 +352,7 @@ def _abort_pending_interactions(session_id: str, message_id: str | None) -> str 
         # Emit the authoritative finalize so the SPA (if open) reconciles,
         # only after a successful write and from the state that was written
         # — never a snapshot the retry may have superseded. Named by the
-        # row's own message_id (AR's id), never the caller's — a Stop can
+        # row's own message_id (Lumen Chat's id), never the caller's — a Stop can
         # arrive naming no turn, or a client-side id another client has
         # never seen. The "not changed" branch above (bare {"aborted": 1})
         # emits nothing.

@@ -39,13 +39,13 @@ const codeWarnings = computed(() => props.block.interrupts?.[0]?.reason?.code_wa
 	margin: 0;
 	font-size: 12.5px;
 	line-height: 1.5;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 
 .note-warning {
 	padding: 6px 8px;
 	border-radius: 6px;
-	background: var(--ql-gold-soft);
-	color: var(--ql-warning);
+	background: var(--lumen-gold-soft);
+	color: var(--lumen-warning);
 }
 </style>

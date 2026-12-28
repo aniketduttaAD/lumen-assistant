@@ -9,7 +9,7 @@ own file, since the original flat module exceeded 1,600 lines):
 
 - ``messages``  — send_message, resume_interrupt, the bounded relay
                   thread pool
-- ``relay``     — _relay_ar_stream and _relay_ar_interrupt_resume
+- ``relay``     — _relay_lumen_stream and _relay_lumen_interrupt_resume
                   background-thread bodies
 - ``helpers``   — non-whitelisted internal helpers shared by both
                   paths (socket emit, Lumen Message persistence,
@@ -56,12 +56,9 @@ from lumen_assistant.chat.api.chat.messages import (
     retry_turn,
     send_message,
 )
-from lumen_assistant.chat.api.chat.usage import (
-    get_message_usage,
-)
 from lumen_assistant.chat.api.chat.relay import (
-    _relay_ar_interrupt_resume,
-    _relay_ar_stream,
+    _relay_lumen_interrupt_resume,
+    _relay_lumen_stream,
 )
 from lumen_assistant.chat.api.chat.sessions import (
     archive_all_conversations,
@@ -77,4 +74,7 @@ from lumen_assistant.chat.api.chat.sessions import (
     move_session_to_project,
     rename_session,
     search_session_messages,
+)
+from lumen_assistant.chat.api.chat.usage import (
+    get_message_usage,
 )

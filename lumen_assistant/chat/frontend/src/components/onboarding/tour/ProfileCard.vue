@@ -110,24 +110,24 @@ const emit = defineEmits(["update:jobTitle", "update:department", "update:instru
 	width: 72px;
 	height: 72px;
 	border-radius: 1rem;
-	background: var(--ql-accent-soft);
+	background: var(--lumen-accent-soft);
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 }
 
 .slide-title {
-	font-family: var(--ql-font-serif);
+	font-family: var(--lumen-font-serif);
 	font-size: 1.25rem;
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	margin: 0 0 0.5rem;
 }
 
 .slide-description {
 	font-size: 0.875rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	line-height: 1.5;
 	margin: 0 0 1rem;
 	max-width: 360px;
@@ -155,13 +155,13 @@ const emit = defineEmits(["update:jobTitle", "update:department", "update:instru
 	align-items: baseline;
 	font-size: 0.75rem;
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .profile-label-hint {
 	font-size: 0.7rem;
 	font-weight: 400;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .profile-input,
@@ -170,9 +170,9 @@ const emit = defineEmits(["update:jobTitle", "update:department", "update:instru
 	padding: 0.5rem 0.75rem;
 	font-size: 0.8125rem;
 	font-family: inherit;
-	color: var(--ql-text);
-	background: var(--ql-bg);
-	border: 1px solid var(--ql-border);
+	color: var(--lumen-text);
+	background: var(--lumen-bg);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
 	outline: none;
 	transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -180,13 +180,13 @@ const emit = defineEmits(["update:jobTitle", "update:department", "update:instru
 
 .profile-input:focus,
 .profile-textarea:focus {
-	border-color: var(--ql-accent);
-	box-shadow: 0 0 0 2px var(--ql-accent-soft);
+	border-color: var(--lumen-accent);
+	box-shadow: 0 0 0 2px var(--lumen-accent-soft);
 }
 
 .profile-input::placeholder,
 .profile-textarea::placeholder {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	opacity: 0.6;
 }
 
@@ -204,7 +204,7 @@ const emit = defineEmits(["update:jobTitle", "update:department", "update:instru
 
 .profile-error {
 	font-size: 0.75rem;
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 	margin: 0.5rem 0 0;
 	text-align: center;
 }

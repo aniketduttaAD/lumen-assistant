@@ -10,7 +10,7 @@ file, since the original flat module exceeded 1,200 lines):
 
 - ``access``         — pre-auth gate + widget-show decision (``can_use_lumen``)
 - ``capabilities``   — local feature flags
-- ``widget``         — widget settings, copilot status, user preferences,
+- ``widget``         — widget settings, lumen status, user preferences,
                        deprecated screen-extract fallback
 - ``uploads``        — message-file upload + Lumen-H11 validators
 
@@ -36,7 +36,7 @@ from lumen_assistant.chat.api.settings.uploads import (
 )
 from lumen_assistant.chat.api.settings.widget import (
     ALLOWED_PREFERENCE_FIELDS,
-    get_copilot_status,
+    get_lumen_chat_status,
     get_widget_settings,
     update_user_preference,
 )

@@ -17,7 +17,7 @@ describe("WidgetPlanStrip", () => {
 			live: true,
 			activity: { a: "Reading Sales Invoice list…", b: "Opening Customer B…" },
 		});
-		expect(w.find(".wps-status").text()).toBe("⠿ Running 2 in parallel · 0 of 2 done");
+		expect(w.find(".wps-status").text()).toContain("Running 2 in parallel · 0 of 2 done");
 		await w.find(".wps-heading").trigger("click");
 		expect(labels(w)).toEqual(["Reading Sales Invoice list…", "Opening Customer B…"]);
 	});
@@ -32,7 +32,7 @@ describe("WidgetPlanStrip", () => {
 			},
 			live: true,
 		});
-		expect(w.find(".wps-status").text()).toBe("⠿ Working through 2 steps · 0 of 2 done");
+		expect(w.find(".wps-status").text()).toContain("Working through 2 steps · 0 of 2 done");
 		await w.find(".wps-heading").trigger("click");
 		expect(w.findAll(".task-row")).toHaveLength(2);
 	});
@@ -51,7 +51,8 @@ describe("WidgetPlanStrip", () => {
 			activity: { c: "Writing…" },
 		});
 		const toggle = w.find(".wps-heading");
-		expect(toggle.text()).toBe("✓ Completed 2 of 3 steps");
+		expect(toggle.text()).toContain("Completed 2 of 3 steps");
+		expect(toggle.find("svg").exists()).toBe(true);
 		expect(toggle.attributes("aria-expanded")).toBe("false");
 		expect(w.find(".task-row").exists()).toBe(false);
 
@@ -85,7 +86,7 @@ describe("WidgetPlanStrip on a stopped turn", () => {
 			stopped: true,
 		});
 		const toggle = w.find(".wps-heading");
-		expect(toggle.text()).toBe("⊘ Stopped after 1 of 3 steps");
+		expect(toggle.text()).toContain("Stopped after 1 of 3 steps");
 
 		await toggle.trigger("click");
 		expect(w.findAll(".task-row.is-stopped")).toHaveLength(2);
@@ -115,7 +116,7 @@ describe("WidgetPlanStrip one-line status", () => {
 		});
 
 		const line = w.find(".wps-heading");
-		expect(line.find(".wps-status").text()).toBe("⠿ Running 2 in parallel · 1 of 4 done");
+		expect(line.find(".wps-status").text()).toContain("Running 2 in parallel · 1 of 4 done");
 		expect(line.find(".wps-activity").text()).toBe("— Reading Sales Invoice list…");
 		expect(line.classes()).toContain("wps-oneline");
 		expect(line.attributes("aria-expanded")).toBe("false");
@@ -149,7 +150,7 @@ describe("WidgetPlanStrip one-line status", () => {
 		const w = mountStrip({ plan: parallelPlan, live: true });
 		expect(w.find(".wps-heading [aria-live]").exists()).toBe(false);
 		expect(w.find(".wps-live").attributes("aria-live")).toBe("polite");
-		expect(w.find(".wps-live").text()).toBe("⠿ Running 2 in parallel · 1 of 4 done");
+		expect(w.find(".wps-live").text()).toBe("Running 2 in parallel · 1 of 4 done");
 
 		await w.setProps({ live: false });
 		expect(w.find(".wps-live").exists()).toBe(false);
@@ -165,7 +166,7 @@ describe("WidgetPlanStrip one-line status", () => {
 			},
 			live: true,
 		});
-		expect(w.find(".wps-status").text()).toBe("⠿ Working through 2 steps · 1 of 2 done");
+		expect(w.find(".wps-status").text()).toContain("Working through 2 steps · 1 of 2 done");
 		expect(w.find(".wps-activity").text()).toBe("— Create the invoice");
 	});
 
@@ -191,8 +192,8 @@ describe("WidgetPlanStrip one-line status", () => {
 		const heading = (props) => mountStrip({ plan: { tasks }, ...props }).find(".wps-heading");
 		for (const [props, text] of [
 			[{ live: false, waitingOn: "approval" }, "Waiting for your approval…"],
-			[{ live: false, stopped: true }, "⊘ Stopped after 1 of 2 steps"],
-			[{ live: false }, "✓ Completed 1 of 2 steps"],
+			[{ live: false, stopped: true }, "Stopped after 1 of 2 steps"],
+			[{ live: false }, "Completed 1 of 2 steps"],
 		]) {
 			const line = heading(props);
 			expect(line.text()).toBe(text);

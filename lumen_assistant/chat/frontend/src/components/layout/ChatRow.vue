@@ -50,11 +50,11 @@ const rowTitle = computed(() => (timeLabel.value ? `${displayTitle.value} · ${t
 }
 
 .conversation-item:hover {
-	background-color: var(--ql-subtle);
+	background-color: var(--lumen-subtle);
 }
 
 .conversation-item.active {
-	background-color: var(--ql-accent-soft);
+	background-color: var(--lumen-accent-soft);
 }
 
 .conversation-content {
@@ -68,7 +68,7 @@ const rowTitle = computed(() => (timeLabel.value ? `${displayTitle.value} · ${t
 	gap: 0.5rem;
 	font-size: 0.875rem;
 	font-weight: 500;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .title-text {
@@ -82,13 +82,13 @@ const rowTitle = computed(() => (timeLabel.value ? `${displayTitle.value} · ${t
 	width: 6px;
 	height: 6px;
 	border-radius: 50%;
-	background-color: var(--ql-accent);
+	background-color: var(--lumen-accent);
 	flex: none;
 }
 
 .conversation-time {
 	font-size: 0.75rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	margin-top: 0.125rem;
 }
 </style>

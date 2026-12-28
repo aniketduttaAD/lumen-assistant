@@ -53,7 +53,7 @@ def turn_approval_mode(user: str, client_type: str | None) -> str | None:
     """The ``approval_mode`` to send with a turn: ``"auto"`` or None for none."""
     if client_type not in SWITCH_CLIENTS:
         return None
-    # Callers: send_message and resume_interrupt. Reads Lumen Chat Settings.write_approval. User instruction: Implement the plan as specified.
+    # Callers: send_message and resume_interrupt. Reads Lumen Chat Settings.write_approval.
     from lumen_assistant.chat.write_policy import chat_auto_allowed, chat_read_only
 
     if chat_read_only() or not chat_auto_allowed(True):

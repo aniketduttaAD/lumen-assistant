@@ -24,5 +24,5 @@ class ToolPack:
     tools: tuple[str, ...]
     # Attachment extensions that signal the conversation needs this pack.
     file_types: tuple[str, ...] = ()
-    # Ids of the Lumen Skill records (Lumen Skill.skill_id) that go with this pack.
+    # Ids of the Lumen skill records (skill_id) that go with this pack.
     skills: tuple[str, ...] = ()

@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -44,7 +44,7 @@ _RIGHTS = (
 )  # fmt: skip
 
 
-def compact_field(field: Dict[str, Any]) -> Dict[str, Any]:
+def compact_field(field: dict[str, Any]) -> dict[str, Any]:
     """A serialized field with only what is set: an absent flag is off, an absent value is empty."""
     compact = {key: value for key, value in field.items() if value not in (None, "", 0, False)}
     options = compact.get("options")
@@ -56,7 +56,7 @@ def compact_field(field: Dict[str, Any]) -> Dict[str, Any]:
     return compact
 
 
-def _compact_permission(permission: Dict[str, Any]) -> Dict[str, Any]:
+def _compact_permission(permission: dict[str, Any]) -> dict[str, Any]:
     compact = {"role": permission.get("role"), "rights": [r for r in _RIGHTS if permission.get(r)]}
     for key in ("permlevel", "if_owner"):
         if permission.get(key):
@@ -64,7 +64,7 @@ def _compact_permission(permission: Dict[str, Any]) -> Dict[str, Any]:
     return compact
 
 
-def compact_doctype_metadata(metadata: Dict[str, Any]) -> Dict[str, Any]:
+def compact_doctype_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
     """``get_doctype_metadata``'s answer as the model needs it; a failure is returned as it is.
 
     Sales Order's full metadata is about 22,000 tokens, most of it unset flags, columns of a
@@ -104,7 +104,7 @@ class MetadataTools:
     """assistant tools for Frappe metadata operations"""
 
     @staticmethod
-    def get_tools() -> List[Dict]:
+    def get_tools() -> list[dict]:
         """Return list of metadata-related assistant tools"""
         return [
             {
@@ -160,7 +160,7 @@ class MetadataTools:
         ]
 
     @staticmethod
-    def execute_tool(tool_name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute_tool(tool_name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         """Execute a metadata tool with given arguments"""
         if tool_name == "get_doctype_info":
             if not arguments.get("doctype") and arguments.get("topic"):
@@ -176,7 +176,7 @@ class MetadataTools:
             raise Exception(f"Unknown metadata tool: {tool_name}")
 
     @staticmethod
-    def _serialize_field(field) -> Dict[str, Any]:
+    def _serialize_field(field) -> dict[str, Any]:
         """Serialize a DocField row into the shape returned by get_doctype_metadata."""
         return {
             "fieldname": field.fieldname,
@@ -191,7 +191,7 @@ class MetadataTools:
         }
 
     @staticmethod
-    def get_doctype_metadata(doctype: str) -> Dict[str, Any]:
+    def get_doctype_metadata(doctype: str) -> dict[str, Any]:
         """Get DocType metadata and field information"""
         try:
             if not frappe.db.exists("DocType", doctype):
@@ -293,7 +293,7 @@ class MetadataTools:
             return {"success": False, "error": str(e)}
 
     @staticmethod
-    def _topic_candidates(topic_tokens: set) -> List[Dict[str, Any]]:
+    def _topic_candidates(topic_tokens: set) -> list[dict[str, Any]]:
         """Non-child, non-single DocTypes whose name or module mentions a topic word, best first."""
         if not topic_tokens:
             return []
@@ -317,7 +317,7 @@ class MetadataTools:
         return sorted(rows, key=rank)
 
     @staticmethod
-    def _describe_topic_doctype(row, restricted_for_role) -> Optional[Dict[str, Any]]:
+    def _describe_topic_doctype(row, restricted_for_role) -> dict[str, Any] | None:
         """Shape one readable DocType for the topic answer; None when the user may not read it."""
         from lumen_assistant.core.security_config import get_restricted_fields
 
@@ -349,7 +349,7 @@ class MetadataTools:
         }
 
     @staticmethod
-    def find_doctypes_for_topic(topic: str, limit: int = DEFAULT_TOPIC_LIMIT) -> Dict[str, Any]:
+    def find_doctypes_for_topic(topic: str, limit: int = DEFAULT_TOPIC_LIMIT) -> dict[str, Any]:
         """The DocTypes the user may read that are about ``topic``, with the fields worth querying."""
         from lumen_assistant.core.security_config import ADMIN_ONLY_FIELDS, get_user_primary_role
 
@@ -364,7 +364,7 @@ class MetadataTools:
         for row in MetadataTools._topic_candidates(tokens(topic)):
             if len(doctypes) >= limit:
                 break
-            if role == "Assistant User" and ADMIN_ONLY_FIELDS.get(row.name) == "*":
+            if role == "Lumen User" and ADMIN_ONLY_FIELDS.get(row.name) == "*":
                 continue
             try:
                 described = MetadataTools._describe_topic_doctype(row, role)
@@ -380,7 +380,7 @@ class MetadataTools:
         return {"success": True, "doctypes": doctypes}
 
     @staticmethod
-    def list_doctypes(module: str = None, custom_only: bool = False) -> Dict[str, Any]:
+    def list_doctypes(module: str = None, custom_only: bool = False) -> dict[str, Any]:
         """List all available DocTypes"""
         try:
             filters = {}
@@ -414,7 +414,7 @@ class MetadataTools:
             return {"success": False, "error": str(e)}
 
     @staticmethod
-    def get_permissions(doctype: str, user: str = None) -> Dict[str, Any]:
+    def get_permissions(doctype: str, user: str = None) -> dict[str, Any]:
         """Get permission information for a DocType"""
         try:
             if not frappe.db.exists("DocType", doctype):
@@ -455,7 +455,7 @@ class MetadataTools:
             return {"success": False, "error": str(e)}
 
     @staticmethod
-    def get_workflow(doctype: str) -> Dict[str, Any]:
+    def get_workflow(doctype: str) -> dict[str, Any]:
         """Get workflow information for a DocType"""
         try:
             if not frappe.db.exists("DocType", doctype):

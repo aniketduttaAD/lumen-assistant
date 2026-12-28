@@ -5,7 +5,7 @@
 """The client-side names a Client Script, Desk page or Web Page script can use, read from the
 installed JavaScript (plan §5.5)."""
 
-from typing import Any, Dict
+from typing import Any
 
 from lumen_assistant.core.base_tool import BaseTool
 
@@ -39,7 +39,7 @@ class ClientApiReference(BaseTool):
             },
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         from lumen_assistant.chat.engine.app_knowledge.references import client_api
 
         data = client_api()

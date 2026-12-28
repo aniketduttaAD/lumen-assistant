@@ -129,9 +129,9 @@ defineExpose({ flashItem });
 .sources-block {
 	margin-top: 0.75rem;
 	padding: 0.5rem 0.75rem;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
-	background-color: var(--ql-subtle);
+	background-color: var(--lumen-subtle);
 }
 
 .sources-header {
@@ -143,14 +143,14 @@ defineExpose({ flashItem });
 	background: transparent;
 	border: none;
 	cursor: pointer;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	font-size: 0.8125rem;
 	font-weight: 500;
 	text-align: left;
 }
 
 .sources-header:hover {
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .sources-chevron {
@@ -170,11 +170,11 @@ defineExpose({ flashItem });
 
 .sources-count {
 	padding: 0.0625rem 0.375rem;
-	background-color: var(--ql-subtle);
+	background-color: var(--lumen-subtle);
 	border-radius: 999px;
 	font-size: 0.75rem;
 	font-weight: 600;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .sources-list {
@@ -193,12 +193,12 @@ defineExpose({ flashItem });
 	padding: 0.375rem 0.5rem;
 	border-radius: 0.375rem;
 	font-size: 0.8125rem;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	transition: background-color 120ms ease;
 }
 
 .source-item:hover {
-	background-color: var(--ql-subtle);
+	background-color: var(--lumen-subtle);
 }
 
 .source-item.highlight {
@@ -207,7 +207,7 @@ defineExpose({ flashItem });
 
 @keyframes source-flash {
 	0% {
-		background-color: var(--ql-accent-soft);
+		background-color: var(--lumen-accent-soft);
 	}
 	100% {
 		background-color: transparent;
@@ -217,7 +217,7 @@ defineExpose({ flashItem });
 .source-marker {
 	font-variant-numeric: tabular-nums;
 	font-weight: 600;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	min-width: 1.5rem;
 }
 
@@ -230,13 +230,13 @@ defineExpose({ flashItem });
 
 .source-type {
 	font-size: 0.6875rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	font-weight: 400;
 }
 
 .source-passages {
 	font-size: 0.6875rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	font-variant-numeric: tabular-nums;
 }
 
@@ -256,13 +256,13 @@ defineExpose({ flashItem });
 }
 
 .rel-high {
-	color: var(--ql-success);
+	color: var(--lumen-success);
 }
 .rel-med {
-	color: var(--ql-warning);
+	color: var(--lumen-warning);
 }
 .rel-low {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .source-open {
@@ -271,9 +271,9 @@ defineExpose({ flashItem });
 	gap: 0.25rem;
 	padding: 0.1875rem 0.5rem;
 	background: transparent;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.3125rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	font-size: 0.75rem;
 	font-weight: 500;
 	cursor: pointer;
@@ -281,9 +281,9 @@ defineExpose({ flashItem });
 }
 
 .source-open:hover {
-	color: var(--ql-accent);
-	border-color: var(--ql-accent);
-	background-color: var(--ql-subtle);
+	color: var(--lumen-accent);
+	border-color: var(--lumen-accent);
+	background-color: var(--lumen-subtle);
 }
 
 .source-open svg {

@@ -7,7 +7,7 @@
 # (at your option) any later version.
 
 """
-What tools/list tells an AR caller about tool packs: the catalogue of packs present in
+What tools/list tells an Lumen Chat caller about tool packs: the catalogue of packs present in
 this listing and the packs the conversation's attachments already call for.
 """
 
@@ -23,10 +23,10 @@ def pack_map(packs: Iterable[ToolPack]) -> dict[str, str]:
 
 
 def catalogue(packs: Iterable[ToolPack], listed_tools: Iterable[str]) -> list[dict]:
-    """Packs as AR reads them, each narrowed to the tools this caller is actually listed.
+    """Packs as Lumen Chat reads them, each narrowed to the tools this caller is actually listed.
 
     A pack with none of its tools listed (app not installed, role-filtered, chat-UI-only)
-    is omitted, so AR never offers a pack it cannot deliver.
+    is omitted, so Lumen Chat never offers a pack it cannot deliver.
     """
     listed = set(listed_tools)
     entries = []

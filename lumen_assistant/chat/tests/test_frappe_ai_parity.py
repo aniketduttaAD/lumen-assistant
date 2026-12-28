@@ -6,7 +6,7 @@
 
 Modules under test: caller_profile, party_bind, write_policy, skill_gate, web_safety, loop_guards,
 sessions.get_session_history, customisation_queue.rollback. Existing tests cover sessions and approval
-mode, not these parity rules. User instruction: Implement the plan as specified.
+mode, not these parity rules.
 """
 
 from unittest.mock import patch
@@ -195,7 +195,7 @@ class TestFrappeAiParity(BaseAssistantTest):
     def test_rollback_requires_system_manager_and_row(self):
         if not frappe.db.exists("DocType", "Lumen Change Log"):
             self.skipTest("Lumen Change Log is not migrated")
-        with self.assertRaises(Exception):
+        with self.assertRaises(frappe.ValidationError):
             rollback("missing-change")
 
     def test_proposal_applies_only_after_approval_and_can_roll_back(self):

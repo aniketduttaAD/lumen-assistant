@@ -18,7 +18,7 @@ Categories:
 
 import ast
 import inspect
-from typing import Optional, Set
+from typing import Optional
 
 import frappe
 
@@ -185,7 +185,7 @@ class ToolCategoryDetector:
             self.logger.warning(f"Failed to detect category for {tool_name}: {e}")
             return "read_write"  # Default to most permissive non-privileged category
 
-    def _extract_perm_types(self, tool_instance) -> Set[str]:
+    def _extract_perm_types(self, tool_instance) -> set[str]:
         """
         Extract perm_type values used in the tool's execute method.
 
@@ -223,7 +223,7 @@ class ToolCategoryDetector:
 
         return perm_types
 
-    def _get_func_name(self, node: ast.Call) -> Optional[str]:
+    def _get_func_name(self, node: ast.Call) -> str | None:
         """Extract function name from an AST Call node."""
         if isinstance(node.func, ast.Name):
             return node.func.id
@@ -231,7 +231,7 @@ class ToolCategoryDetector:
             return node.func.attr
         return None
 
-    def _categorize_from_perm_types(self, perm_types: Set[str]) -> str:
+    def _categorize_from_perm_types(self, perm_types: set[str]) -> str:
         """
         Determine category based on the perm_types found.
 
@@ -267,7 +267,7 @@ class ToolCategoryDetector:
 
 
 # Global detector instance
-_detector: Optional[ToolCategoryDetector] = None
+_detector: ToolCategoryDetector | None = None
 
 
 def get_detector() -> ToolCategoryDetector:

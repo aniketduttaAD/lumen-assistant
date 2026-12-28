@@ -20,8 +20,12 @@ function mountArea() {
 	});
 }
 
-function pillText(wrapper) {
-	return wrapper.find("[data-thinking-trigger] .pill-label").text();
+async function openComposerOptions(wrapper) {
+	await wrapper.find('button[aria-label="Composer options"]').trigger("click");
+}
+
+function thinkingState(wrapper) {
+	return wrapper.find("[data-thinking-trigger] .menu-state").text();
 }
 
 describe("InputArea thinking pill", () => {
@@ -36,20 +40,26 @@ describe("InputArea thinking pill", () => {
 		modes.setEffort(useChatStore().currentSessionId, "high");
 	});
 
-	it("shows a plain label while the model list is still loading", () => {
+	it("shows a plain label while the model list is still loading", async () => {
 		models.models = [];
-		expect(pillText(mountArea())).toBe("Thinking");
+		const wrapper = mountArea();
+		await openComposerOptions(wrapper);
+		expect(thinkingState(wrapper)).toBe("");
 	});
 
-	it("names the level on a model that thinks", () => {
+	it("names the level on a model that thinks", async () => {
 		models.models = [REASONER];
 		models.selectedModel = "m1";
-		expect(pillText(mountArea())).toBe("Thinking: High");
+		const wrapper = mountArea();
+		await openComposerOptions(wrapper);
+		expect(thinkingState(wrapper)).toBe("High");
 	});
 
-	it("shows a plain label when the model cannot think", () => {
+	it("shows a plain label when the model cannot think", async () => {
 		models.models = [PLAIN];
 		models.selectedModel = "m2";
-		expect(pillText(mountArea())).toBe("Thinking");
+		const wrapper = mountArea();
+		await openComposerOptions(wrapper);
+		expect(wrapper.find("[data-thinking-trigger]").attributes("disabled")).toBeDefined();
 	});
 });

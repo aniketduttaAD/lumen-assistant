@@ -19,7 +19,7 @@ Document Creation Tool for Core Plugin.
 Creates new Frappe documents with validation and permissions.
 """
 
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -67,7 +67,7 @@ def _default_todo_allocation(doc: Any) -> None:
         doc.allocated_to = frappe.session.user
 
 
-def _not_applied(doc: Any, data: Dict[str, Any], table_fields: Dict[str, Any]) -> list:
+def _not_applied(doc: Any, data: dict[str, Any], table_fields: dict[str, Any]) -> list:
     """The fields of ``data`` Frappe set to their defaults on insert, being above the user's
     write permlevel (Document.validate_higher_perm_levels). A new record's child rows keep what
     they were given, so only the record's own fields are checked (#390)."""
@@ -173,10 +173,10 @@ class DocumentCreate(BaseTool):
             "required": [],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Create one document from ``data``, several of one DocType from ``records``, or, with
         ``documents``, records of several DocTypes in one call"""
-        # Called by ToolRegistry.execute_tool for chat and MCP. Binds party fields via party_bind.apply_write_arguments. Schema: doctype/data/documents/records. No existing create path binds Customer. User instruction: Implement the plan as specified.
+        # Called by ToolRegistry.execute_tool for chat and MCP. Binds party fields via party_bind.apply_write_arguments. Schema: doctype/data/documents/records. No existing create path binds Customer.
         from lumen_assistant.chat.party_bind import apply_write_arguments
 
         refused = apply_write_arguments(arguments)
@@ -257,7 +257,7 @@ class DocumentCreate(BaseTool):
                 "doctype": doctype,
             }
 
-        def label(index: int, record: Dict[str, Any]) -> str:
+        def label(index: int, record: dict[str, Any]) -> str:
             return _("Record {0}").format(index + 1)
 
         if validate_only:
@@ -273,8 +273,8 @@ class DocumentCreate(BaseTool):
         )
 
     def _create_one(
-        self, doctype: str, data: Dict[str, Any], submit: bool, validate_only: bool
-    ) -> Dict[str, Any]:
+        self, doctype: str, data: dict[str, Any], submit: bool, validate_only: bool
+    ) -> dict[str, Any]:
         """Create a new document"""
         refused = document_batch.internal_keys_refusal(doctype, data)
         if refused:
@@ -324,7 +324,7 @@ class DocumentCreate(BaseTool):
                     return result
 
                 # Additional role-based restrictions
-                if user_role in ["Assistant User", "Default"]:
+                if user_role in ["Lumen User", "Default"]:
                     # For basic users, check if they have explicit submit permission
                     # This allows proper role-based access while maintaining security
                     user_roles = frappe.get_roles(frappe.session.user)
@@ -651,7 +651,7 @@ class DocumentCreate(BaseTool):
 
     # -- several documents in one call ------------------------------------------------------
 
-    def _execute_many(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def _execute_many(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Create ``documents`` in one call: checked first, then all created or none. With
         ``import_session`` they must be that session's missing masters, and are listed on it."""
         from lumen_assistant.utils import import_fixes
@@ -726,7 +726,7 @@ class DocumentCreate(BaseTool):
             ).format(session.name)
         return {"success": True, "created": created, "message": message}
 
-    def _validate_many(self, documents) -> Dict[str, Any]:
+    def _validate_many(self, documents) -> dict[str, Any]:
         """validate_only for a list: each record validated on its own, none created. A record
         that needs another one in the list (a child under a new parent) is only valid once that
         one exists."""

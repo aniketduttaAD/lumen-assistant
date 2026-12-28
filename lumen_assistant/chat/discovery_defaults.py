@@ -2,9 +2,9 @@
 # Copyright (C) 2025-2026 Aniket Dutta
 # AGPL-3.0 License
 
-"""The Your Lumen powers every site shows, unless AR sends its own.
+"""The Your Lumen powers every site shows, unless Lumen Chat sends its own.
 
-Every user with Lumen Chat gets the Your Lumen ring and its four powers out of the box. When AR's
+Every user with Lumen Chat gets the Your Lumen ring and its four powers out of the box. When Lumen Chat's
 capabilities carry a ``discovery`` block (its own wording, order, or the ring switched off),
 that block wins.
 """
@@ -13,7 +13,7 @@ from frappe import _
 
 
 def with_default_discovery(capabilities: dict) -> dict:
-    """Add the default Your Lumen powers to a capabilities response when AR sent none.
+    """Add the default Your Lumen powers to a capabilities response when Lumen Chat sent none.
 
     Both capabilities endpoints use this: init on boot, and get_capabilities, which the chat
     page calls again afterwards and whose answer replaces the first one.
@@ -24,7 +24,7 @@ def with_default_discovery(capabilities: dict) -> dict:
 
 
 def default_discovery_capability() -> dict:
-    """The ``capabilities.discovery`` block, in the shape AR sends it, in the user's language."""
+    """The ``capabilities.discovery`` block, in the shape Lumen Chat sends it, in the user's language."""
     return {
         "progress_enabled": True,
         "powers": [

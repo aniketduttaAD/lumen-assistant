@@ -40,7 +40,7 @@ export const useSuggestionStore = defineStore("suggestions", () => {
 			// Fall back to flat array for backward compatibility
 			if (result && result.suggestions) {
 				allSuggestions.value = result.suggestions;
-				// Hydrate templateStore from the same response (avoids a separate AR call)
+				// Hydrate templateStore from the same response (avoids a separate Lumen Chat call)
 				if (result.templates) {
 					const templateStore = useTemplateStore();
 					templateStore.hydrateFromResponse(result.templates);

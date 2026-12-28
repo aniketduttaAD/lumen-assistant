@@ -16,6 +16,7 @@
 
 frappe.ui.form.on("Lumen Chat Settings", {
 	refresh(frm) {
+		frappe.require("/assets/lumen_assistant/css/lumen_desk.css");
 		frm.trigger("show_server_setup");
 		frm.trigger("show_knowledge_index_status");
 		frm.trigger("add_operations_buttons");
@@ -31,7 +32,7 @@ frappe.ui.form.on("Lumen Chat Settings", {
 		frm.add_custom_button(__("My Assistant Activity"), () => {
 			frappe.set_route("query-report", "Lumen Activity");
 		}, __("Go To"));
-		if (!frappe.user.has_role(["System Manager", "Assistant Admin"])) return;
+		if (!frappe.user.has_role(["System Manager", "Lumen Admin"])) return;
 
 		const esc = (value) => frappe.utils.escape_html(String(value));
 		const table = (rows) =>

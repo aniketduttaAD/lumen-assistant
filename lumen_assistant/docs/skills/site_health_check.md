@@ -48,7 +48,7 @@ Missing enabled Sales/Purchase tax template for company → **Warning** if they 
 
 ## D. Stock (if used)
 
-`Stock Settings`: `allow_negative_stock=1` → **Warning**; empty valuation/default warehouse → **Note**.  
+`Stock Settings`: `allow_negative_stock=1` → **Warning**; empty valuation/default warehouse → **Note**.
 Negative `Bin` qty → **Critical** (count + worst 10). No enabled leaf warehouse → **Critical**. Perpetual + warehouse without account and no `default_inventory_account` → **Critical**. Stock items with `valuation_rate <= 0` → **Note** (count).
 
 ## E. Selling / buying defaults
@@ -59,7 +59,7 @@ Empty defaults on Selling/Buying Settings → **Note**. Default price list disab
 
 `System Health Report` if present: scheduler Inactive/Process Not Found → **Critical**; Dormant → **Note**; failing jobs / failed emails / no onsite backups → **Warning**. No default outgoing Email Account → **Warning**.
 Also check, still read-only: scheduler enabled; background workers; Email Queue Error/Not Sent in the last day → **Warning**; Error Log rows from today → **Note** with count; last backup older than 2 days → **Warning**.
-<!-- Loaded by load_skill. Adds operational scheduler/email/error/backup checks. User instruction: Implement the plan as specified. -->
+<!-- Loaded by load_skill. Adds operational scheduler/email/error/backup checks.  -->
 
 ## G. Stale drafts
 
@@ -71,13 +71,13 @@ Split **site-made** vs **app-installed** (`is_system_generated`, standard module
 
 ## Report format
 
-1. One-line count (critical / warning / note).  
-2. Table: Severity | Area | Finding | Why | Link (`/app/...`).  
-3. Skipped sections + reason.  
+1. One-line count (critical / warning / note).
+2. Table: Severity | Area | Finding | Why | Link (`/app/...`).
+3. Skipped sections + reason.
 Business language, not field dumps.
 
 ## Rules
 
-- Singles: `get_document("Stock Settings", "Stock Settings")`.  
-- Permission error / empty read ≠ "missing" — say couldn't check.  
+- Singles: `get_document("Stock Settings", "Stock Settings")`.
+- Permission error / empty read ≠ "missing" — say couldn't check.
 - No mid-check fixes; no full negative-stock dump; skip stock/GST if N/A.

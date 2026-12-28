@@ -10,7 +10,7 @@
 import { logger } from "@/utils/logger";
 
 // Lumen-M6: prefer the meta tag embedded in the SPA shell (rendered by
-// www/copilot.py::get_context) over the cookie fallback. The cookie is
+// www/lumen.py::get_context) over the cookie fallback. The cookie is
 // readable by any same-origin XSS; the meta tag is captured once at load
 // time into a module-private closure so later XSS can't rewrite it.
 const _csrfAtLoad =

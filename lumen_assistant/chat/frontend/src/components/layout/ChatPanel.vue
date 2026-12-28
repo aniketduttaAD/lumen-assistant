@@ -24,6 +24,7 @@
 				@delete-session="$emit('delete-session', $event)"
 				@continue-archived="$emit('continue-archived', $event)"
 				@load-archived="$emit('load-archived')"
+				@new-chat="$emit('new-chat')"
 				@new-project="createProjectFor"
 			/>
 		</div>
@@ -73,7 +74,7 @@ const conversationsStore = useConversationsStore();
 const projectsSectionRef = ref(null);
 const branding = () => (typeof window !== "undefined" && window.branding) || {};
 const logoSrc = computed(
-	() => branding().logo || (typeof window !== "undefined" && window.app_logo) || "/assets/lumen_assistant/images/LUMEN_mark.svg"
+	() => branding().logo || (typeof window !== "undefined" && window.app_logo) || "/assets/lumen_assistant/images/lumen-animated.svg"
 );
 const brandName = computed(() => branding().name || "Lumen");
 const brandByline = computed(() => branding().byline || "");
@@ -87,12 +88,12 @@ function createProjectFor(sessionId) {
 .chat-panel {
 	display: flex;
 	flex-direction: column;
-	width: var(--ql-panel-width, 268px);
+	width: var(--lumen-panel-width, 268px);
 	flex-shrink: 0;
 	min-height: 0;
 	height: 100%;
-	background-color: var(--ql-surface);
-	border-right: 1px solid var(--ql-border);
+	background-color: var(--lumen-surface);
+	border-right: 1px solid var(--lumen-border);
 	padding-top: 0.85rem;
 	box-sizing: border-box;
 }
@@ -107,17 +108,16 @@ function createProjectFor(sessionId) {
 .panel-logo {
 	width: 28px;
 	height: 28px;
-	border-radius: 8px;
 	object-fit: contain;
 	flex: none;
 }
 
 .panel-brand-name {
-	font-family: var(--ql-font-sans);
+	font-family: var(--lumen-font-sans);
 	font-size: 1.15rem;
 	font-weight: 700;
 	letter-spacing: -0.02em;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .new-chat-btn {
@@ -131,7 +131,7 @@ function createProjectFor(sessionId) {
 	padding: 0.55rem 0.85rem;
 	border: none;
 	border-radius: 12px;
-	background-color: var(--ql-accent);
+	background-color: var(--lumen-accent);
 	color: #fff;
 	font-size: 0.9rem;
 	font-weight: 600;
@@ -140,7 +140,7 @@ function createProjectFor(sessionId) {
 }
 
 .new-chat-btn:hover {
-	background-color: var(--ql-accent-hover);
+	background-color: var(--lumen-accent-hover);
 }
 
 .new-chat-icon {
@@ -172,7 +172,7 @@ function createProjectFor(sessionId) {
 	border: none;
 	border-radius: 10px;
 	background: transparent;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 	font-size: 0.875rem;
 	font-weight: 500;
 	cursor: pointer;
@@ -180,8 +180,8 @@ function createProjectFor(sessionId) {
 }
 
 .panel-home:hover {
-	background: var(--ql-surface);
-	color: var(--ql-text);
+	background: var(--lumen-surface);
+	color: var(--lumen-text);
 }
 
 .panel-home-icon {

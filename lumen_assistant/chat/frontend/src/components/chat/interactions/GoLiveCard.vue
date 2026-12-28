@@ -46,12 +46,12 @@
 					{{ __("Review each") }}
 				</button>
 				<span class="glc-spacer" aria-hidden="true"></span>
-				<button type="button" class="ql-btn ql-btn-reject" :disabled="submitting" @click="decideAll('reject')">
+				<button type="button" class="lumen-btn lumen-btn-reject" :disabled="submitting" @click="decideAll('reject')">
 					{{ __("Reject all") }}
 				</button>
 				<button
 					type="button"
-					class="ql-btn ql-btn-approve"
+					class="lumen-btn lumen-btn-approve"
 					:disabled="submitting || blockingIds.size > 0"
 					@click="decideAll('approve')"
 				>
@@ -71,7 +71,7 @@ import InteractionShell from "./InteractionShell.vue";
 import { approvalHeadline } from "./approvalHeadline";
 
 const props = defineProps({
-	// Waiting switch-on approvals on one message (see findGoLiveBatch), in the order AR asked.
+	// Waiting switch-on approvals on one message (see findGoLiveBatch), in the order Lumen Chat asked.
 	blocks: { type: Array, required: true },
 	submitting: { type: Boolean, default: false },
 });
@@ -132,11 +132,11 @@ function decisionLabel(block) {
 .glc-item {
 	padding: 6px 0;
 	font-size: 13px;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .glc-item + .glc-item {
-	border-top: 1px solid var(--ql-border);
+	border-top: 1px solid var(--lumen-border);
 }
 
 .glc-row {
@@ -155,7 +155,7 @@ function decisionLabel(block) {
 	flex: none;
 	font-size: 12px;
 	font-weight: 600;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 }
 
 .glc-code {
@@ -167,7 +167,7 @@ function decisionLabel(block) {
 	padding: 2px 4px;
 	font-family: inherit;
 	font-size: 12.5px;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	background: none;
 	border: none;
 	text-decoration: underline;
@@ -186,7 +186,7 @@ function decisionLabel(block) {
 
 .glc-toggle:focus-visible,
 .glc-review:focus-visible {
-	outline: 2px solid var(--ql-accent);
+	outline: 2px solid var(--lumen-accent);
 	outline-offset: 2px;
 }
 
@@ -196,6 +196,6 @@ function decisionLabel(block) {
 
 .glc-status {
 	font-size: 13px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 </style>

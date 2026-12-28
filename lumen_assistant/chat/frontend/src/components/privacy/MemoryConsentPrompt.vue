@@ -105,8 +105,8 @@ async function answer(keep) {
 .consent-modal {
 	width: 100%;
 	max-width: 560px;
-	background: var(--ql-surface, var(--ql-bg));
-	border: 1px solid var(--ql-border);
+	background: var(--lumen-surface, var(--lumen-bg));
+	border: 1px solid var(--lumen-border);
 	border-radius: 1rem;
 	padding: 1.75rem 1.5rem 1.5rem;
 	box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
@@ -119,7 +119,7 @@ async function answer(keep) {
 	margin: 0;
 	font-size: 1.0625rem;
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .body {
@@ -128,7 +128,7 @@ async function answer(keep) {
 	gap: 0.625rem;
 	font-size: 0.875rem;
 	line-height: 1.5;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .body p {
@@ -138,7 +138,7 @@ async function answer(keep) {
 .error {
 	margin: 0;
 	font-size: 0.8125rem;
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 }
 
 .actions {
@@ -172,7 +172,7 @@ async function answer(keep) {
 }
 
 .btn.primary {
-	background: var(--ql-accent);
+	background: var(--lumen-accent);
 	color: white;
 }
 
@@ -182,27 +182,27 @@ async function answer(keep) {
 
 .btn.ghost {
 	background: transparent;
-	color: var(--ql-text);
-	border-color: var(--ql-border);
+	color: var(--lumen-text);
+	border-color: var(--lumen-border);
 }
 
 .btn.ghost:hover:not(:disabled) {
-	background: var(--ql-subtle);
+	background: var(--lumen-subtle);
 }
 
 .btn.ghost.danger {
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 }
 
 .btn.link {
 	background: transparent;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	padding-left: 0;
 	padding-right: 0;
 }
 
 .btn.link:hover:not(:disabled) {
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 @media (max-width: 600px) {

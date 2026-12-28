@@ -160,7 +160,7 @@ const creditsDoorTitle = computed(
 .message-task-model-change {
 	margin: 0.25rem 0 0;
 	font-size: 0.75rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .message-footer {
@@ -169,18 +169,18 @@ const creditsDoorTitle = computed(
 	gap: 0.5rem;
 	margin-top: 0.25rem;
 	font-size: 0.7rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	opacity: 0.8;
 }
 
 .message-token-chip {
 	font-variant-numeric: tabular-nums;
-	font-family: var(--ql-font-mono);
+	font-family: var(--lumen-font-mono);
 }
 
 .message-timestamp {
 	font-variant-numeric: tabular-nums;
-	font-family: var(--ql-font-mono);
+	font-family: var(--lumen-font-mono);
 }
 
 /* Two doors to the same panel, never both at once: the chip when something
@@ -197,15 +197,15 @@ const creditsDoorTitle = computed(
 
 .message-routing-chip:hover,
 .message-credits-door:hover {
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 	text-decoration: underline dotted;
 }
 
 .message-routing-chip:focus-visible,
 .message-credits-door:focus-visible {
-	outline: 1px solid var(--ql-accent);
+	outline: 1px solid var(--lumen-accent);
 	outline-offset: 2px;
-	border-radius: var(--ql-radius-sm);
+	border-radius: var(--lumen-radius-sm);
 }
 
 /* The footer is a middot-separated list; every item after the first gets one. */

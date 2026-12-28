@@ -15,7 +15,7 @@ vi.mock("frappe-ui", () => ({ call: vi.fn().mockResolvedValue({}) }));
  *
  * Absence is a value the SPA never chooses: composerModesStore defaults
  * webSearch:false and always sends it explicitly. A resume that forwards
- * nothing therefore reaches AR as absence — and AR reads absence as "search
+ * nothing therefore reaches Lumen Chat as absence — and Lumen Chat reads absence as "search
  * available", so every approval silently re-enabled web search against the
  * state the pill was showing, potentially egressing agent-composed text to a
  * search provider on a turn the user marked search-off.

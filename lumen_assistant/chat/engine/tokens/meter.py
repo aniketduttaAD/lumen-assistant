@@ -133,7 +133,11 @@ def check_rate(user: str) -> None:
             frappe.cache.expire(key, 60)
     except Exception:
         frappe.log_error(title="Lumen rate counter unavailable")
-        return
+        raise LimitReached(
+            _("Too many messages in the last minute. Please wait a moment."),
+            "rate_limited",
+            retry_after=60,
+        )
     if count > constants.USER_REQUESTS_PER_MINUTE:
         raise LimitReached(
             _("Too many messages in the last minute. Please wait a moment."),
@@ -179,13 +183,11 @@ def reserve(user: str, tokens: int, cost: float = 0.0) -> Reservation:
         raise
     except Exception:
         frappe.log_error(title="Lumen limit counters unavailable")
-        # Fail closed where the whole site's spend is capped; otherwise allow, with the error logged.
-        if limits["site_cost"] or limits["site_tokens"]:
-            raise LimitReached(
-                _("Usage limits cannot be checked right now. Please try again shortly."),
-                "limit_reached",
-                retry_after=60,
-            ) from None
+        raise LimitReached(
+            _("Usage limits cannot be checked right now. Please try again shortly."),
+            "limit_reached",
+            retry_after=60,
+        ) from None
     return Reservation(user)
 
 

@@ -24,5 +24,5 @@ It changes nothing. Each kind is filtered by the user's read permission; a kind 
 ## Best Practices
 
 1. **Call it before writing any script** for a DocType, so a new script does not fight one that already runs on the same event.
-2. **Call it first when debugging** "why does this field change" or "why does save fail" (`get_skill("debug-customisation")`).
+2. **Call it first when debugging** "why does this field change" or "why does save fail" (`load_skill("debug-customisation")`).
 3. **Cite what you found** with its `path:line` or record name. Do not describe code you have not read.

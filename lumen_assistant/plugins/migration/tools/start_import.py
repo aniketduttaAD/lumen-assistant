@@ -15,7 +15,7 @@ and continues an import that was interrupted.
 
 import random
 import time
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -90,7 +90,7 @@ class StartImport(BaseTool):
             "required": ["session", "doctype", "rows", "import_type"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         # A start that collided with another import saving at the same moment was undone whole
         # by the database, and nothing before it in this call wrote anything: the call runs
         # again from the start, after a short random wait, so the user isn't asked to (BT-17).
@@ -102,7 +102,7 @@ class StartImport(BaseTool):
                     return {"success": False, "error": str(e), "session": arguments.get("session")}
                 time.sleep(random.uniform(0.1, 0.5))
 
-    def _execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def _execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         session_name = arguments.get("session")
         try:
             session = load_session(session_name)
@@ -192,7 +192,7 @@ class StartImport(BaseTool):
         return reply
 
 
-def session_result(session, data_import: str) -> Dict[str, Any]:
+def session_result(session, data_import: str) -> dict[str, Any]:
     """start_import's reply for the session's Data Import, as its task also ends with it."""
     return {"success": True, "session": session.name, **import_run.result_of(session, data_import)}
 

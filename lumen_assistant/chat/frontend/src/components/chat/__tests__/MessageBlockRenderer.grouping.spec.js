@@ -124,7 +124,7 @@ describe("grouping edge cases", () => {
 	});
 
 	it("keeps sibling approvals of one batch on the same card", () => {
-		// AR gates parallel tool calls in a single batch, and
+		// Lumen Chat gates parallel tool calls in a single batch, and
 		// applyInteractionDecisions flips them all in one pass — so the receipts
 		// arrive consecutively and all belong to the card that did the work.
 		const w = mountRenderer([

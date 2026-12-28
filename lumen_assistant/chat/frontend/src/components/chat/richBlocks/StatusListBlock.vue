@@ -1,4 +1,4 @@
-<!-- Callers: richBlocks/registry.js status-list entry, rendered by MessageBlockRenderer. Schema: items[{label,status,color,doctype,name}]. No existing status-list block. User instruction: Implement the plan as specified. -->
+<!-- Callers: richBlocks/registry.js status-list entry, rendered by MessageBlockRenderer. Schema: items[{label,status,color,doctype,name}]. No existing status-list block.  -->
 <template>
 	<ul class="status-list" role="list">
 		<li
@@ -52,7 +52,7 @@ const handleKeyDown = (event, item) => {
 	align-items: center;
 	gap: 12px;
 	padding: 8px 10px;
-	border: 1px solid var(--ql-border, #e5e7eb);
+	border: 1px solid var(--lumen-border, #e5e7eb);
 	border-radius: 8px;
 }
 .status-row.clickable {

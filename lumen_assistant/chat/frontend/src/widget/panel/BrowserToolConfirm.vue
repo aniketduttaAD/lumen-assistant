@@ -18,13 +18,13 @@
 		<div class="btc-actions">
 			<button
 				type="button"
-				class="ql-btn ql-btn-approve"
+				class="lumen-btn lumen-btn-approve"
 				data-test="confirm-approve"
 				@click="$emit('decide', 'approve')"
 			>
 				{{ t("Approve") }}
 			</button>
-			<button type="button" class="ql-btn ql-btn-reject" data-test="confirm-deny" @click="$emit('decide', 'deny')">
+			<button type="button" class="lumen-btn lumen-btn-reject" data-test="confirm-deny" @click="$emit('decide', 'deny')">
 				{{ t("Reject") }}
 			</button>
 		</div>
@@ -74,9 +74,9 @@ const copy = computed(
 .btc {
 	margin: 12px;
 	padding: 14px 16px;
-	border: 1px solid color-mix(in srgb, var(--ql-gold) 45%, var(--ql-border));
-	border-radius: var(--ql-radius-xl, 12px);
-	background: var(--ql-surface);
+	border: 1px solid color-mix(in srgb, var(--lumen-gold) 45%, var(--lumen-border));
+	border-radius: var(--lumen-radius-xl, 12px);
+	background: var(--lumen-surface);
 	box-shadow: 0 1px 3px rgba(26, 26, 23, 0.06);
 }
 
@@ -93,9 +93,9 @@ const copy = computed(
 	justify-content: center;
 	width: 28px;
 	height: 28px;
-	border-radius: var(--ql-radius-md, 8px);
-	background: var(--ql-gold-soft);
-	color: var(--ql-warning);
+	border-radius: var(--lumen-radius-md, 8px);
+	background: var(--lumen-gold-soft);
+	color: var(--lumen-warning);
 }
 
 .btc-icon svg {
@@ -111,14 +111,14 @@ const copy = computed(
 	font-size: 14px;
 	font-weight: 600;
 	line-height: 1.35;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .btc-detail {
 	margin-top: 3px;
 	font-size: 12.5px;
 	line-height: 1.5;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 
 .btc-actions {
@@ -141,18 +141,18 @@ const copy = computed(
 	background: transparent;
 	font: inherit;
 	font-size: 12.5px;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	cursor: pointer;
 }
 
 .btc-link:hover {
-	color: var(--ql-accent-hover);
+	color: var(--lumen-accent-hover);
 	text-decoration: underline;
 	text-underline-offset: 2px;
 }
 
 .btc-link:focus-visible {
-	outline: 2px solid var(--ql-accent);
+	outline: 2px solid var(--lumen-accent);
 	outline-offset: 2px;
 	border-radius: 4px;
 }

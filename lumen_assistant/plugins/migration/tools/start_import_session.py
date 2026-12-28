@@ -27,7 +27,7 @@ import csv
 import io
 import os
 from collections import Counter
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -78,7 +78,7 @@ LISTING_UNVERIFIED = (
 #: handle the columns (offering Notes) and said the file's Project ID can't be the ID, before any check,
 #: having never read set_column_mapping's guidance.
 NEXT = (
-    "Ask the user nothing yet. Map the columns yourself with set_column_mapping (get_skill"
+    "Ask the user nothing yet. Map the columns yourself with set_column_mapping (load_skill"
     "('set-column-mapping-usage')): use the site's own custom fields first (get_import_schema lists them), "
     "a column of all-different IDs (Project ID) to the record's ID (name) on new records (an import keeps "
     "the ID it is given even where a series numbers new records), and leave out only what fits nowhere. "
@@ -236,7 +236,7 @@ class StartImportSession(BaseTool):
             },
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         file_id = (arguments.get("file_id") or "").strip()
         file_url = (arguments.get("file_url") or "").strip()
         sheet_url = (arguments.get("google_sheets_url") or "").strip()
@@ -401,7 +401,7 @@ class StartImportSession(BaseTool):
             result["note"] = " ".join(notes)
         return result
 
-    def _recognise(self, file_id, file_url, wanted, arguments) -> Optional[Dict[str, Any]]:
+    def _recognise(self, file_id, file_url, wanted, arguments) -> dict[str, Any] | None:
         """The reply for a file a preset recognises, a Tally XML export, or a preset the user named
         that doesn't fit. None for any other file: it opens the normal way."""
         available = presets.load_presets()
@@ -480,7 +480,7 @@ class StartImportSession(BaseTool):
         """The user's open session in this Lumen Chat conversation for the same file, sheet,
         headings and import, which a second call carries on with rather than open another
         (#34413). Outside Lumen Chat (no conversation to tell them apart), none."""
-        chat = getattr(frappe.local, "ar_session_id", None)
+        chat = getattr(frappe.local, "lumen_session_id", None)
         if not chat:
             return None
         for name in frappe.get_all(
@@ -512,8 +512,8 @@ class StartImportSession(BaseTool):
             {
                 "doctype": "Lumen Import Session",
                 "user": frappe.session.user,
-                # Set by lumen_endpoint from Lumen Chat's X-AR-Session-Id header.
-                "chat_session_id": getattr(frappe.local, "ar_session_id", None),
+                # Set by lumen_endpoint from Lumen Chat's X-Lumen-Session-Id header.
+                "chat_session_id": getattr(frappe.local, "lumen_session_id", None),
                 "file_name": file_doc.file_name,
                 "source_file": copy.name,
                 # A Google Sheet's download is gone once the session has its copy: the link stays.
@@ -538,7 +538,7 @@ class StartImportSession(BaseTool):
         attach_session_copy(copy, session.name)
         return session
 
-    def _tally_xml(self, file_doc, arguments) -> Dict[str, Any]:
+    def _tally_xml(self, file_doc, arguments) -> dict[str, Any]:
         """A Tally XML export: list its parts, or open the sessions of the parts asked for."""
         parts = list(dict.fromkeys(arguments.get("parts") or []))
         try:
@@ -614,13 +614,13 @@ class StartImportSession(BaseTool):
             "results": results,
         }
 
-    def _tally_xml_parts(self, found, source) -> Dict[str, Any]:
+    def _tally_xml_parts(self, found, source) -> dict[str, Any]:
         listed, counts = [], []
         for part in ("ledgers", "stock_groups", "stock_items", "ledger_openings", "stock_openings", "groups"):
             entry = found.parts.get(part)
             if not entry:
                 continue
-            item: Dict[str, Any] = {
+            item: dict[str, Any] = {
                 "part": part,
                 "count": entry.count,
                 "importable": part in tally_xml.IMPORTABLE,
@@ -668,7 +668,7 @@ class StartImportSession(BaseTool):
             "next": "start_import_session with parts",
         }
 
-    def _open_all(self, file_doc, sheet, best, matches, cleaned, arguments) -> Dict[str, Any]:
+    def _open_all(self, file_doc, sheet, best, matches, cleaned, arguments) -> dict[str, Any]:
         values = arguments.get("values") or {}
         only = set(arguments.get("targets") or [])
         known = [t["name"] for t in best.preset["targets"]]
@@ -698,8 +698,8 @@ class StartImportSession(BaseTool):
                 continue
             savepoint = "import_preset_target"
             frappe.db.savepoint(savepoint)
-            target_not_on_site: List[str] = []
-            target_already: List[str] = []
+            target_not_on_site: list[str] = []
+            target_already: list[str] = []
             try:
                 session = self._open_target(
                     file_doc,
@@ -724,7 +724,7 @@ class StartImportSession(BaseTool):
             already += target_already
 
         preset = best.preset
-        result: Dict[str, Any] = {
+        result: dict[str, Any] = {
             "success": True,
             "matched": True,
             "message": _("Recognised as {0}: {1}. Opened {2} import session(s).").format(
@@ -777,7 +777,7 @@ class StartImportSession(BaseTool):
             return _("You don't have permission to create {0} records.").format(doctype)
         return None
 
-    def _open_target(self, file_doc, sheet, match, cleaned, rows, not_on_site, already) -> Dict[str, Any]:
+    def _open_target(self, file_doc, sheet, match, cleaned, rows, not_on_site, already) -> dict[str, Any]:
         name = f"{os.path.splitext(file_doc.file_name)[0]} - {rows.target['name']}.csv"
         buffer = io.StringIO()
         csv.writer(buffer, lineterminator="\n").writerows([rows.header, *rows.rows])
@@ -800,7 +800,7 @@ class StartImportSession(BaseTool):
 
     def _open_preset_session(
         self, file_doc, sheet, match, cleaned, rows, not_on_site, already, cleaned_file, name
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         from lumen_assistant.utils.import_opening_stock import PRESET_FILE
 
         target = rows.target
@@ -808,7 +808,7 @@ class StartImportSession(BaseTool):
             {
                 "doctype": SESSION_DOCTYPE,
                 "user": frappe.session.user,
-                "chat_session_id": getattr(frappe.local, "ar_session_id", None),
+                "chat_session_id": getattr(frappe.local, "lumen_session_id", None),
                 "file_name": name,
                 "source_file": cleaned_file.name,
                 "file_source": "Site File",
@@ -840,7 +840,7 @@ class StartImportSession(BaseTool):
             {"attached_to_doctype": SESSION_DOCTYPE, "attached_to_name": session.name},
         )
 
-        out: Dict[str, Any] = {
+        out: dict[str, Any] = {
             "session_id": session.name,
             # The session's own file, which start_import's card must name: not the export's (the
             # .xml), which the reply's source names (live 2026-11-10)
@@ -895,7 +895,7 @@ class StartImportSession(BaseTool):
 
     def _map_target(
         self, session, doctype, header, mapping, not_on_site, already, carried=()
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         schema = build_import_schema(doctype)
         fields = {"name"} | {f["fieldname"] for f in schema["fields"]}
         fields |= {
@@ -942,12 +942,12 @@ class StartImportSession(BaseTool):
         return {"mapping": described}
 
 
-def _dropped_text(dropped: Dict[str, int]) -> str:
+def _dropped_text(dropped: dict[str, int]) -> str:
     parts = [f"{count} {reason.replace('_', ' ')}" for reason, count in dropped.items() if count]
     return _("Removed rows: {0}.").format(", ".join(parts)) if parts else _("No rows removed.")
 
 
-def _sheet_fields(chosen, sheets) -> Dict[str, Any]:
+def _sheet_fields(chosen, sheets) -> dict[str, Any]:
     """The sheet read and, for a workbook of several, every sheet. A CSV's one sheet has no name,
     and its columns and row count are the reply's own already."""
     fields = {"sheet": chosen.name} if chosen.name else {}
@@ -956,7 +956,7 @@ def _sheet_fields(chosen, sheets) -> Dict[str, Any]:
     return fields
 
 
-def _preset_arguments_problem(arguments: Dict[str, Any]) -> Optional[str]:
+def _preset_arguments_problem(arguments: dict[str, Any]) -> str | None:
     """Why the preset inputs can't be used, or None. The framework's schema check refuses most of
     these first; a list holding a name that is not a string passes it."""
     if arguments.get("values") is not None and not isinstance(arguments["values"], dict):

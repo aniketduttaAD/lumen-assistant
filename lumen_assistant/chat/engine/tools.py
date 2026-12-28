@@ -188,6 +188,10 @@ _HOWTO_HINTS = (
     "enable",
     "workflow",
     "button",
+    "custom app",
+    "what does",
+    "installed app",
+    "app do",
 )
 _REPORT_HINTS = (
     "report",
@@ -409,7 +413,7 @@ def execute(name: str, args: dict, tools: dict) -> tuple[str, str]:
             result = fence_fields(result, fields)
         result = with_notice(result)
     text = result if isinstance(result, str) else json.dumps(result, default=str, ensure_ascii=False)
-    # Customisation change log. Called after a successful chat/MCP-backed tool run. User instruction: Implement the plan as specified.
+    # Customisation change log. Called after a successful chat/MCP-backed tool run.
     if status == "success":
         try:
             from lumen_assistant.chat.customisation_queue import record_change, snapshot_before

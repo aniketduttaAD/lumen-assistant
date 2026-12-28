@@ -65,7 +65,7 @@ Prefer the attribute form. A metric fence with neither a title nor a value rende
 Interactive chart for numerical comparisons and trends. Use for 2+ data points; prefer a markdown table for 2–3 raw values, prefer a chart when proportions, trends, or distributions matter.
 
 **Supported types:** `bar`, `line`, `pie`, `scatter`, `funnel`, `heatmap`, `calendar`. Set `"stacked": true` to stack series. Currency tooltips use the site currency when `"currency": true`.
-<!-- Loaded by load_skill. Adds funnel/heatmap/calendar plus status-list and table. User instruction: Implement the plan as specified. -->
+<!-- Loaded by load_skill. Adds funnel/heatmap/calendar plus status-list and table.  -->
 
 ### Schema
 
@@ -126,7 +126,7 @@ Express multiple series as multiple entries in `series` — do not nest arrays i
 **❌ Do NOT use Chart.js style with `labels` and `datasets`** — the renderer does not accept this shape and will show "Missing or invalid categories".
 
 ```
-{"type": "bar", "data": {"labels": ["A", "B"], "datasets": [{"label": "Values", "data": [10, 20], "backgroundColor": ["#5470c6", "#91cc75"]}]}}
+{"type": "bar", "data": {"labels": ["A", "B"], "datasets": [{"label": "Values", "data": [10, 20], "backgroundColor": ["#4F46E5", "#0891B2"]}]}}
 ```
 
 **✅ Correct — use `categories` and `series`:**

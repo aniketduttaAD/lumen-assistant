@@ -13,7 +13,7 @@ export function isBuildPlanInteraction(interactionType) {
 	return interactionType === "build_plan";
 }
 
-// The one response that approves a build plan; AR treats anything else as not approved.
+// The one response that approves a build plan; Lumen Chat treats anything else as not approved.
 export function isPlanApproval(response) {
 	return response?.decision === "approve";
 }

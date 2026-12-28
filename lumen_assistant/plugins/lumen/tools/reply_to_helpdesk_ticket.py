@@ -1,4 +1,4 @@
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -37,7 +37,7 @@ class ReplyToHelpdeskTicket(HelpdeskTool):
             "required": ["ticket", "message"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         from helpdesk.utils import is_agent
 
         ticket = str(arguments.get("ticket") or "").strip()

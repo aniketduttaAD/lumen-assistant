@@ -34,7 +34,7 @@ def is_chat_enabled() -> bool:
     if cached is not None:
         return cached
 
-    # Called by assert_chat_access, www/copilot.py, widget embed. Reads site_config lumen_enabled. User instruction: Implement the plan as specified.
+    # Called by assert_chat_access, www/lumen.py, widget embed. Reads site_config lumen_enabled.
     from lumen_assistant.chat.host_gate import host_switched_off
 
     if host_switched_off():

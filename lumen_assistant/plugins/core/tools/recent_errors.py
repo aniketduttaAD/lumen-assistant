@@ -19,7 +19,7 @@ Recent errors tool for the Core plugin.
 Reads the Error Log and failed scheduled jobs so a builder can see what a script caused.
 """
 
-from typing import Any, Dict, List
+from typing import Any
 
 import frappe
 from frappe.query_builder import Order
@@ -93,7 +93,7 @@ class RecentErrors(BaseTool):
             },
         }
 
-    def _errors(self, since, contains: str, limit: int) -> List[Dict[str, Any]]:
+    def _errors(self, since, contains: str, limit: int) -> list[dict[str, Any]]:
         log = frappe.qb.DocType("Error Log")
         query = (
             frappe.qb.from_(log)
@@ -116,7 +116,7 @@ class RecentErrors(BaseTool):
             for row in rows
         ]
 
-    def _failed_jobs(self, since, contains: str, limit: int) -> List[Dict[str, Any]]:
+    def _failed_jobs(self, since, contains: str, limit: int) -> list[dict[str, Any]]:
         job = frappe.qb.DocType("Scheduled Job Log")
         query = (
             frappe.qb.from_(job)
@@ -134,7 +134,7 @@ class RecentErrors(BaseTool):
             for row in rows
         ]
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Return recent Error Log rows and failed scheduled jobs."""
         minutes = max(1, min(int(arguments.get("minutes") or DEFAULT_MINUTES), MAX_MINUTES))
         limit = max(1, min(int(arguments.get("limit") or DEFAULT_LIMIT), MAX_LIMIT))

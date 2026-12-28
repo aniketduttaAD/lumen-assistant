@@ -1,0 +1,10 @@
+{
+  "fixture_id": "custom_app_knowledge",
+  "description": "A custom-app question should search app knowledge and cite a path.",
+  "prompt": "What does this custom app do on submit?",
+  "expect": {
+    "tools_any": ["search_app_knowledge", "get_app_overview", "list_installed_apps"],
+    "cite_path": true,
+    "errors_absent": ["PermissionError", "not permitted"]
+  }
+}

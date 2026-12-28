@@ -20,7 +20,7 @@ describe("answer tables on a phone", () => {
 
 	it("sets monospace on figure cells only, never on every cell", () => {
 		for (const css of [renderer, bubble]) {
-			const mono = rulesFor(css, ":deep\\(td").filter((r) => /--ql-font-mono/.test(r.body));
+			const mono = rulesFor(css, ":deep\\(td").filter((r) => /--lumen-font-mono/.test(r.body));
 			expect(mono.length).toBeGreaterThan(0);
 			for (const rule of mono) expect(rule.selector).toMatch(/td\.md-num/);
 		}

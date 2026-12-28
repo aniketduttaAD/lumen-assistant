@@ -122,7 +122,7 @@ class TestAbortPendingInteractionsMarkerRace(BaseAssistantTest):
         # another client watching the same session (the SPA's own
         # _requestId, or nothing at all before a turn's stream_start). The
         # stream_aborted event, and the value the caller (cancel_stream)
-        # uses to build its own ping, must name AR's own id for the turn —
+        # uses to build its own ping, must name Lumen Chat's own id for the turn —
         # the row's own message_id field — not the caller's.
         from lumen_assistant.chat.api.chat import cancel as cancel_mod
 

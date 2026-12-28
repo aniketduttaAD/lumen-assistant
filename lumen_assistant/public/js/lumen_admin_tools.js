@@ -201,7 +201,7 @@
 
         if (newState === 0) {
             frappe.confirm(
-                'Disable Lumen Chat? The in-Frappe chat widget and /copilot SPA will become unavailable to users.',
+                'Disable Lumen Chat? The in-Frappe chat widget and /lumen SPA will become unavailable to users.',
                 doToggle
             );
         } else {

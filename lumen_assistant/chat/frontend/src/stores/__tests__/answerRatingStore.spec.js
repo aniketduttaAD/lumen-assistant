@@ -20,7 +20,7 @@ describe("answerRatingStore", () => {
 	beforeEach(() => {
 		setActivePinia(createPinia());
 		vi.clearAllMocks();
-		// production: the capabilities endpoint passes through AR's feedback_v2 block.
+		// production: the capabilities endpoint passes through Lumen Chat's feedback_v2 block.
 		useUserStore().capabilities = { feedback_v2: true };
 		store = useAnswerRatingStore();
 	});
@@ -74,7 +74,7 @@ describe("answerRatingStore", () => {
 		api.feedback.answerRatings.mockResolvedValueOnce({ m1: { reaction: "Up", reasons: [] } });
 		await store.load("s1");
 		api.feedback.rateAnswer.mockResolvedValue({ feedback_id: "f", locked: true });
-		// production: support triaged the rating, so AR may hold a state the click never saw.
+		// production: support triaged the rating, so Lumen Chat may hold a state the click never saw.
 		api.feedback.answerRatings.mockResolvedValueOnce({
 			m1: { reaction: "Down", reasons: ["wrong"] },
 		});
@@ -83,7 +83,7 @@ describe("answerRatingStore", () => {
 		expect(store.ratings.m1).toEqual({ reaction: "Down", reasons: ["wrong"] });
 	});
 
-	it("withdraw clears the entry, even when AR kept it", async () => {
+	it("withdraw clears the entry, even when Lumen Chat kept it", async () => {
 		store.ratings = { m1: { reaction: "Up", reasons: [] } };
 		api.feedback.withdrawAnswerRating.mockResolvedValue({ withdrawn: false });
 		await store.withdraw("m1");

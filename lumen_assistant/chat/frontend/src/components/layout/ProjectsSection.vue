@@ -9,7 +9,7 @@
 				:aria-label="__('New project')"
 				@click="startCreate()"
 			>
-				＋
+				<VectorIcon name="plus" :size="16" />
 			</button>
 		</div>
 
@@ -37,7 +37,7 @@
 				data-test="project-row"
 				@click="router.push('/chat/project/' + p.name)"
 			>
-				<span class="project-name">📁 {{ p.title }}</span>
+				<span class="project-name"><VectorIcon name="folder" :size="14" /> {{ p.title }}</span>
 			</button>
 			<button
 				v-if="projects.length > LIMIT"
@@ -60,6 +60,7 @@ import { useProjectsStore } from "@/stores/projectsStore";
 import { useConversationsStore } from "@/stores/conversationsStore";
 import { useToast } from "@/composables/useToast";
 import { __ } from "@/utils/i18n";
+import VectorIcon from "@/components/common/VectorIcon.vue";
 
 const LIMIT = 5;
 
@@ -126,7 +127,7 @@ defineExpose({ startCreate });
 <style scoped>
 .projects-section {
 	flex-shrink: 0;
-	border-bottom: 1px solid var(--ql-border);
+	border-bottom: 1px solid var(--lumen-border);
 	padding-bottom: 0.25rem;
 }
 
@@ -140,14 +141,14 @@ defineExpose({ startCreate });
 .section-title {
 	font-size: 0.75rem;
 	font-weight: 600;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
 }
 
 .add-btn {
 	padding: 0 0.375rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	background: none;
 	border: none;
 	border-radius: 0.375rem;
@@ -155,8 +156,8 @@ defineExpose({ startCreate });
 }
 
 .add-btn:hover {
-	color: var(--ql-text);
-	background-color: var(--ql-subtle);
+	color: var(--lumen-text);
+	background-color: var(--lumen-subtle);
 }
 
 .project-input {
@@ -164,9 +165,9 @@ defineExpose({ startCreate });
 	width: calc(100% - 1rem);
 	margin: 0 0.5rem 0.25rem;
 	font-size: 0.875rem;
-	color: var(--ql-text);
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-accent);
+	color: var(--lumen-text);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-accent);
 	border-radius: 0.375rem;
 	padding: 0.25rem 0.5rem;
 	outline: none;
@@ -184,7 +185,7 @@ defineExpose({ startCreate });
 	text-align: left;
 	padding: 0.375rem 0.75rem;
 	font-size: 0.875rem;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	background: none;
 	border: none;
 	border-radius: 0.5rem;
@@ -192,15 +193,17 @@ defineExpose({ startCreate });
 }
 
 .project-row:hover {
-	background-color: var(--ql-subtle);
+	background-color: var(--lumen-subtle);
 }
 
 .project-row.active {
-	background-color: var(--ql-accent-soft);
+	background-color: var(--lumen-accent-soft);
 }
 
 .project-name {
-	display: block;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -209,14 +212,14 @@ defineExpose({ startCreate });
 .show-all {
 	padding: 0.25rem 0.75rem;
 	font-size: 0.75rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	background: none;
 	border: none;
 	cursor: pointer;
 }
 
 .show-all:hover {
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .empty-add {
@@ -225,7 +228,7 @@ defineExpose({ startCreate });
 	margin: 0.25rem 0.5rem;
 	padding: 0.375rem 0.75rem;
 	font-size: 0.8125rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	background: none;
 	border: none;
 	border-radius: 0.5rem;
@@ -233,7 +236,7 @@ defineExpose({ startCreate });
 }
 
 .empty-add:hover {
-	color: var(--ql-text);
-	background-color: var(--ql-subtle);
+	color: var(--lumen-text);
+	background-color: var(--lumen-subtle);
 }
 </style>

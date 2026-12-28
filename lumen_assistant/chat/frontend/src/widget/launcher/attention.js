@@ -11,7 +11,11 @@ function startTitleFlash() {
 	let showing = false;
 	flashTimer = setInterval(() => {
 		showing = !showing;
-		document.title = showing ? window.__("● Approval needed") : originalTitle;
+		document.title = showing
+			? window.__
+				? window.__("● Approval needed")
+				: "● Approval needed"
+			: originalTitle;
 	}, FLASH_MS);
 }
 
@@ -41,7 +45,7 @@ export function raiseAttention(view, info) {
 			{
 				message: toolName
 					? window.__("Approval needed: {0}", [toolName])
-					: window.__("The assistant needs your approval"),
+					: window.__("Lumen Chat needs your approval"),
 				indicator: "orange",
 			},
 			10,

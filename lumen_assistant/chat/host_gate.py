@@ -6,7 +6,7 @@
 
 Callers: chat/gate.py is_chat_enabled, api/lumen_endpoint.py handle_mcp.
 No existing module reads site_config lumen_enabled. Reads frappe.conf only.
-User instruction: Implement the plan as specified.
+
 """
 
 from __future__ import annotations

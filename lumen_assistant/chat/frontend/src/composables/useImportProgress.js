@@ -19,7 +19,7 @@ let users = 0;
 let unsubscribe = null;
 let timer = null;
 
-/** Frappe's realtime in Desk, the SPA's own socket on /copilot. */
+/** Frappe's realtime in Desk, the SPA's own socket on /lumen. */
 function subscribe(fn) {
 	const realtime = window.frappe?.realtime;
 	if (realtime && typeof realtime.on === "function") {

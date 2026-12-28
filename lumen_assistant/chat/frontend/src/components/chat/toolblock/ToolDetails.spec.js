@@ -2,7 +2,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it } from "vitest";
 import ToolDetails from "./ToolDetails.vue";
 
-// The shape AR streams and Lumen stores for an MCP tool: content parts whose text is the tool's JSON.
+// The shape Lumen Chat streams and Lumen stores for an MCP tool: content parts whose text is the tool's JSON.
 const parts = (value) => [{ text: typeof value === "string" ? value : JSON.stringify(value) }];
 const customers = Array.from({ length: 8 }, (_, i) => ({ name: `CUST-${i + 1}`, territory: "North" }));
 const LIST = {
@@ -91,7 +91,7 @@ describe("ToolDetails", () => {
 	});
 
 	it("says when a script made more steps than it lists, and skips a step the chat has no row for", () => {
-		const steps = [...STEPS, { tool_name: "get_skill", input: {}, status: "success" }];
+		const steps = [...STEPS, { tool_name: "load_skill", input: {}, status: "success" }];
 		const wrapper = mount(ToolDetails, { props: { block: { ...SCRIPT, steps, calls: 120 } } });
 
 		expect(wrapper.findAll(".step-label")).toHaveLength(3);

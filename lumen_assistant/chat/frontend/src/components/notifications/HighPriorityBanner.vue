@@ -58,24 +58,24 @@ const n = computed(() => store.bannerNotification);
 <style scoped>
 .banner {
 	flex-shrink: 0;
-	border-bottom: 1px solid var(--ql-border);
+	border-bottom: 1px solid var(--lumen-border);
 }
 .ntype-info,
 .ntype-feature {
-	background: var(--ql-accent-soft);
-	color: var(--ql-accent);
+	background: var(--lumen-accent-soft);
+	color: var(--lumen-accent);
 }
 .ntype-success {
-	background: color-mix(in srgb, var(--ql-success) 10%, transparent);
-	color: var(--ql-success);
+	background: color-mix(in srgb, var(--lumen-success) 10%, transparent);
+	color: var(--lumen-success);
 }
 .ntype-warning {
-	background: color-mix(in srgb, var(--ql-warning) 10%, transparent);
-	color: var(--ql-warning);
+	background: color-mix(in srgb, var(--lumen-warning) 10%, transparent);
+	color: var(--lumen-warning);
 }
 .ntype-promotion {
-	background: var(--ql-gold-soft);
-	color: var(--ql-gold);
+	background: var(--lumen-gold-soft);
+	color: var(--lumen-gold);
 }
 .banner-row {
 	display: flex;
@@ -118,7 +118,7 @@ const n = computed(() => store.bannerNotification);
 	padding: 0.25rem 0.625rem;
 	border-radius: 0.375rem;
 	color: inherit;
-	background: var(--ql-subtle);
+	background: var(--lumen-subtle);
 	transition: opacity 0.15s ease;
 }
 .banner-action:hover {
@@ -141,7 +141,7 @@ const n = computed(() => store.bannerNotification);
 }
 .banner-close:hover {
 	opacity: 1;
-	background: var(--ql-subtle);
+	background: var(--lumen-subtle);
 }
 .banner-slide-enter-active,
 .banner-slide-leave-active {

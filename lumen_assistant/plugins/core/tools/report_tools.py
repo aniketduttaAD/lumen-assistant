@@ -17,7 +17,7 @@
 import csv
 import io
 import re
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -210,11 +210,11 @@ class ReportTools:
     @staticmethod
     def execute_report(
         report_name: str,
-        filters: Dict[str, Any] = None,
+        filters: dict[str, Any] = None,
         format: str = "json",
         max_rows: int = DEFAULT_MAX_ROWS,
         summary_only: bool = False,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Execute a Frappe report"""
         try:
             report_doc, definitions, refusal = ReportTools._open_report(report_name, filters)
@@ -259,7 +259,7 @@ class ReportTools:
             return {"success": False, "error": str(e)}
 
     @staticmethod
-    def _export_file(report_name: str, report_doc, shaped: dict, format: str) -> Dict[str, Any]:
+    def _export_file(report_name: str, report_doc, shaped: dict, format: str) -> dict[str, Any]:
         """Save the report's rows as a private File and answer with its download link."""
         if report_doc.ref_doctype and not frappe.has_permission(report_doc.ref_doctype, "export"):
             return {"success": False, "error": _("You are not allowed to export this report.")}
@@ -346,7 +346,7 @@ class ReportTools:
         *,
         max_rows: int,
         summary_only: bool,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """The tool's answer from a report run's result: rows capped, totals kept, filters named.
 
         Shared by ``execute_report`` and the MCP task adapter, so a polled task answers exactly
@@ -469,7 +469,7 @@ class ReportTools:
         }
 
     @staticmethod
-    def list_reports(module: str = None, report_type: str = None) -> Dict[str, Any]:
+    def list_reports(module: str = None, report_type: str = None) -> dict[str, Any]:
         """Get list of available reports"""
         try:
             filters = {}
@@ -499,7 +499,7 @@ class ReportTools:
             return {"success": False, "error": str(e)}
 
     @staticmethod
-    def get_report_columns(report_name: str) -> Dict[str, Any]:
+    def get_report_columns(report_name: str) -> dict[str, Any]:
         """Get column information for a report"""
         try:
             if not frappe.db.exists("Report", report_name):
@@ -987,7 +987,7 @@ class ReportTools:
             }
 
     @staticmethod
-    def _validate_filters(filters: Dict[str, Any], report_doc, definitions=None) -> Dict[str, Any]:
+    def _validate_filters(filters: dict[str, Any], report_doc, definitions=None) -> dict[str, Any]:
         """Validate filter values against the report's own declared filter contract.
 
         Accepted values come from the same discovery that ``report_requirements``
@@ -1080,7 +1080,7 @@ class ReportTools:
         }
 
     @staticmethod
-    def _filter_definitions(report_doc) -> Dict[str, Any] | None:
+    def _filter_definitions(report_doc) -> dict[str, Any] | None:
         """The report's declared filter contract: {} when it declares none, None when unknown."""
         try:
             return discover_filter_contract(report_doc)

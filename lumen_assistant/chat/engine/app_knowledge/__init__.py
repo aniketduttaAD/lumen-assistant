@@ -118,7 +118,7 @@ def _search_fulltext(
         return None
     table = f"tab{ENTRY}"
     field_list = ", ".join(f"`{c}`" for c in COLUMNS)
-    conditions = ["MATCH(`title`, `content`, `path`) AGAINST (%s IN BOOLEAN MODE)"]
+    conditions = ["MATCH(`title`, `content`, `path`, `symbol`) AGAINST (%s IN BOOLEAN MODE)"]
     values: list = [boolean_q]
     if app:
         conditions.append("`app` = %s")
@@ -136,7 +136,7 @@ def _search_fulltext(
     secondary_apps = list(KNOWLEDGE_SECONDARY_APPS)
     secondary_placeholders = ", ".join(["%s"] * len(secondary_apps))
     custom_first = f"CASE WHEN `app` IN ({secondary_placeholders}) THEN 1 ELSE 0 END"
-    order = f"({custom_first}) ASC, MATCH(`title`, `content`, `path`) AGAINST (%s IN BOOLEAN MODE) DESC"
+    order = f"({custom_first}) ASC, MATCH(`title`, `content`, `path`, `symbol`) AGAINST (%s IN BOOLEAN MODE) DESC"
     values.extend(secondary_apps)
     values.append(boolean_q)
     values.append(limit)
@@ -209,11 +209,24 @@ def ensure_fulltext_index() -> bool:
             ("tabLumen App Knowledge Entry", "lumen_ak_content_ft"),
         )
         if rows:
-            return True
+            columns = frappe.db.sql(
+                """
+                SELECT COLUMN_NAME FROM information_schema.STATISTICS
+                WHERE TABLE_SCHEMA = DATABASE()
+                  AND TABLE_NAME = %s AND INDEX_NAME = %s
+                ORDER BY SEQ_IN_INDEX
+                """,
+                ("tabLumen App Knowledge Entry", "lumen_ak_content_ft"),
+            )
+            names = [row[0] for row in columns]
+            if names == ["title", "content", "path", "symbol"]:
+                return True
+            frappe.db.sql("ALTER TABLE `tabLumen App Knowledge Entry` DROP INDEX `lumen_ak_content_ft`")
+            _fulltext_index_ready.cache_clear()
         frappe.db.sql(
             """
             ALTER TABLE `tabLumen App Knowledge Entry`
-            ADD FULLTEXT INDEX `lumen_ak_content_ft` (`title`, `content`, `path`)
+            ADD FULLTEXT INDEX `lumen_ak_content_ft` (`title`, `content`, `path`, `symbol`)
             """
         )
         frappe.logger("app_knowledge").info("Created FULLTEXT index lumen_ak_content_ft")
@@ -239,7 +252,7 @@ def search(
         return []
     if _fulltext_index_ready():
         rows = _search_fulltext(words, app=app, kind=kind, kinds=kinds, limit=limit)
-        if rows is not None:
+        if rows:
             return rows
     return _search_like(words, app=app, kind=kind, kinds=kinds, limit=limit)
 

@@ -80,8 +80,8 @@ onUnmounted(() => {
 	bottom: calc(100% + 0.5rem);
 	left: 0;
 	min-width: 220px;
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.75rem;
 	box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
 	padding: 0.375rem;
@@ -97,7 +97,7 @@ onUnmounted(() => {
 	background: transparent;
 	border: none;
 	border-radius: 0.5rem;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	font-size: 0.875rem;
 	text-align: left;
 	cursor: pointer;
@@ -105,20 +105,20 @@ onUnmounted(() => {
 }
 
 .menu-item:hover {
-	background: var(--ql-subtle);
+	background: var(--lumen-subtle);
 }
 
 .menu-item-on,
 .menu-item-on:hover {
-	color: var(--ql-accent);
-	background: var(--ql-accent-soft);
+	color: var(--lumen-accent);
+	background: var(--lumen-accent-soft);
 }
 
 .level-cost,
 .level-hint {
 	margin-left: auto;
 	font-size: 0.75rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .level-cost + .level-hint {
@@ -129,7 +129,7 @@ onUnmounted(() => {
 	margin: 0;
 	padding: 0.375rem 0.875rem 0.25rem;
 	font-size: 0.75rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .dropdown-enter-active,

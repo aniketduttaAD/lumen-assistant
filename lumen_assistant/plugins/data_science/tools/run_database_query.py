@@ -20,7 +20,7 @@ Executes complex SQL queries and provides data analysis capabilities.
 """
 
 import re
-from typing import Any, Dict, List
+from typing import Any
 
 import frappe
 import pandas as pd
@@ -226,7 +226,7 @@ class QueryAndAnalyse(BaseTool):
         """Get tool description"""
         return """Execute complex SQL queries with joins and perform data analysis. Restricted to SELECT statements only. Requires System Manager role for security. Results are NOT filtered by User Permissions — when the answer should reflect what the user may see, use run_python_code or list_documents instead. Provides query validation, optimization suggestions, and statistical analysis of results."""
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Execute query and analyze results"""
         try:
             # System Manager is enforced by the registry via self.required_roles;
@@ -296,7 +296,7 @@ class QueryAndAnalyse(BaseTool):
 
             return {"success": False, "error": str(e)}
 
-    def _validate_query_security(self, query: str) -> Dict[str, Any]:
+    def _validate_query_security(self, query: str) -> dict[str, Any]:
         """Validate query for security - only SELECT statements allowed"""
         # MariaDB executes the body of /*! ... */ and /*M! ... */ comments, so the
         # comment-stripped text checked below would not be what actually runs.
@@ -384,7 +384,7 @@ class QueryAndAnalyse(BaseTool):
             frappe.db.sql(f"SET LOCAL statement_timeout = {STATEMENT_TIMEOUT_SECONDS * 1000}")
         return frappe.db.sql(query, as_dict=True)
 
-    def _execute_query(self, query: str, limit: int) -> Dict[str, Any]:
+    def _execute_query(self, query: str, limit: int) -> dict[str, Any]:
         """Execute the SQL query safely"""
         try:
             import time
@@ -410,7 +410,7 @@ class QueryAndAnalyse(BaseTool):
         except Exception as e:
             return {"success": False, "error": f"Query execution failed: {str(e)}"}
 
-    def _analyze_results(self, data: List[Dict], analysis_type: str) -> Dict[str, Any]:
+    def _analyze_results(self, data: list[dict], analysis_type: str) -> dict[str, Any]:
         """Analyze query results"""
         if not data:
             return {"message": "No data returned from query"}
@@ -461,7 +461,7 @@ class QueryAndAnalyse(BaseTool):
         except Exception as e:
             return {"error": f"Analysis failed: {str(e)}"}
 
-    def _get_optimization_suggestions(self, query: str) -> List[str]:
+    def _get_optimization_suggestions(self, query: str) -> list[str]:
         """Provide query optimization suggestions"""
         suggestions = []
         query_upper = query.upper()
@@ -486,7 +486,7 @@ class QueryAndAnalyse(BaseTool):
 
         return suggestions
 
-    def _get_schema_info(self, query: str) -> Dict[str, Any]:
+    def _get_schema_info(self, query: str) -> dict[str, Any]:
         """Extract schema information for tables used in query.
 
         Uses `frappe.db.get_table_columns_description` so the table name

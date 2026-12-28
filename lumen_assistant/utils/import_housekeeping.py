@@ -16,7 +16,7 @@ plan with no job running it is stopped the way the scheduled sweep stops one. Th
 retention window either way: import_retention deletes them (#34539).
 """
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -50,7 +50,7 @@ def _holds_plan(session) -> bool:
     )
 
 
-def why_not_releasable(session) -> Optional[str]:
+def why_not_releasable(session) -> str | None:
     """Why ``session`` can't be released, or None when it can: a running job is left alone."""
     from lumen_assistant.utils import import_plan, import_run
 
@@ -74,7 +74,7 @@ def why_not_releasable(session) -> Optional[str]:
     return None
 
 
-def release(name: str, reason: str) -> Dict[str, Any]:
+def release(name: str, reason: str) -> dict[str, Any]:
     """Release a stuck session or a dead plan, saying who and why. What was imported stays."""
     _only_system_manager()
     reason = cstr(reason).strip()
@@ -96,11 +96,11 @@ def release(name: str, reason: str) -> Dict[str, Any]:
     return {"session": name, "status": session.status}
 
 
-def sessions(filters: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+def sessions(filters: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     """Every session, for the Import Sessions report: whose, which file, where it stands, its last
     step, its age, whether it holds its file and whether it can be released."""
     filters = frappe._dict(filters or {})
-    where: Dict[str, Any] = {}
+    where: dict[str, Any] = {}
     if filters.get("status"):
         where["status"] = filters.status
     if filters.get("user"):

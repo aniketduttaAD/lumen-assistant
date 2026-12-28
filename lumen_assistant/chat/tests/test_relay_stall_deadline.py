@@ -2,7 +2,7 @@
 # Copyright (C) 2025-2026 Aniket Dutta
 # AGPL-3.0 License
 
-"""A relay that gets no real progress from AR stops waiting and ends the turn with an error."""
+"""A relay that gets no real progress from Lumen Chat stops waiting and ends the turn with an error."""
 
 import json
 import time
@@ -19,10 +19,10 @@ MESSAGE_ID = "msg-stalled"
 STEP_SECONDS = 60
 # A red run must fail rather than hang, so the fake stream gives up after this many events.
 EVENT_CAP = 200
-# The longest AR stays silent on a running Lumen tool: AR's stall floor (TASK_CALL_SECONDS 480
+# The longest Lumen Chat stays silent on a running Lumen tool: Lumen Chat's stall floor (TASK_CALL_SECONDS 480
 # + MCP_CALL_GRACE_SECONDS 15 + a 10 s heartbeat + a 15 s margin = 520) plus one 10 s
-# heartbeat tick before AR notices. Lumen must not import AR.
-AR_LONGEST_SILENT_TOOL_SECONDS = 530
+# heartbeat tick before Lumen Chat notices. Lumen must not import Lumen Chat.
+LUMEN_LONGEST_SILENT_TOOL_SECONDS = 530
 
 
 def _event(name: str, **data) -> dict:
@@ -76,9 +76,9 @@ class TestRelayDeadlineTripped(BaseAssistantTest):
         tripped = relay._relay_deadline_tripped(0, 0, relay.RELAY_NO_PROGRESS_SECONDS)
         self.assertEqual(tripped, "no_progress")
 
-    def test_the_relay_outwaits_ar_on_a_long_running_tool(self):
-        # AR emits only heartbeats while a task-backed tool (a report, an import) runs.
-        self.assertIsNone(relay._relay_deadline_tripped(0, 0, AR_LONGEST_SILENT_TOOL_SECONDS))
+    def test_the_relay_outwaits_lumen_on_a_long_running_tool(self):
+        # Lumen Chat emits only heartbeats while a task-backed tool (a report, an import) runs.
+        self.assertIsNone(relay._relay_deadline_tripped(0, 0, LUMEN_LONGEST_SILENT_TOOL_SECONDS))
         self.assertEqual(relay._relay_deadline_tripped(0, 0, 540), "no_progress")
 
     def test_a_long_turn_that_keeps_moving_trips_at_the_turn_bound(self):
@@ -132,7 +132,7 @@ class RelayStallBase(BaseAssistantTest):
 
     def _send(self, stream):
         return self._run(
-            lambda: relay._relay_ar_stream(
+            lambda: relay._relay_lumen_stream(
                 self.sid,
                 full_prompt="hi",
                 original_message="hi",
@@ -146,7 +146,7 @@ class RelayStallBase(BaseAssistantTest):
 
     def _resume(self, stream, message_id=None):
         return self._run(
-            lambda: relay._relay_ar_interrupt_resume(
+            lambda: relay._relay_lumen_interrupt_resume(
                 self.sid,
                 [{"interruptId": "i1", "response": "approve"}],
                 self.user,
@@ -165,7 +165,7 @@ class RelayStallBase(BaseAssistantTest):
         )
 
     def assertEndedAsStalled(self, emitted, stream):
-        self.assertTrue(stream.closed, "the AR connection must be closed")
+        self.assertTrue(stream.closed, "the Lumen Chat connection must be closed")
         self.assertEqual(emitted[-1]["event"], "stream_error")
         self.assertEqual(emitted[-1]["error_code"], "RELAY_STALLED")
         self.assertEqual(
@@ -176,7 +176,7 @@ class RelayStallBase(BaseAssistantTest):
 
 
 class TestSendRelayStalls(RelayStallBase):
-    # AR heartbeats every 10 s while a turn is parked, so a
+    # Lumen Chat heartbeats every 10 s while a turn is parked, so a
     # turn that hangs mid-tool reaches the relay as stream_start, a chunk, then heartbeats.
     def test_heartbeats_alone_end_the_turn_and_keep_the_partial(self):
         stream = FakeStream(
@@ -337,8 +337,8 @@ class TestResumeRelayStalls(RelayStallBase):
         self.assertEqual(stream.yielded, LATE_CHUNKS + 2)
 
     def test_a_stall_before_the_pause_is_consumed_leaves_the_cards_and_the_row_alone(self):
-        # AR accepted the resume (stream_start) but its agent parks before running anything,
-        # heartbeating the whole time; the pause is still held on AR's side.
+        # Lumen Chat accepted the resume (stream_start) but its agent parks before running anything,
+        # heartbeating the whole time; the pause is still held on Lumen Chat's side.
         row = (
             frappe.get_doc(
                 {

@@ -24,11 +24,11 @@ defineProps({
 }
 dt {
 	overflow-wrap: anywhere;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 dd {
 	margin: 0;
 	overflow-wrap: anywhere;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 </style>

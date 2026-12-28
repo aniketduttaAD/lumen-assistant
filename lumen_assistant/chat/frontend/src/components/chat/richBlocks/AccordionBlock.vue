@@ -58,13 +58,13 @@ function toggle(idx) {
 <style scoped>
 .accordion-block {
 	margin: 0.75rem 0;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
 	overflow: hidden;
 }
 
 .accordion-section + .accordion-section {
-	border-top: 1px solid var(--ql-border);
+	border-top: 1px solid var(--lumen-border);
 }
 
 .accordion-header {
@@ -73,25 +73,25 @@ function toggle(idx) {
 	gap: 0.5rem;
 	width: 100%;
 	padding: 0.75rem 1rem;
-	background: var(--ql-surface);
+	background: var(--lumen-surface);
 	border: none;
 	cursor: pointer;
 	text-align: left;
 	font-size: 0.875rem;
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	transition: background 0.15s;
 }
 
 .accordion-header:hover {
-	background: var(--ql-subtle);
+	background: var(--lumen-subtle);
 }
 
 .accordion-chevron {
 	width: 1rem;
 	height: 1rem;
 	flex-shrink: 0;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	transition: transform 0.2s ease;
 }
 
@@ -107,7 +107,7 @@ function toggle(idx) {
 	padding: 0 1rem 0.75rem;
 	font-size: 0.8125rem;
 	line-height: 1.6;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .accordion-body :deep(p) {
@@ -137,7 +137,7 @@ function toggle(idx) {
 }
 .accordion-body :deep(code) {
 	padding: 0.0625rem 0.25rem;
-	background: var(--ql-subtle);
+	background: var(--lumen-subtle);
 	border-radius: 0.25rem;
 	font-size: 0.8em;
 }

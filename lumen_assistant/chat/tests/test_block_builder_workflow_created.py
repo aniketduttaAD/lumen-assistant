@@ -5,7 +5,7 @@ from lumen_assistant.chat.api.block_builder import BlockBuilder
 _EVENT = {
     "workflow_name": "Weekly Overdue Invoice Chaser",
     "docname": "WF-00049",
-    "link": "/copilot/agents/WF-00049",
+    "link": "/lumen/agents/WF-00049",
     "status": "Draft",
     "action": "created",
 }
@@ -20,7 +20,7 @@ class TestBlockBuilderWorkflowCreated(unittest.TestCase):
         b = blocks[0]
         self.assertEqual(b["docname"], "WF-00049")
         self.assertEqual(b["workflow_name"], "Weekly Overdue Invoice Chaser")
-        self.assertEqual(b["link"], "/copilot/agents/WF-00049")
+        self.assertEqual(b["link"], "/lumen/agents/WF-00049")
         self.assertEqual(b["status"], "Draft")
         self.assertEqual(b["action"], "created")
         self.assertTrue(b["id"])

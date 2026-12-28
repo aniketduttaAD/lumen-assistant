@@ -4,14 +4,14 @@
 
 """Search the installed-app knowledge index (plan §5.6)."""
 
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
 
 from lumen_assistant.core.base_tool import BaseTool
 
-DEFAULT_LIMIT = 6
+DEFAULT_LIMIT = 15
 MAX_LIMIT = 50
 MAX_SNIPPET_CHARS = 350
 # What a user without System Manager may see: names and descriptions, never code.
@@ -48,6 +48,15 @@ KINDS = (
     "lumen_page",
     "custom_field",
     "property_setter",
+    "workflow",
+    "dashboard",
+    "assignment_rule",
+    "webhook",
+    "email_template",
+    "auto_email_report",
+    "scheduled_job_type",
+    "auto_repeat",
+    "letter_head",
 )
 
 
@@ -90,7 +99,7 @@ class SearchAppKnowledge(BaseTool):
             "required": ["query"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         from lumen_assistant.chat.engine import app_knowledge as ak
 
         query = (arguments.get("query") or "").strip()

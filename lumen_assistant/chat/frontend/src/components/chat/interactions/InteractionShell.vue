@@ -54,15 +54,15 @@ const ICONS = {
 .ix-card {
 	container-type: inline-size;
 	margin: 8px 0;
-	border-radius: var(--ql-radius-xl, 12px);
-	border: 1px solid var(--ql-border);
-	background: var(--ql-surface);
+	border-radius: var(--lumen-radius-xl, 12px);
+	border: 1px solid var(--lumen-border);
+	background: var(--lumen-surface);
 	overflow: hidden;
 }
 
 /* The one attention signal: a gold edge while the card waits on the user (gold = consequence). */
 .ix-waiting {
-	border-color: color-mix(in srgb, var(--ql-gold) 45%, var(--ql-border));
+	border-color: color-mix(in srgb, var(--lumen-gold) 45%, var(--lumen-border));
 	box-shadow: 0 1px 3px rgba(26, 26, 23, 0.06);
 }
 
@@ -80,14 +80,14 @@ const ICONS = {
 	justify-content: center;
 	width: 28px;
 	height: 28px;
-	border-radius: var(--ql-radius-md, 8px);
-	background: var(--ql-gold-soft);
-	color: var(--ql-warning);
+	border-radius: var(--lumen-radius-md, 8px);
+	background: var(--lumen-gold-soft);
+	color: var(--lumen-warning);
 }
 
 .ix-card:not(.ix-waiting) .ix-icon {
-	background: var(--ql-subtle);
-	color: var(--ql-text-muted);
+	background: var(--lumen-subtle);
+	color: var(--lumen-text-muted);
 }
 
 .ix-icon svg {
@@ -106,7 +106,7 @@ const ICONS = {
 	font-size: 14px;
 	font-weight: 600;
 	line-height: 1.35;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	overflow-wrap: anywhere;
 	text-wrap: balance;
 }
@@ -115,7 +115,7 @@ const ICONS = {
 	margin: 3px 0 0;
 	font-size: 12.5px;
 	line-height: 1.45;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 
 .ix-status {
@@ -125,7 +125,7 @@ const ICONS = {
 	gap: 6px;
 	margin-top: 5px;
 	font-size: 12px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	white-space: nowrap;
 }
 
@@ -133,7 +133,7 @@ const ICONS = {
 	width: 7px;
 	height: 7px;
 	border-radius: 50%;
-	background: var(--ql-gold);
+	background: var(--lumen-gold);
 }
 
 .ix-body:empty {

@@ -69,7 +69,7 @@
             "title": "Employees by Department",
             "description": "Workforce distribution across departments",
             "x_field": "department",
-            "y_field": "name", 
+            "y_field": "name",
             "aggregate": "count",
             "filters": {"status": "Active"},
             "chart_options": {
@@ -215,7 +215,7 @@
         {
             "field": "designation",
             "type": "multiselect",
-            "label": "Designation", 
+            "label": "Designation",
             "options_from": "designation"
         },
         {

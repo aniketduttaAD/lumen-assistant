@@ -52,7 +52,7 @@ const columns = computed(() => [...new Set(props.rows.flatMap((row) => Object.ke
 	border: none;
 	padding: 0;
 	font-size: 11px;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	cursor: pointer;
 }
 
@@ -67,19 +67,19 @@ const columns = computed(() => [...new Set(props.rows.flatMap((row) => Object.ke
 .rows-table {
 	border-collapse: collapse;
 	font-size: 11px;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 }
 
 .rows-table th,
 .rows-table td {
 	padding: 2px 6px;
 	text-align: left;
-	border-bottom: 1px solid var(--ql-border);
+	border-bottom: 1px solid var(--lumen-border);
 	vertical-align: top;
 }
 
 .rows-table th {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	font-weight: 500;
 }
 </style>

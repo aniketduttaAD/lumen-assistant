@@ -16,6 +16,6 @@ describe("widget-only styles under preflight", () => {
 	});
 
 	it("rests the header actions on the secondary text colour", () => {
-		expect(rule(style("WidgetPanel.vue"), "\\.wp-actions button")).toMatch(/color:\s*var\(--ql-text-secondary\)/);
+		expect(rule(style("WidgetPanel.vue"), "\\.wp-actions button")).toMatch(/color:\s*var\(--lumen-text-secondary\)/);
 	});
 });

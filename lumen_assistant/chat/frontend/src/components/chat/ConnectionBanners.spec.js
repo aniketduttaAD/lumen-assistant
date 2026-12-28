@@ -6,13 +6,13 @@ import ConnectionBanners from "./ConnectionBanners.vue";
 
 beforeEach(() => setActivePinia(createPinia()));
 
-const AR_TEXT = "Monthly credit quota exceeded. Please upgrade your plan, purchase credits, or wait for the next billing cycle.";
-const mk = (props) => mount(ConnectionBanners, { props: { error: AR_TEXT, ...props }, global: { stubs: { RouterLink: RouterLinkStub } } });
+const LUMEN_TEXT = "Monthly credit quota exceeded. Please upgrade your plan, purchase credits, or wait for the next billing cycle.";
+const mk = (props) => mount(ConnectionBanners, { props: { error: LUMEN_TEXT, ...props }, global: { stubs: { RouterLink: RouterLinkStub } } });
 
 describe("ConnectionBanners quota CTA", () => {
 	it("other errors are unchanged", () => {
 		const w = mk({ errorCode: "network", isAdmin: true });
-		expect(w.text()).toContain(AR_TEXT);
+		expect(w.text()).toContain(LUMEN_TEXT);
 		expect(w.findAllComponents(RouterLinkStub)).toHaveLength(0);
 	});
 	it("dismiss emits dismiss-error even for quota errors", () => {

@@ -48,12 +48,12 @@ defineEmits(["keep", "turn-off"]);
 	gap: 12px;
 	margin-bottom: 8px;
 	padding: 8px 12px;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 10px;
-	background: var(--ql-subtle);
+	background: var(--lumen-subtle);
 	font-size: 13px;
 	line-height: 1.4;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .aa-actions {
@@ -64,7 +64,7 @@ defineEmits(["keep", "turn-off"]);
 
 .aa-btn {
 	padding: 4px 10px;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 8px;
 	background: transparent;
 	color: inherit;
@@ -74,9 +74,9 @@ defineEmits(["keep", "turn-off"]);
 }
 
 .aa-btn-primary {
-	border-color: var(--ql-accent);
-	background: var(--ql-accent);
-	color: var(--ql-on-accent, #fff);
+	border-color: var(--lumen-accent);
+	background: var(--lumen-accent);
+	color: var(--lumen-on-accent, #fff);
 }
 
 .aa-btn:disabled {

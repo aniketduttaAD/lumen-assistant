@@ -27,7 +27,7 @@
 	align-items: center;
 	justify-content: center;
 	padding: 16px;
-	background: color-mix(in srgb, var(--ql-bg) 82%, transparent);
+	background: color-mix(in srgb, var(--lumen-bg) 82%, transparent);
 	pointer-events: none;
 }
 .file-drop-card {
@@ -36,14 +36,14 @@
 	align-items: center;
 	gap: 6px;
 	padding: 28px 36px;
-	border: 2px dashed var(--ql-accent);
+	border: 2px dashed var(--lumen-accent);
 	border-radius: 14px;
-	background: var(--ql-surface);
-	color: var(--ql-text);
+	background: var(--lumen-surface);
+	color: var(--lumen-text);
 	text-align: center;
 }
 .file-drop-icon {
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 }
 .file-drop-title {
 	font-size: 16px;
@@ -51,6 +51,6 @@
 }
 .file-drop-hint {
 	font-size: 13px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 </style>

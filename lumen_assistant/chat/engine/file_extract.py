@@ -127,12 +127,15 @@ def pages(record) -> list[dict]:
 def _read(file_name: str, content: bytes) -> dict:
     kind = kind_of(file_name)
     if kind == "pdf":
-        found, total = local_ocr.ocr_pdf_pages(content, MAX_PDF_PAGES)
-        return {
-            "method": "pdf",
-            "page_count": total,
-            "pages": [{"n": p.number, "text": p.text, "confident": p.confident} for p in found],
-        }
+        try:
+            found, total = local_ocr.ocr_pdf_pages(content, MAX_PDF_PAGES)
+            return {
+                "method": "pdf",
+                "page_count": total,
+                "pages": [{"n": p.number, "text": p.text, "confident": p.confident} for p in found],
+            }
+        except RuntimeError:
+            return _pypdf_pages(content)
     if kind == "image":
         reading = local_ocr.ocr_document_bytes(content)
         return {"method": "ocr", "pages": [{"n": 1, "text": reading.text, "confident": reading.confident}]}
@@ -155,6 +158,17 @@ def _line_pages(text: str) -> list[dict]:
         {"n": i // PAGE_ROWS + 1, "text": "\n".join(lines[i : i + PAGE_ROWS])}
         for i in range(0, len(lines), PAGE_ROWS)
     ] or [{"n": 1, "text": ""}]
+
+
+def _pypdf_pages(content: bytes) -> dict:
+    """Read a digital PDF with pypdf when the optional OCR extra is not installed."""
+    from pypdf import PdfReader
+
+    reader = PdfReader(io.BytesIO(content))
+    pages = []
+    for index, page in enumerate(reader.pages[:MAX_PDF_PAGES], start=1):
+        pages.append({"n": index, "text": page.extract_text() or "", "confident": True})
+    return {"method": "pdf", "page_count": len(reader.pages), "pages": pages}
 
 
 def docx_text(content: bytes) -> str:

@@ -21,7 +21,7 @@ sandbox or a blocked attribute such as ``format`` fails only when the script run
 """
 
 import ast
-from typing import Any, List, Optional, Tuple
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -53,7 +53,7 @@ def sandbox_globals() -> Any:
                 form_dict.setdefault(key, value)
 
 
-def _compile_problems(script: str) -> List[str]:
+def _compile_problems(script: str) -> list[str]:
     """RestrictedPython's compile errors, each already prefixed with its line."""
     try:
         compile_restricted(script, policy=FrappeTransformer)
@@ -63,7 +63,7 @@ def _compile_problems(script: str) -> List[str]:
     return []
 
 
-def _dotted_chain(node: ast.Attribute) -> Optional[List[str]]:
+def _dotted_chain(node: ast.Attribute) -> list[str] | None:
     """["frappe", "db", "get_value"] for frappe.db.get_value; None unless it starts at a name."""
     parts = []
     while isinstance(node, ast.Attribute):
@@ -75,7 +75,7 @@ def _dotted_chain(node: ast.Attribute) -> Optional[List[str]]:
     return parts[::-1]
 
 
-def _missing_name(chain: List[str], sandbox: Any) -> Optional[str]:
+def _missing_name(chain: list[str], sandbox: Any) -> str | None:
     """The dotted prefix of ``chain`` that the sandbox does not have, if any."""
     current = sandbox.get(chain[0])
     for depth, part in enumerate(chain[1:], start=1):
@@ -98,7 +98,7 @@ def _missing_name_problem(line: int, name: str) -> str:
     ).format(line, name)
 
 
-def _name_problems(tree: ast.AST, sandbox: Any) -> List[Tuple[int, str]]:
+def _name_problems(tree: ast.AST, sandbox: Any) -> list[tuple[int, str]]:
     """(line, problem) for blocked attributes such as format, and sandbox names that do not exist."""
     assigned = {
         node.id for node in ast.walk(tree) if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store)
@@ -124,7 +124,7 @@ def _name_problems(tree: ast.AST, sandbox: Any) -> List[Tuple[int, str]]:
     return problems
 
 
-def sandbox_problems(script: str) -> List[str]:
+def sandbox_problems(script: str) -> list[str]:
     """Why ``script`` would fail in the Server Script sandbox, one line each; empty when it would not."""
     problems = _compile_problems(script)
     if problems:

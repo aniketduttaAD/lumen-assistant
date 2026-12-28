@@ -87,6 +87,8 @@ CORE_TOOLS_LIGHT = (
 CORE_TOOLS_LIGHT_HOWTO = (
     "search_app_knowledge",
     "get_doctype_logic",
+    "list_installed_apps",
+    "get_app_overview",
 )
 CORE_TOOLS_LIGHT_REPORT = (
     "report_list",
@@ -97,6 +99,8 @@ CORE_TOOLS_HOWTO = (
     "search_app_knowledge",
     "get_doctype_logic",
     "get_doctype_info",
+    "list_installed_apps",
+    "get_app_overview",
 )
 CORE_TOOLS_REPORT = (
     "report_list",
@@ -136,10 +140,10 @@ MAX_INITIAL_TOOLS = 40
 CORE_TOOLS = CORE_TOOLS_WORK
 
 # Skills index budget in the system prompt (~chars; estimate tokens as chars/4).
-SKILLS_INDEX_MAX_CHARS = 1_500
-SKILLS_INDEX_FAST_MAX_CHARS = 600
+SKILLS_INDEX_MAX_CHARS = 6_000
+SKILLS_INDEX_FAST_MAX_CHARS = 1_200
 # Hard cap on skill body returned by load_skill (chat engine only; MCP resources are unchanged).
-LOAD_SKILL_MAX_CHARS = 4_000
+LOAD_SKILL_MAX_CHARS = 16_000
 STICKY_STEPDOWN_FAST_TURNS = 2
 
 INDEX_MAX_FILE_BYTES = 256 * 1024

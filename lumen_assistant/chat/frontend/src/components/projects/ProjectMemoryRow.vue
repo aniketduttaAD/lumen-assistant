@@ -101,7 +101,7 @@ function save() {
 	gap: 0.625rem;
 	padding: 0.375rem 0;
 	font-size: 0.875rem;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .content {
@@ -117,17 +117,17 @@ function save() {
 	font-weight: 600;
 	padding: 0.125rem 0.5rem;
 	border-radius: 999px;
-	background: var(--ql-subtle);
-	color: var(--ql-text-muted);
+	background: var(--lumen-subtle);
+	color: var(--lumen-text-muted);
 }
 
 .pill.type-preference {
-	background: var(--ql-accent-soft);
-	color: var(--ql-accent);
+	background: var(--lumen-accent-soft);
+	color: var(--lumen-accent);
 }
 
 .pill.type-correction {
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 }
 
 .editor {
@@ -142,9 +142,9 @@ function save() {
 	font-size: 0.875rem;
 	font-family: inherit;
 	line-height: 1.5;
-	color: var(--ql-text);
-	background: var(--ql-bg);
-	border: 1px solid var(--ql-accent);
+	color: var(--lumen-text);
+	background: var(--lumen-bg);
+	border: 1px solid var(--lumen-accent);
 	border-radius: 0.375rem;
 	resize: vertical;
 	outline: none;
@@ -160,7 +160,7 @@ function save() {
 	flex-shrink: 0;
 	font-size: 0.75rem;
 	font-weight: 500;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	background: none;
 	border: none;
 	border-radius: 0.25rem;
@@ -169,16 +169,16 @@ function save() {
 }
 
 .text-btn:hover:not(:disabled) {
-	color: var(--ql-text);
-	background: var(--ql-subtle);
+	color: var(--lumen-text);
+	background: var(--lumen-subtle);
 }
 
 .text-btn.primary {
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 }
 
 .text-btn.danger {
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 }
 
 .text-btn:disabled {

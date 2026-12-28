@@ -1,6 +1,6 @@
 import css from "./launcher.css?inline";
 
-const MARK = `<img class="lumen-mark" src="/assets/lumen_assistant/images/LUMEN_mark.svg" alt="" />`;
+const MARK = `<img class="lumen-mark" src="/assets/lumen_assistant/images/lumen-animated.svg" alt="" />`;
 
 export function createLauncherView(doc) {
 	const host = doc.createElement("div");
@@ -10,7 +10,7 @@ export function createLauncherView(doc) {
 	root.innerHTML = `<style>${css}</style>
 		<div class="lumen-widget">
 			<div class="lumen-tooltip"><span class="lumen-tooltip-icon"></span><span class="lumen-tooltip-text"></span></div>
-			<button class="lumen-toggle-btn" type="button" aria-label="Open assistant">${MARK}
+			<button class="lumen-toggle-btn" type="button" aria-label="Open Lumen Chat">${MARK}
 				<span class="lumen-approval-badge" aria-hidden="true"></span>
 			</button>
 		</div>`;

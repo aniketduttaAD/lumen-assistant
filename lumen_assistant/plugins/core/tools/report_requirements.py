@@ -20,7 +20,7 @@ Understand report requirements, structure, and metadata before execution.
 """
 
 import re
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -52,7 +52,7 @@ def _extract_js_string_literals(text: str) -> list:
     ]
 
 
-def normalize_filter_options(filter_def: Dict[str, Any]) -> Dict[str, Any]:
+def normalize_filter_options(filter_def: dict[str, Any]) -> dict[str, Any]:
     """Express a value-constrained filter's accepted values as an explicit list.
 
     Report JS declares Select options three ways: an array of strings, an array
@@ -82,7 +82,7 @@ def normalize_filter_options(filter_def: Dict[str, Any]) -> Dict[str, Any]:
 _KNOWN_CONTRACT_STATUSES = ("resolved", "no_filters_declared")
 
 
-def discover_filter_contract(report_doc) -> Optional[Dict[str, Dict[str, Any]]]:
+def discover_filter_contract(report_doc) -> dict[str, dict[str, Any]] | None:
     """The report's filter contract as ``{fieldname: definition}``, or None when unknown.
 
     ``{}`` means the report positively declares no filters; None means discovery
@@ -100,7 +100,7 @@ def discover_filter_contract(report_doc) -> Optional[Dict[str, Dict[str, Any]]]:
     }
 
 
-def discover_filter_definitions(report_doc) -> Dict[str, Dict[str, Any]]:
+def discover_filter_definitions(report_doc) -> dict[str, dict[str, Any]]:
     """The report's filter contract as ``{fieldname: definition}``.
 
     The single entry point shared by ``report_requirements``, which advertises the
@@ -190,7 +190,7 @@ class ReportRequirements(BaseTool):
             "required": ["report_name"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Execute report requirements analysis"""
         report_name = arguments.get("report_name")
         include_metadata = arguments.get("include_metadata", False)
@@ -296,7 +296,7 @@ class ReportRequirements(BaseTool):
 
             return {"success": False, "error": str(e)}
 
-    def _build_requirements_from_parsed_filters(self, parsed_filters: Dict[str, Any]) -> Dict[str, Any]:
+    def _build_requirements_from_parsed_filters(self, parsed_filters: dict[str, Any]) -> dict[str, Any]:
         """
         Build filter requirements from parsed filter definitions.
 
@@ -372,7 +372,7 @@ class ReportRequirements(BaseTool):
 
         return requirements
 
-    def _analyze_filter_requirements(self, report_name: str, report_type: str) -> Dict[str, Any]:
+    def _analyze_filter_requirements(self, report_name: str, report_type: str) -> dict[str, Any]:
         """Analyze filter requirements for the report (fallback for pattern-based matching)"""
         requirements = {
             "common_required_filters": [],
@@ -594,7 +594,7 @@ class ReportRequirements(BaseTool):
             ),
         }
 
-    def _parse_filters_child_table(self, child_rows) -> Dict[str, Any]:
+    def _parse_filters_child_table(self, child_rows) -> dict[str, Any]:
         """Convert ``Report.filters`` child-table rows to the parsed-filter shape."""
         filters = []
         for row in child_rows:
@@ -620,7 +620,7 @@ class ReportRequirements(BaseTool):
         return self._build_parsed_filter_result(filters)
 
     @staticmethod
-    def _build_parsed_filter_result(filters: list[Dict[str, Any]]) -> Dict[str, Any]:
+    def _build_parsed_filter_result(filters: list[dict[str, Any]]) -> dict[str, Any]:
         """Build the canonical parsed-filter payload and preserve conditional requirements.
 
         Every discovery source funnels through here, so it is also where a
@@ -854,7 +854,7 @@ class ReportRequirements(BaseTool):
         candidate = frappe.get_app_path(app_name, "public", "js", f"{source_name}.js")
         return candidate if os.path.isfile(candidate) else None
 
-    def _extract_pushed_filters_from_js(self, js_content: str) -> Dict[str, Any]:
+    def _extract_pushed_filters_from_js(self, js_content: str) -> dict[str, Any]:
         """Parse report-specific filters appended with ``filters.push(...)``."""
         import re
 
@@ -869,7 +869,7 @@ class ReportRequirements(BaseTool):
             filters.extend(parsed.get("filters", []))
         return self._build_parsed_filter_result(filters)
 
-    def _merge_parsed_filters(self, base: Dict[str, Any], extension: Dict[str, Any]) -> Dict[str, Any]:
+    def _merge_parsed_filters(self, base: dict[str, Any], extension: dict[str, Any]) -> dict[str, Any]:
         """Merge parsed filter sets by fieldname while keeping report-specific overrides."""
         merged = []
         positions = {}
@@ -933,7 +933,7 @@ class ReportRequirements(BaseTool):
         details["source"] = "shared_js"
         return self._merge_parsed_filters(shared_parsed, appended), details
 
-    def _parse_script_report_filters(self, report_name: str, module_name: str) -> Dict[str, Any]:
+    def _parse_script_report_filters(self, report_name: str, module_name: str) -> dict[str, Any]:
         """
         Parse JavaScript filter definitions for a Script Report.
 
@@ -989,7 +989,7 @@ class ReportRequirements(BaseTool):
             frappe.log_error(f"Error parsing Script Report filters for {report_name}: {str(e)}")
             return None
 
-    def _parse_js_filter_array(self, filters_text: str) -> Dict[str, Any]:
+    def _parse_js_filter_array(self, filters_text: str) -> dict[str, Any]:
         """
         Parse JavaScript filter array text into Python dictionary.
 
@@ -1090,7 +1090,7 @@ class ReportRequirements(BaseTool):
 
         return self._build_parsed_filter_result(filters)
 
-    def _get_comprehensive_metadata(self, report_name: str) -> Dict[str, Any]:
+    def _get_comprehensive_metadata(self, report_name: str) -> dict[str, Any]:
         """Get comprehensive report metadata - merged from get_report_data functionality"""
         try:
             # Check if report exists

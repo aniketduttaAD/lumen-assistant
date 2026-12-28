@@ -218,15 +218,15 @@ defineEmits([
 	background: transparent;
 	border: none;
 	border-radius: 0.5rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	cursor: pointer;
 	transition: all 0.15s ease;
 	flex-shrink: 0;
 }
 
 .toolbar-btn:hover:not(:disabled) {
-	color: var(--ql-text);
-	background: var(--ql-subtle);
+	color: var(--lumen-text);
+	background: var(--lumen-subtle);
 }
 
 .toolbar-btn:disabled {
@@ -235,8 +235,8 @@ defineEmits([
 }
 
 .toolbar-btn-active {
-	color: var(--ql-accent);
-	background: var(--ql-accent-soft);
+	color: var(--lumen-accent);
+	background: var(--lumen-accent-soft);
 }
 
 .toolbar-btn svg {
@@ -260,7 +260,7 @@ defineEmits([
 	width: 0.375rem;
 	height: 0.375rem;
 	border-radius: 9999px;
-	background: var(--ql-accent);
+	background: var(--lumen-accent);
 }
 
 .toolbar-btn-pill {
@@ -271,7 +271,7 @@ defineEmits([
 }
 
 .toolbar-btn-auto-approve {
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 9999px;
 	height: 1.875rem;
 	padding: 0 0.6875rem;
@@ -292,11 +292,11 @@ defineEmits([
 	align-items: center;
 	gap: 0.375rem;
 	padding: 0.25rem 0.5rem;
-	background: var(--ql-subtle);
-	border: 1px solid var(--ql-border);
+	background: var(--lumen-subtle);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
 	font-size: 0.75rem;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	min-width: 0;
 	flex-shrink: 1;
 }
@@ -304,7 +304,7 @@ defineEmits([
 .context-icon {
 	width: 0.75rem;
 	height: 0.75rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	flex-shrink: 0;
 }
 
@@ -320,7 +320,7 @@ defineEmits([
 	align-items: center;
 	gap: 0.25rem;
 	font-size: 0.6875rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	white-space: nowrap;
 	opacity: 0;
 	transition: opacity 0.2s ease;
@@ -332,15 +332,15 @@ defineEmits([
 	padding: 0.0625rem 0.25rem;
 	font-family: inherit;
 	font-size: 0.6875rem;
-	color: var(--ql-text);
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	color: var(--lumen-text);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.25rem;
 	line-height: 1;
 }
 
 .kbd-sep {
-	color: var(--ql-border);
+	color: var(--lumen-border);
 	margin: 0 0.125rem;
 }
 
@@ -381,7 +381,7 @@ defineEmits([
 }
 
 .send-btn-stop {
-	background: var(--ql-danger);
+	background: var(--lumen-danger);
 	color: #fff;
 	cursor: pointer;
 }

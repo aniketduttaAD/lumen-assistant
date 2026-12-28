@@ -2,15 +2,15 @@
 # Copyright (C) 2025-2026 Aniket Dutta
 # AGPL-3.0 License
 
-"""A resume resolves its answered cards only once AR is running the resumed turn.
+"""A resume resolves its answered cards only once Lumen Chat is running the resumed turn.
 
 The resume relay used to mark the cards approved or rejected before it called
-AR. When AR was unreachable, or refused the resume after its stream_start
+Lumen Chat. When Lumen Chat was unreachable, or refused the resume after its stream_start
 (SESSION_BUSY), the error branch saved the turn's row with the cards decided
-and its text replaced by the cycle's empty reply, while AR still held the
+and its text replaced by the cycle's empty reply, while Lumen Chat still held the
 pause. After a reload no client could answer the cards again.
 
-Drives ``_relay_ar_interrupt_resume`` over a fake SDK stream against a real
+Drives ``_relay_lumen_interrupt_resume`` over a fake SDK stream against a real
 Lumen Chat Message row owned by a throwaway user. The worker-thread Frappe
 context, the cancel flag, the socket and the quota cache are stubbed; the row
 writes are real and roll back when the class finishes.
@@ -93,7 +93,7 @@ class TestResumeResolvesCardsOnlyOnceARRuns(BaseAssistantTest):
     def _resume(self, *events, response="approve", stream=None, polls=None) -> list[dict]:
         """Run one resume over ``events``, or over ``stream`` when given; return
         the socket payloads it emitted. ``polls`` feeds the cancel flag's
-        answers in turn (the first read is the pre-AR check, then one per
+        answers in turn (the first read is the pre-Lumen Chat check, then one per
         event); omitted, the flag never reads True."""
         client = MagicMock()
         client.stream_chat.return_value = stream if stream is not None else (event for event in events)
@@ -120,7 +120,7 @@ class TestResumeResolvesCardsOnlyOnceARRuns(BaseAssistantTest):
                     relay, "_emit_socket_event", side_effect=lambda _sid, payload: emitted.append(payload)
                 )
             )
-            relay._relay_ar_interrupt_resume(
+            relay._relay_lumen_interrupt_resume(
                 session_id=SESSION_ID,
                 interrupt_response=[{"interruptId": "int-1", "response": response}],
                 user=self.user,
@@ -148,16 +148,16 @@ class TestResumeResolvesCardsOnlyOnceARRuns(BaseAssistantTest):
         self.assertEqual(row.content, PAUSED_TEXT)
         self.assertFalse(row.errored)
 
-    def test_an_unreachable_ar_leaves_the_pause_as_it_stood(self):
+    def test_an_unreachable_lumen_leaves_the_pause_as_it_stood(self):
         emitted = self._resume(_error("CONNECTION_ERROR"))
 
         self.assertTurnUntouched()
         self.assertEqual(emitted[-1]["error_code"], "CONNECTION_ERROR")
 
     def test_a_refusal_after_the_resumed_start_keeps_the_cards_pending(self):
-        """AR emits the resumed stream_start before agent_pool takes the session
+        """Lumen Chat emits the resumed stream_start before agent_pool takes the session
         lock, and can emit a task_updated event right before the refusal: neither
-        shows that AR consumed the pause."""
+        shows that Lumen Chat consumed the pause."""
         plan = {
             "id": "plan-1",
             "status": "running",
@@ -180,7 +180,7 @@ class TestResumeResolvesCardsOnlyOnceARRuns(BaseAssistantTest):
 
         self.assertTurnUntouched()
 
-    def test_a_pause_ar_no_longer_holds_settles_as_expired(self):
+    def test_a_pause_lumen_no_longer_holds_settles_as_expired(self):
         for code in ("INTERRUPT_EXPIRED", "INTERRUPT_NOT_FOUND"):
             with self.subTest(code=code):
                 frappe.db.set_value(
@@ -197,9 +197,9 @@ class TestResumeResolvesCardsOnlyOnceARRuns(BaseAssistantTest):
                 self.assertFalse(row.errored)
 
     def test_a_pause_gone_refusal_after_a_plan_or_sources_event_does_not_persist_them(self):
-        """AR can emit ``sources`` or ``plan_created``/``task_updated`` ahead of
+        """Lumen Chat can emit ``sources`` or ``plan_created``/``task_updated`` ahead of
         a refusal (both are kept out of _RESUME_PROGRESS_EVENTS) — neither
-        means AR consumed the pause. INTERRUPT_EXPIRED still settles the card
+        means Lumen Chat consumed the pause. INTERRUPT_EXPIRED still settles the card
         as expired, but the sources/plan blocks belong to a cycle that
         produced nothing and must never land on the row."""
         plan = {
@@ -281,13 +281,13 @@ class TestResumeResolvesCardsOnlyOnceARRuns(BaseAssistantTest):
         self.assertEqual(self._card_status(blocks), "approved")
 
     def test_a_resume_relay_that_fails_after_the_turn_ran_keeps_the_text_before_the_pause(self):
-        def ar_stream():
+        def lumen_stream():
             yield RESUMED_START
             yield _event("stream_chunk", content="The ToDo is created, and")
-            raise ConnectionError("AR went away")
+            raise ConnectionError("Lumen Chat went away")
 
         with patch("frappe.log_error"):
-            self._resume(stream=ar_stream())
+            self._resume(stream=lumen_stream())
 
         row, _blocks = self._stored()
         self.assertEqual(row.content, f"{PAUSED_TEXT}\n\nThe ToDo is created, and")
@@ -315,7 +315,7 @@ class TestResumeResolvesCardsOnlyOnceARRuns(BaseAssistantTest):
     def test_a_stop_polled_after_a_finished_resume_cycle_does_not_append_it_twice(self):
         """Same root cause on the resume's own Stop check (relay.py ~653), which
         polls on every loop iteration, including one after stream_complete
-        already persisted the cycle (a heartbeat while AR finishes)."""
+        already persisted the cycle (a heartbeat while Lumen Chat finishes)."""
         emitted = self._resume(
             RESUMED_START,
             TOOL_RAN,

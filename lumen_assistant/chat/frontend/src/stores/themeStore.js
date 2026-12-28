@@ -4,7 +4,7 @@ import { ref, computed, watch } from "vue";
 export const useThemeStore = defineStore("theme", () => {
 	// Theme priority:
 	// 1. data-theme on <html> (set by Frappe desk on /app pages)
-	// 2. window.theme from boot data (injected by copilot.py for the SPA)
+	// 2. window.theme from boot data (injected by lumen.py for the SPA)
 	// 3. System preference (prefers-color-scheme)
 	const htmlTheme = document.documentElement.getAttribute("data-theme");
 	const bootTheme = window.theme || null;

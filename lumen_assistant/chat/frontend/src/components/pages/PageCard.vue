@@ -73,10 +73,10 @@ const context = computed(() => {
 	padding: 0;
 	overflow: hidden;
 	text-align: left;
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.75rem;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	cursor: pointer;
 	transition:
 		border-color 0.15s ease,
@@ -84,14 +84,14 @@ const context = computed(() => {
 }
 
 .page-card:hover {
-	border-color: var(--ql-border-hover);
+	border-color: var(--lumen-border-hover);
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .page-card:focus-visible {
 	outline: none;
-	border-color: var(--ql-accent);
-	box-shadow: 0 0 0 3px var(--ql-accent-soft);
+	border-color: var(--lumen-accent);
+	box-shadow: 0 0 0 3px var(--lumen-accent-soft);
 }
 
 .page-card-preview {
@@ -100,8 +100,8 @@ const context = computed(() => {
 	gap: 0.5rem;
 	height: 120px;
 	padding: 1rem;
-	background: var(--ql-subtle);
-	border-bottom: 1px solid var(--ql-border);
+	background: var(--lumen-subtle);
+	border-bottom: 1px solid var(--lumen-border);
 }
 
 .page-card-bar {
@@ -111,15 +111,15 @@ const context = computed(() => {
 }
 
 .page-card--personal {
-	--page-card-tint: color-mix(in srgb, var(--ql-accent) 22%, transparent);
+	--page-card-tint: color-mix(in srgb, var(--lumen-accent) 22%, transparent);
 }
 
 .page-card--shared {
-	--page-card-tint: color-mix(in srgb, var(--ql-accent) 50%, transparent);
+	--page-card-tint: color-mix(in srgb, var(--lumen-accent) 50%, transparent);
 }
 
 .page-card--draft {
-	--page-card-tint: color-mix(in srgb, var(--ql-warning) 45%, transparent);
+	--page-card-tint: color-mix(in srgb, var(--lumen-warning) 45%, transparent);
 }
 
 .page-card-body {
@@ -149,7 +149,7 @@ const context = computed(() => {
 .page-card-context,
 .page-card-updated {
 	font-size: 0.75rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -160,7 +160,7 @@ const context = computed(() => {
 	font-size: 0.7rem;
 	padding: 0.125rem 0.5rem;
 	border-radius: 999px;
-	background: color-mix(in srgb, var(--ql-warning) 18%, transparent);
-	color: var(--ql-warning);
+	background: color-mix(in srgb, var(--lumen-warning) 18%, transparent);
+	color: var(--lumen-warning);
 }
 </style>

@@ -83,9 +83,9 @@ const canExpand = computed(() => {
 	width: 1.75rem;
 	height: 1.75rem;
 	padding: 0;
-	color: var(--ql-text-muted);
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	color: var(--lumen-text-muted);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.375rem;
 	cursor: pointer;
 	opacity: 0;
@@ -105,8 +105,8 @@ const canExpand = computed(() => {
 }
 
 .expand-btn:hover {
-	color: var(--ql-accent);
-	border-color: var(--ql-accent);
+	color: var(--lumen-accent);
+	border-color: var(--lumen-accent);
 }
 
 .expand-icon {

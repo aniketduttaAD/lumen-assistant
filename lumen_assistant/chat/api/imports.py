@@ -14,7 +14,7 @@ data_import_progress events say the import moved: no model call, and no polling 
 """
 
 import json
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Optional, Union
 
 import frappe
 from frappe import _
@@ -37,7 +37,7 @@ STEP_OF_STATUS = {
 ENDED = ("Completed", "Partially Completed", "Failed", "Cancelled", "Undone")
 
 
-def _names(sessions: Any) -> List[str]:
+def _names(sessions: Any) -> list[str]:
     if isinstance(sessions, str):
         try:
             sessions = json.loads(sessions)
@@ -48,14 +48,14 @@ def _names(sessions: Any) -> List[str]:
     return [s for s in dict.fromkeys(str(s) for s in sessions if s)][:MAX_SESSIONS]
 
 
-def _ready(doc) -> Optional[int]:
+def _ready(doc) -> int | None:
     try:
         return (json.loads(doc.validation_summary or "{}") or {}).get("ready")
     except (TypeError, ValueError):
         return None
 
 
-def progress(doc) -> Dict[str, Any]:
+def progress(doc) -> dict[str, Any]:
     """One session as the chat shows it: its step, the counts so far and the Data Import running it."""
     from lumen_assistant.utils import import_failures, import_fixes
 
@@ -91,7 +91,7 @@ def progress(doc) -> Dict[str, Any]:
 
 
 @frappe.whitelist(methods=["GET"])
-def import_progress(sessions: Union[str, List[str], None] = None) -> Dict[str, Any]:
+def import_progress(sessions: Union[str, list[str], None] = None) -> dict[str, Any]:
     """The sessions the user may read, each as ``progress`` says it; others are left out."""
     out = []
     for name in _names(sessions):
@@ -103,7 +103,7 @@ def import_progress(sessions: Union[str, List[str], None] = None) -> Dict[str, A
 
 
 @frappe.whitelist(methods=["GET"])
-def plan_progress(plan: str) -> Dict[str, Any]:
+def plan_progress(plan: str) -> dict[str, Any]:
     """A migration plan as the chat shows it while it runs (#34351): its status and each file's
     progress, in the plan's order. A plan the user may not read is not found."""
     from lumen_assistant.utils import import_plan
@@ -126,7 +126,7 @@ PLAN_ENDED = ("Completed", "Partially Completed", "Failed", "Stopped")
 
 
 @frappe.whitelist(methods=["POST"])
-def stop_plan(plan: str) -> Dict[str, Any]:
+def stop_plan(plan: str) -> dict[str, Any]:
     """The Stop button on the plan's progress block (PR #392, F7): a "stop now" typed in the chat
     waited in the composer while Lumen's turn ran, and the plan had finished by the time it was
     sent. The click stops the plan at once through stop_migration_plan itself, so its checks, its
@@ -153,7 +153,7 @@ def stop_plan(plan: str) -> Dict[str, Any]:
 SAMPLES_SHOWN = 3
 
 
-def _review(doc) -> Dict[str, Any]:
+def _review(doc) -> dict[str, Any]:
     """The session's mapping as the review card shows it: each column with its first values, its
     field and a status, the fields it can choose from and the required fields with no column."""
     from lumen_assistant.plugins.migration.tools.set_column_mapping import (
@@ -234,13 +234,13 @@ def _load(session: str):
 
 
 @frappe.whitelist(methods=["GET"])
-def mapping_review(session: str) -> Dict[str, Any]:
+def mapping_review(session: str) -> dict[str, Any]:
     """The mapping review card's data for a session the user may read."""
     return _review(_load(session))
 
 
 @frappe.whitelist(methods=["POST"])
-def set_mapping_column(session: str, position: int, field: str) -> Dict[str, Any]:
+def set_mapping_column(session: str, position: int, field: str) -> dict[str, Any]:
     """A dropdown changed on the review card: that one column remapped through set_column_mapping
     itself, so its checks, permission and audit are the model's, and the card refreshed. No chat
     message: the user changed it by hand."""
@@ -262,7 +262,7 @@ def set_mapping_column(session: str, position: int, field: str) -> Dict[str, Any
 
 
 @frappe.whitelist(methods=["GET"])
-def import_card(session: str) -> Dict[str, Any]:
+def import_card(session: str) -> dict[str, Any]:
     """What the import approval card says besides the tool's own figures: the file, new records or
     updates, the rows left out, whether they are submitted and the mapping in one line."""
     from lumen_assistant.utils import import_fixes
@@ -305,7 +305,7 @@ def import_card(session: str) -> Dict[str, Any]:
 CARD_VALUE_LENGTH = 80
 
 
-def _changes(preview: Any) -> Optional[Dict[str, Any]]:
+def _changes(preview: Any) -> dict[str, Any] | None:
     """An update's old and new values, from its last check, for the approval card (PR #392, F6):
     the card said "Update 1 Customer records" with counts only, and the values were shown only if
     the model chose to. The user approves what changes, so the card shows it."""

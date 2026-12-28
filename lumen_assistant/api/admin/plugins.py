@@ -10,7 +10,7 @@ from frappe import _
 @frappe.whitelist()
 def get_tool_registry() -> dict:
     """Fetch assistant Tool Registry with detailed information."""
-    frappe.only_for(["System Manager", "Assistant Admin"])
+    frappe.only_for(["System Manager", "Lumen Admin"])
     from lumen_assistant.utils.plugin_manager import get_plugin_manager
 
     try:
@@ -41,7 +41,7 @@ def get_tool_registry() -> dict:
 @frappe.whitelist()
 def get_plugin_stats() -> dict:
     """Get plugin statistics for admin dashboard."""
-    frappe.only_for(["System Manager", "Assistant Admin"])
+    frappe.only_for(["System Manager", "Lumen Admin"])
     from lumen_assistant.utils.plugin_manager import get_plugin_manager
 
     try:
@@ -68,7 +68,7 @@ def get_plugin_stats() -> dict:
 @frappe.whitelist()
 def get_tool_stats() -> dict:
     """Get tool statistics for admin dashboard."""
-    frappe.only_for(["System Manager", "Assistant Admin"])
+    frappe.only_for(["System Manager", "Lumen Admin"])
     from lumen_assistant.core.tool_registry import get_tool_registry
     from lumen_assistant.utils.plugin_manager import get_plugin_manager
 
@@ -99,7 +99,7 @@ def toggle_plugin(plugin_name: str, enable: bool):
     Uses atomic DocType updates via Lumen Settings plugin config for
     reliable state persistence across Gunicorn workers.
     """
-    frappe.only_for(["System Manager", "Assistant Admin"])
+    frappe.only_for(["System Manager", "Lumen Admin"])
     from lumen_assistant.utils.plugin_manager import get_plugin_manager
 
     try:

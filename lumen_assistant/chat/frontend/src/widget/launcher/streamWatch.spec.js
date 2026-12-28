@@ -46,16 +46,16 @@ describe("stream watch", () => {
 		expect(onApproval).toHaveBeenCalledWith(event);
 	});
 
-	it("treats an AR interrupt event for this session the same way", () => {
+	it("treats an Lumen Chat interrupt event for this session the same way", () => {
 		start();
-		handlers.ar_interrupt_event({ session_id: "s1", kind: "resolved" });
+		handlers.lumen_interrupt_event({ session_id: "s1", kind: "resolved" });
 		expect(ensurePanel).toHaveBeenCalledTimes(1);
 	});
 
 	it("ignores another session's events", () => {
 		start();
 		handlers.lumen_message_stream({ session_id: "other", event: "approval_required" });
-		handlers.ar_interrupt_event({ session_id: "other", kind: "expired" });
+		handlers.lumen_interrupt_event({ session_id: "other", kind: "expired" });
 		expect(ensurePanel).not.toHaveBeenCalled();
 		expect(onApproval).not.toHaveBeenCalled();
 	});
@@ -79,7 +79,7 @@ describe("stream watch", () => {
 		start();
 		stop();
 		expect(realtime.off).toHaveBeenCalledWith("lumen_message_stream", handlers.lumen_message_stream);
-		expect(realtime.off).toHaveBeenCalledWith("ar_interrupt_event", handlers.ar_interrupt_event);
+		expect(realtime.off).toHaveBeenCalledWith("lumen_interrupt_event", handlers.lumen_interrupt_event);
 		expect(realtime.task_unsubscribe).toBeUndefined();
 	});
 });

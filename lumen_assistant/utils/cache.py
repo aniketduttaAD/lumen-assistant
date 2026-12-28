@@ -22,7 +22,7 @@ Leverages Frappe's built-in Redis caching with smart invalidation
 import json
 import time
 from functools import wraps
-from typing import Any, Dict, List
+from typing import Any
 
 import frappe
 from frappe.utils import cint, flt

@@ -25,7 +25,7 @@ the routing rules now live in this one description instead of in a skill
 document written to undo the confusion.
 """
 
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -109,13 +109,13 @@ class SearchDocuments(BaseTool):
             "required": ["query"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Route to the search mode implied by the arguments."""
         try:
-            from .search_tools import SearchTools
-
-            # Called by ToolRegistry.execute_tool. Scopes customer-mode search filters. Schema: query/doctype/filters. User instruction: Implement the plan as specified.
+            # Called by ToolRegistry.execute_tool. Scopes customer-mode search filters. Schema: query/doctype/filters.
             from lumen_assistant.chat.party_bind import scope_list
+
+            from .search_tools import SearchTools
 
             query = arguments.get("query")
             doctype = arguments.get("doctype")

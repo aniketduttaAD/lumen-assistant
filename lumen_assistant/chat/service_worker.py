@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""Serves Lumen Chat's service worker at /copilot/sw.js.
+"""Serves Lumen Chat's service worker at /lumen/sw.js.
 
 A service worker only controls pages under the path its script is served
 from, and the build lands in /assets/, so the script is served from within
@@ -30,14 +30,14 @@ from werkzeug.wrappers import Response
 
 from lumen_assistant.chat.gate import is_chat_enabled
 
-SERVICE_WORKER_PATH = "/copilot/sw.js"
+SERVICE_WORKER_PATH = "/lumen/sw.js"
 
 
 class LumenChatServiceWorker(BaseRenderer):
     def can_render(self):
-        # The /copilot/<path> route rule rewrites the path before renderers run,
+        # The /lumen/<path> route rule rewrites the path before renderers run,
         # so match on the original request path. With chat off, the request falls
-        # through to the /copilot page, which answers 404.
+        # through to the /lumen page, which answers 404.
         request = getattr(frappe.local, "request", None)
         return bool(request) and request.path == SERVICE_WORKER_PATH and is_chat_enabled()
 

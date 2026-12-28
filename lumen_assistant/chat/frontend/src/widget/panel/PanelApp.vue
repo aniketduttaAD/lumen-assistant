@@ -77,12 +77,12 @@ watch(
 	height: 100%;
 	display: flex;
 	flex-direction: column;
-	background: var(--ql-bg);
-	color: var(--ql-text);
-	font-family: var(--ql-font-sans);
+	background: var(--lumen-bg);
+	color: var(--lumen-text);
+	font-family: var(--lumen-font-sans);
 	font-size: 14px;
 	line-height: 1.55;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 12px;
 	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
 	overflow: hidden;

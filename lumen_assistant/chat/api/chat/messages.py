@@ -2,7 +2,7 @@
 # Copyright (C) 2025-2026 Aniket Dutta
 # AGPL-3.0 License
 
-"""Whitelisted endpoints that initiate or resume an AR chat stream.
+"""Whitelisted endpoints that initiate or resume an Lumen Chat chat stream.
 
 Both endpoints save state synchronously, then start the SSE relay through
 ``_start_relay``: an RQ job on ``lumen_relay`` when the setting is on and a
@@ -41,13 +41,13 @@ from ..chat.helpers import (
     _release_message_files,
 )
 from ..chat.relay import (
-    _relay_ar_interrupt_resume,
-    _relay_ar_stream,
+    _relay_lumen_interrupt_resume,
+    _relay_lumen_stream,
 )
 from ..chat.sessions import conversation_row, take_continuation
 from ..models import usable_saved_model
 
-# Bounded thread pool for relaying AR SSE streams to Socket.IO. Replaces
+# Bounded thread pool for relaying Lumen Chat SSE streams to Socket.IO. Replaces
 # unbounded ``threading.Thread`` spawning (Lumen-H14). Workers are daemon
 # so they don't block process shutdown. Overflow currently queues inside
 # the executor — bounded-queue rejection is a documented follow-up.
@@ -190,7 +190,7 @@ def _effective_model_id(model_id: str | None) -> str | None:
 
     "auto" is an explicit choice and stays "auto". A client that sends nothing (a fresh browser,
     the Desk widget before its model list loads) gets the saved model while the
-    user can still use it, else None so AR applies its own default.
+    user can still use it, else None so Lumen Chat applies its own default.
     """
     return (model_id or "").strip() or usable_saved_model() or None
 
@@ -259,7 +259,7 @@ def _turn_addendum(
 ) -> str | None:
     """The whole system-prompt addendum of one turn, in the one order every path sends it.
 
-    AR caches the system prompt with the addendum in its prefix, so a resume, continue or
+    Lumen Chat caches the system prompt with the addendum in its prefix, so a resume, continue or
     retry that sends its turn's addendum differently misses the whole cache.
     """
     # The project's instructions stay the same across turns and lead the system prompt; signals and
@@ -301,7 +301,7 @@ def _with_project_context(context: dict | None, session_id: str, project: str | 
     """The relay context for this turn, carrying the conversation's project when it has one."""
     resolved = _conversation_project(session_id, project)
     if not resolved:
-        # A client-supplied project_id is never trusted: only an owned project reaches AR.
+        # A client-supplied project_id is never trusted: only an owned project reaches Lumen Chat.
         if not context or "project_id" not in context:
             return context
         return {k: v for k, v in context.items() if k != "project_id"} or None
@@ -486,7 +486,7 @@ def start_turn(
         frappe.throw(access_check.get("reason", _("Cannot use Lumen")))
 
     # Lumen-M15: respect GDPR Article 18 processing restriction. When set,
-    # skip message persistence entirely — the chat still runs (AR handles
+    # skip message persistence entirely — the chat still runs (Lumen Chat handles
     # the turn in-memory), but no content survives in Lumen Message.
     restricted = _is_processing_restricted(frappe.session.user)
 
@@ -524,7 +524,7 @@ def start_turn(
         # refusal hands these links back, so the message and its links commit before it starts.
         frappe.db.commit()  # nosemgrep: frappe-manual-commit — the relay thread reads these rows on its own connection.
 
-    # Prepare prompt - send the original user message to AR (not enriched with file content)
+    # Prepare prompt - send the original user message to Lumen Chat (not enriched with file content)
     # File content goes via system_prompt_addendum so it reaches the LLM without polluting
     # the stored user message in conversation history.
     full_prompt = message
@@ -538,7 +538,7 @@ def start_turn(
         page=page_addendum,
     )
 
-    # Zero-retention: load the client-held session blob to round-trip to AR.
+    # Zero-retention: load the client-held session blob to round-trip to Lumen Chat.
     # Skipped for restricted users — we never load or store their state.
     session_state = None if restricted else LumenChatSessionState.load_wire(session_id)
 
@@ -624,7 +624,7 @@ def _launch_turn(
 
     return _start_relay(
         RelayStart(session_id, restricted, client_turn=client_turn_id, in_process=in_process, job=job),
-        _relay_ar_stream,
+        _relay_lumen_stream,
         session_id,
         prompt,
         message,
@@ -638,7 +638,7 @@ def _launch_turn(
         _effective_client_type(client_type),
         session_state,
         restricted,
-        # None must reach AR as absence (search available), not as an explicit
+        # None must reach Lumen Chat as absence (search available), not as an explicit
         # off — only coerce when the caller actually supplied a value.
         web_search=_flag(web_search) if web_search is not None else None,
         thinking_enabled=_flag(thinking_enabled) if thinking_enabled is not None else None,
@@ -670,7 +670,7 @@ def send_message(
     Send a message to Lumen and stream AI response via Socket.IO.
 
     This endpoint saves the user message, then spawns a background thread
-    that relays the SSE stream from AR to the frontend via Socket.IO.
+    that relays the SSE stream from Lumen Chat to the frontend via Socket.IO.
 
     Args:
             session_id (str): Conversation session ID
@@ -681,11 +681,11 @@ def send_message(
             model_id (str): Optional model ID to use for this request (per-request model selection)
             attachments (str): JSON array of attachments for Vision API
                     Each: {type: "image", format: "png|jpeg|...", data: "<base64>", name: "...", file_url: "..."}
-            web_search (bool): Composer toggle for AR web search. Defaults to None — absence must
-                    reach AR as absence (AR treats it as "search available"), not as an explicit
+            web_search (bool): Composer toggle for Lumen Chat web search. Defaults to None — absence must
+                    reach Lumen Chat as absence (Lumen Chat treats it as "search available"), not as an explicit
                     off; only a caller-supplied True/False turns it on/off. May arrive as "true"/
                     "false" strings from the form-encoded Desk widget; coerced via ``_flag``.
-            thinking_enabled (bool): Composer toggle for AR extended thinking. Same None-vs-explicit
+            thinking_enabled (bool): Composer toggle for Lumen Chat extended thinking. Same None-vs-explicit
                     semantics and coercion as web_search.
             reasoning_effort (str): Composer thinking level — off/low/medium/high/xhigh/max. When valid it also sets thinking_enabled.
             client_signals (str): JSON of counts-only browser signals from the widget,
@@ -703,7 +703,7 @@ def send_message(
             dict: Acknowledgment that processing has started; ``conversation`` is the caller's
             sidebar row (None when nothing is persisted, e.g. a restricted user)
     """
-    # Callers: SPA, widget, and public.send_message. Reads inbound X-Request-ID. User instruction: Implement the plan as specified.
+    # Callers: SPA, widget, and public.send_message. Reads inbound X-Request-ID.
     from lumen_assistant.chat.request_id import bind
 
     bind()
@@ -986,13 +986,13 @@ def _stored_context(row) -> dict | None:
 def _paused_message_id(session_id: str) -> str | None:
     """The row a resume continues when the client could not name it.
 
-    While the paused turn still streams (AR sends the resume's stream_start
+    While the paused turn still streams (Lumen Chat sends the resume's stream_start
     before it waits on the session lock) its card is not persisted yet, so the
     live-turn entry is the one that knows the row. Read it before
     ``_mark_turn_started`` replaces the entry with the resume's. Otherwise only
     the caller's latest assistant row qualifies, and only while it is still the
     open turn (``_is_open_turn``): an older pending card behind a newer question
-    belongs to a pause AR already let go.
+    belongs to a pause Lumen Chat already let go.
     """
     try:
         entry = live_turn.get(session_id) or {}
@@ -1047,13 +1047,13 @@ def resume_interrupt(
             model_id: Model the interrupted turn was sent with, carried so the
                     resume finishes on it. Sent only for an explicit user choice —
                     in auto mode it is omitted, never the literal "auto", because
-                    the resume path skips classification and would hand AR a model
-                    name that does not exist. None reaches AR as absence.
+                    the resume path skips classification and would hand Lumen Chat a model
+                    name that does not exist. None reaches Lumen Chat as absence.
             web_search: Composer toggle for the conversation being resumed. Same
                     None-vs-explicit semantics and ``_flag`` coercion as
-                    send_message — a resume that omits it reaches AR as absence,
-                    which AR reads as "search available".
-            thinking_enabled: Composer toggle for AR extended thinking, same rules.
+                    send_message — a resume that omits it reaches Lumen Chat as absence,
+                    which Lumen Chat reads as "search available".
+            thinking_enabled: Composer toggle for Lumen Chat extended thinking, same rules.
             reasoning_effort (str): Composer thinking level — off/low/medium/high/xhigh/max. When valid it also sets thinking_enabled.
             client_turn_id: The client's id for this request. A Stop
                     (cancel_stream) that already names it is kept by this accept.
@@ -1103,12 +1103,12 @@ def resume_interrupt(
             thinking_enabled = effort != "off"
 
         # A client whose list was rebuilt can lose the paused row's id; without it
-        # AR mints a new one and the decision lands on the wrong row.
+        # Lumen Chat mints a new one and the decision lands on the wrong row.
         message_id = message_id or _paused_message_id(session_id)
 
         _start_relay(
             RelayStart(session_id, restricted, message_id=message_id, client_turn=client_turn_id),
-            _relay_ar_interrupt_resume,
+            _relay_lumen_interrupt_resume,
             session_id,
             interrupt_response,
             frappe.session.user,
@@ -1162,16 +1162,16 @@ def continue_response(
 
     Called after the frontend receives a ``stream_complete`` event with
     ``truncated: true`` and the user clicks Continue. No new user message
-    is sent — AR is asked to resume generation from ``message_id``, and
+    is sent — Lumen Chat is asked to resume generation from ``message_id``, and
     the relay appends the continuation onto the same Lumen Message row.
 
     Args:
             session_id: Conversation session ID (same session that was truncated)
-            message_id: The AR message ID of the truncated assistant turn to continue
+            message_id: The Lumen Chat message ID of the truncated assistant turn to continue
             client_type: Optional client type (widget/spa/api); omitted is "api"
             web_search: Composer toggle for the conversation being continued. Same
                     None-vs-explicit semantics and ``_flag`` coercion as send_message.
-            thinking_enabled: Composer toggle for AR extended thinking, same rules.
+            thinking_enabled: Composer toggle for Lumen Chat extended thinking, same rules.
             reasoning_effort (str): Composer thinking level — off/low/medium/high/xhigh/max. When valid it also sets thinking_enabled.
             client_turn_id: The client's id for this request. A Stop
                     (cancel_stream) that already names it is kept by this accept.
@@ -1212,14 +1212,14 @@ def continue_response(
 
         # Continue in background via bounded pool (Lumen-H14) — reuses the
         # normal stream relay; continue_from_message_id tells it to skip
-        # pushing a user message and ask AR to resume from message_id.
+        # pushing a user message and ask Lumen Chat to resume from message_id.
         effort = _effort(reasoning_effort)
         if effort is not None:
             thinking_enabled = effort != "off"
 
         _start_relay(
             RelayStart(session_id, restricted, message_id=message_id, client_turn=client_turn_id),
-            _relay_ar_stream,
+            _relay_lumen_stream,
             session_id,
             full_prompt=None,
             original_message=None,
@@ -1233,7 +1233,7 @@ def continue_response(
             continue_from_message_id=message_id,
             system_prompt_addendum=_resumed_turn_addendum(session_id, restricted, project, message_id),
             # A continuation is the same turn finishing; it must run under the
-            # same toggles, not fall back to AR's absence defaults.
+            # same toggles, not fall back to Lumen Chat's absence defaults.
             web_search=_flag(web_search) if web_search is not None else None,
             thinking_enabled=_flag(thinking_enabled) if thinking_enabled is not None else None,
             reasoning_effort=effort,

@@ -1,6 +1,6 @@
 """Local usage-signal gathering for curated welcome suggestions.
 
-All reads are Lumen-local (under ZDR the chat history lives here, not on AR).
+All reads are Lumen-local (under ZDR the chat history lives here, not on Lumen Chat).
 Only summarized signals leave this module — never raw transcripts.
 """
 

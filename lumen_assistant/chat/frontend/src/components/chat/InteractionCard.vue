@@ -58,7 +58,7 @@ const isBuildPlan = computed(() => isBuildPlanInteraction(props.block.interactio
 // Any non-pending status hides the live action buttons. `aborted` is added
 // by the Stop flow when cancellation lands while the agent is paused on
 // this approval — without that branch we'd render Approve/Reject on reload
-// and the click would hit AR with a stale interrupt id.
+// and the click would hit Lumen Chat with a stale interrupt id.
 const isResolved = computed(() => props.block.status !== "pending");
 
 const isSubmittingInterrupts = computed(() => chatStore.isSubmittingInterrupts);

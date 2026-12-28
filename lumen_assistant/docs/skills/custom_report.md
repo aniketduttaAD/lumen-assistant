@@ -2,7 +2,7 @@
 
 ## Overview
 
-Builds a report the standard list does not give, such as "overdue invoices by sales person" or "items sold this month with their margin". This creates a `Report` document. Follow `get_skill("setup-change-protocol")` for the plan, the confirmation and the change log. This skill covers what goes into the record.
+Builds a report the standard list does not give, such as "overdue invoices by sales person" or "items sold this month with their margin". This creates a `Report` document. Follow `load_skill("setup-change-protocol")` for the plan, the confirmation and the change log. This skill covers what goes into the record.
 
 **Who can do this:** Frappe's normal permissions apply, so a Report Manager can create a Report Builder report. A Query Report or Script Report also needs the **Script Manager** role. If a role is missing, the error names it. Tell the user which role and who can grant it. Do not turn someone away because they are not a System Manager.
 

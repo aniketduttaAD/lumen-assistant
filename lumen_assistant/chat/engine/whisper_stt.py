@@ -54,7 +54,12 @@ def _model(model_name: str = DEFAULT_MODEL):
             os.environ["HF_HUB_CACHE"] = download_root
             os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
 
-            from faster_whisper import WhisperModel
+            try:
+                from faster_whisper import WhisperModel
+            except ImportError as exc:
+                raise RuntimeError(
+                    "Voice transcription needs the optional voice extra: pip install 'lumen_assistant[voice]'"
+                ) from exc
 
             local_path = _cached_snapshot(download_root, model_name)
             _models[model_name] = WhisperModel(

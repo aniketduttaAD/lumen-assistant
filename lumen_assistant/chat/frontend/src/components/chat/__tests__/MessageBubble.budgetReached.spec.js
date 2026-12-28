@@ -33,7 +33,7 @@ describe("MessageBubble turn limit", () => {
 	it("carries stop_reason from the notice onto the message", () => {
 		const store = useChatStore();
 		store.messages.push({ role: "assistant", content: "Part one", blocks: [], isStreaming: true });
-		// AR adds stop_reason to the turn_budget_reached routing notice for every limit stop.
+		// Lumen Chat adds stop_reason to the turn_budget_reached routing notice for every limit stop.
 		store.handleRoutingNotice({ code: "turn_budget_reached", stop_reason: "limit_turns" });
 		expect(store.messages.at(-1).budgetStopReason).toBe("limit_turns");
 	});
@@ -46,7 +46,7 @@ describe("MessageBubble turn limit", () => {
 		[undefined, "This answer was stopped at a limit."],
 		["something_new", "This answer was stopped at a limit."],
 	])("words the notice for stop_reason %s and keeps Continue", (reason, text) => {
-		// The store sets budgetStopReason from the AR notice's stop_reason; a missing one stays undefined.
+		// The store sets budgetStopReason from the Lumen Chat notice's stop_reason; a missing one stays undefined.
 		const wrapper = bubble({
 			role: "assistant",
 			content: "Part one",

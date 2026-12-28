@@ -9,11 +9,11 @@ turn: it may come before the new turn's ``stream_start``, and the SPA always
 sends a client-side id of its own. ``_abort_pending_interactions`` then took
 the session's latest assistant row and marked it aborted with "(Stopped by
 user)", even when that row was the previous, finished answer. The send relay's
-abort finalizer made the same fallback before AR's ``stream_start`` and
+abort finalizer made the same fallback before Lumen Chat's ``stream_start`` and
 replaced that answer's text with the bare marker.
 
 Runs as a throwaway user against real Lumen Chat Message rows, rolled back with
-the class. The cancel flag, AR, the socket and the relay's worker-thread Frappe
+the class. The cancel flag, Lumen Chat, the socket and the relay's worker-thread Frappe
 context are stubbed.
 """
 
@@ -128,14 +128,14 @@ class TestStopWithoutANamedTurn(BaseAssistantTest):
             # the running session.
             for name in ("init", "connect", "set_user", "destroy"):
                 enter(patch(f"frappe.{name}"))
-            # The first read is the relay's check before it calls AR.
+            # The first read is the relay's check before it calls Lumen Chat.
             enter(patch.object(relay, "is_cancelled", side_effect=[False, *polls]))
             enter(
                 patch.object(
                     relay, "_emit_socket_event", side_effect=lambda _sid, payload: emitted.append(payload)
                 )
             )
-            relay._relay_ar_stream(
+            relay._relay_lumen_stream(
                 session_id=self.sid,
                 full_prompt=QUESTION,
                 original_message=QUESTION,
@@ -162,7 +162,7 @@ class TestStopWithoutANamedTurn(BaseAssistantTest):
                 self.assertEqual([p["event"] for p in emitted], ["stream_cancel_requested"])
 
     def test_a_stop_leaves_a_stale_pending_card_alone_once_a_newer_turn_has_begun(self):
-        """A pending card AR expired (or a caller other than the SPA's
+        """A pending card Lumen Chat expired (or a caller other than the SPA's
         abort-then-send composer left unresolved) is an *older* turn once a
         new user message follows it. A no-id Stop must not reach back into it."""
         stale_blocks = [{"type": "text", "id": "text-1", "content": PAUSED_TEXT}, PENDING_CARD]
@@ -197,7 +197,7 @@ class TestStopWithoutANamedTurn(BaseAssistantTest):
 
     def test_a_resume_stop_the_relay_finalized_first_still_gets_its_marker(self):
         """_persist_resume_cycle flags the row aborted and writes no marker; once
-        AR ran the resumed turn, its card is no longer pending."""
+        Lumen Chat ran the resumed turn, its card is no longer pending."""
         resumed = self._row(
             "assistant",
             PAUSED_TEXT,
@@ -233,7 +233,7 @@ class TestStopWithoutANamedTurn(BaseAssistantTest):
         self.assertUntouched(previous)
 
     def test_the_relay_records_a_stop_before_stream_start_on_a_row_of_its_own(self):
-        """The cancel flag is up when AR's stream_start arrives, so the relay
+        """The cancel flag is up when Lumen Chat's stream_start arrives, so the relay
         aborts before it knows the turn's message_id."""
         previous = self._previous_answer()
 
@@ -306,7 +306,7 @@ class TestAbortMergedRetryNeverLosesRelayText(BaseAssistantTest):
     from that fresh state, so a retry only ever adds what's still missing.
 
     Runs as a throwaway user against a real Lumen Chat Message row, rolled
-    back with the class. The cancel flag, AR and the socket are stubbed; the
+    back with the class. The cancel flag, Lumen Chat and the socket are stubbed; the
     row read/write is real.
     """
 
@@ -479,7 +479,7 @@ class TestAbortMergedRetryNeverLosesRelayText(BaseAssistantTest):
     def test_an_error_after_the_locked_read_rolls_back_and_reaches_the_caller(self):
         """Anything but a deadlock, raised after the locked read, must still
         release the row lock: cancel_stream swallows the error and goes on to
-        its AR round-trip, and until then the relay's abort write would wait
+        its Lumen Chat round-trip, and until then the relay's abort write would wait
         on that lock."""
         name = self._row()
         before = self._stored(name)

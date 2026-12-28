@@ -45,15 +45,15 @@ onMounted(() => root.value?.focus());
 .routing-panel {
 	margin-top: 0.375rem;
 	padding: 0.75rem 0.875rem;
-	border: 1px solid var(--ql-border);
-	border-radius: var(--ql-radius-md);
-	background: var(--ql-subtle);
+	border: 1px solid var(--lumen-border);
+	border-radius: var(--lumen-radius-md);
+	background: var(--lumen-subtle);
 	font-size: 0.75rem;
 	max-width: 34rem;
 }
 
 .routing-panel:focus-visible {
-	outline: 1px solid var(--ql-accent);
+	outline: 1px solid var(--lumen-accent);
 	outline-offset: 2px;
 }
 
@@ -72,23 +72,23 @@ onMounted(() => root.value?.focus());
 
 .routing-label {
 	margin: 0;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .routing-value {
 	margin: 0;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .routing-detail {
 	display: block;
 	margin-top: 0.125rem;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 
 .routing-notice {
 	margin: 0.5rem 0 0;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 
 .routing-close {
@@ -97,12 +97,12 @@ onMounted(() => root.value?.focus());
 	background: none;
 	border: none;
 	font: inherit;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	cursor: pointer;
 }
 
 .routing-close:hover {
-	color: var(--ql-accent-hover);
+	color: var(--lumen-accent-hover);
 }
 
 @media (max-width: 40rem) {

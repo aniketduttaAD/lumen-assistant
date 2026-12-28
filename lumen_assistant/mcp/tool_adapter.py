@@ -21,10 +21,10 @@ Allows existing BaseTool-based tools to work with the new MCP server
 without rewriting them. This is a compatibility layer.
 """
 
-from typing import Any, Dict
+from typing import Any
 
 
-def build_tool_dict(tool_instance) -> Dict[str, Any]:
+def build_tool_dict(tool_instance) -> dict[str, Any]:
     """
     Build the MCP tool dict for a BaseTool instance.
 

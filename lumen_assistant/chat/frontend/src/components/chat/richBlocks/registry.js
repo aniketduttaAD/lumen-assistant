@@ -15,7 +15,7 @@ import MetricBlock from "./MetricBlock.vue";
 import StepsBlock from "./StepsBlock.vue";
 import AccordionBlock from "./AccordionBlock.vue";
 import TabsBlock from "./TabsBlock.vue";
-// Callers: parser.js. StatusListBlock and TableBlock. User instruction: Implement the plan as specified.
+// Callers: parser.js. StatusListBlock and TableBlock.
 import StatusListBlock from "./StatusListBlock.vue";
 import TableBlock from "./TableBlock.vue";
 
@@ -216,5 +216,5 @@ export const blockRegistry = {
 // The model also names a KPI row's fence `metrics` (plural); read it exactly as `metric`, or
 // the row shows as raw JSON in a code block.
 blockRegistry.metrics = blockRegistry.metric;
-// Callers: parser.js. Agent-style status_list fence uses the same block as status-list. User instruction: Implement the plan as specified.
+// Callers: parser.js. Agent-style status_list fence uses the same block as status-list.
 blockRegistry.status_list = blockRegistry["status-list"];

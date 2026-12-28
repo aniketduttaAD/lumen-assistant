@@ -241,7 +241,7 @@ describe("createLiveTurnSync", () => {
 	});
 
 	// Live round 3 (B1): Approve sets a new client turn id and starts the resume
-	// (T2), whose stream_start AR sends before it waits on the session lock, so
+	// (T2), whose stream_start Lumen Chat sends before it waits on the session lock, so
 	// the original turn (T1) keeps streaming afterwards under the old id. Read
 	// as a foreign turn, each T1 event reloaded history and re-applied T1's
 	// snapshot, with the approved card pending again.

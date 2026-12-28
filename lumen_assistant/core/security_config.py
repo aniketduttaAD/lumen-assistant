@@ -21,7 +21,7 @@ This module defines role-based access control, sensitive field filtering,
 and security policies following Frappe Framework standards.
 """
 
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -59,7 +59,7 @@ ROLE_TOOL_ACCESS = {
         "restricted_tools": [],
         "description": "Full access to all assistant tools including dangerous operations",
     },
-    "Assistant Admin": {
+    "Lumen Admin": {
         "allowed_tools": [
             # All basic tools (inherited)
             *BASIC_CORE_TOOLS,
@@ -77,7 +77,7 @@ ROLE_TOOL_ACCESS = {
         ],
         "description": "Administrative access without code execution capabilities",
     },
-    "Assistant User": {
+    "Lumen User": {
         "allowed_tools": BASIC_CORE_TOOLS,
         "restricted_tools": [
             "execute_python_code",
@@ -217,7 +217,7 @@ SENSITIVE_FIELDS = {
     ],
 }
 
-# Fields that should be hidden from Assistant Users but visible to admins
+# Fields that should be hidden from Lumen Users but visible to admins
 ADMIN_ONLY_FIELDS = {
     "all_doctypes": [
         "owner",
@@ -261,7 +261,7 @@ ADMIN_ONLY_FIELDS = {
         "login_attempts",
         "reCAPTCHA",
     ],
-    "System Settings": "*",  # Hide all system settings from Assistant Users
+    "System Settings": "*",  # Hide all system settings from Lumen Users
     "Print Settings": "*",
     "Email Domain": "*",
     "Domain Settings": "*",
@@ -319,7 +319,7 @@ WRITE_PERM_TYPES = frozenset({"write", "create", "delete", "submit", "cancel", "
 
 # DEPRECATED: retained only so external plugins importing this name keep working.
 # The read-side blocklist is no longer enforced - see WRITE_PROTECTED_DOCTYPES above.
-RESTRICTED_DOCTYPES = {"Assistant User": list(WRITE_PROTECTED_DOCTYPES)}
+RESTRICTED_DOCTYPES = {"Lumen User": list(WRITE_PROTECTED_DOCTYPES)}
 
 
 def check_tool_access(user_role: str, tool_name: str) -> bool:
@@ -327,7 +327,7 @@ def check_tool_access(user_role: str, tool_name: str) -> bool:
     Check if a user role has access to a specific tool.
 
     Args:
-        user_role: Role name (System Manager, Assistant Admin, Assistant User, or any other role)
+        user_role: Role name (System Manager, Lumen Admin, Lumen User, or any other role)
         tool_name: Name of the tool to check access for
 
     Returns:
@@ -355,7 +355,7 @@ def check_tool_access(user_role: str, tool_name: str) -> bool:
     return False
 
 
-def get_allowed_tools(user_role: str) -> List[str]:
+def get_allowed_tools(user_role: str) -> list[str]:
     """
     Get list of tools allowed for a specific user role.
 
@@ -377,7 +377,7 @@ def get_allowed_tools(user_role: str) -> List[str]:
     return role_config["allowed_tools"]
 
 
-def filter_sensitive_fields(doc_dict: Dict[str, Any], doctype: str, user_role: str) -> Dict[str, Any]:
+def filter_sensitive_fields(doc_dict: dict[str, Any], doctype: str, user_role: str) -> dict[str, Any]:
     """
     Filter out sensitive fields from document data based on user role.
 
@@ -403,8 +403,8 @@ def filter_sensitive_fields(doc_dict: Dict[str, Any], doctype: str, user_role: s
     # Add doctype-specific sensitive fields
     sensitive_fields.update(SENSITIVE_FIELDS.get(doctype, []))
 
-    # Add admin-only fields for Assistant Users
-    if user_role == "Assistant User":
+    # Add admin-only fields for Lumen Users
+    if user_role == "Lumen User":
         admin_fields = ADMIN_ONLY_FIELDS.get("all_doctypes", [])
         sensitive_fields.update(admin_fields)
 
@@ -423,19 +423,19 @@ def filter_sensitive_fields(doc_dict: Dict[str, Any], doctype: str, user_role: s
     return filtered_doc
 
 
-def get_restricted_fields(doctype: str, user_role: str) -> Set[str]:
+def get_restricted_fields(doctype: str, user_role: str) -> set[str]:
     """Fields the assistant may not write on ``doctype`` for ``user_role``.
 
     SENSITIVE_FIELDS apply to every role; ADMIN_ONLY_FIELDS (owner, creation,
-    docstatus, ...) only to an Assistant User. create_document and
+    docstatus, ...) only to an Lumen User. create_document and
     update_document both resolve their parent *and* child-row restrictions
     here, so the two tools cannot drift apart again (issue #291).
     """
-    restricted: Set[str] = set()
+    restricted: set[str] = set()
     restricted.update(SENSITIVE_FIELDS.get("all_doctypes", []))
     restricted.update(SENSITIVE_FIELDS.get(doctype, []))
 
-    if user_role == "Assistant User":
+    if user_role == "Lumen User":
         restricted.update(ADMIN_ONLY_FIELDS.get("all_doctypes", []))
         doctype_admin_fields = ADMIN_ONLY_FIELDS.get(doctype, [])
         if doctype_admin_fields != "*":
@@ -444,7 +444,7 @@ def get_restricted_fields(doctype: str, user_role: str) -> Set[str]:
     return restricted
 
 
-def get_child_table_parents(child_doctype: str, user: str, ptype: str = "read") -> List[Dict[str, str]]:
+def get_child_table_parents(child_doctype: str, user: str, ptype: str = "read") -> list[dict[str, str]]:
     """The doctypes that embed ``child_doctype`` as a table, as far as ``user`` may see.
 
     A child doctype has no permissions of its own: Frappe decides it through a
@@ -485,7 +485,7 @@ def get_child_table_parents(child_doctype: str, user: str, ptype: str = "read") 
     ]
 
 
-def child_table_doctype_error(doctype: str, perm_type: str, user: str) -> Dict[str, Any]:
+def child_table_doctype_error(doctype: str, perm_type: str, user: str) -> dict[str, Any]:
     """Refuse a direct operation on a child doctype, and say which parent to use instead."""
     parents = get_child_table_parents(doctype, user)
     via = ", ".join(f"{p['doctype']}.{p['fieldname']}" for p in parents)
@@ -509,7 +509,7 @@ def child_table_doctype_error(doctype: str, perm_type: str, user: str) -> Dict[s
     }
 
 
-def _child_filter_hint(doctype: str, parents: List[Dict[str, str]]) -> str:
+def _child_filter_hint(doctype: str, parents: list[dict[str, str]]) -> str:
     """How to find parent records by a value in this child table, with one ready example."""
     names = [p["doctype"] for p in parents]
     parent = "User" if "User" in names else (names[0] if names else "<parent doctype>")
@@ -532,7 +532,7 @@ def is_read_only_for_assistant(doctype: str) -> bool:
 
 
 def is_doctype_accessible(
-    doctype: str, user_role: str, perm_type: str = "read", user: Optional[str] = None
+    doctype: str, user_role: str, perm_type: str = "read", user: str | None = None
 ) -> bool:
     """
     Check whether a role may perform ``perm_type`` on ``doctype`` at the Lumen layer.
@@ -597,8 +597,8 @@ def _missing_permission_message(perm_type: str, doctype: str, data: Any) -> str:
 
 
 def validate_document_access(
-    user: str, doctype: str, name: str, perm_type: str = "read", data: Optional[Dict[str, Any]] = None
-) -> Dict[str, Any]:
+    user: str, doctype: str, name: str, perm_type: str = "read", data: dict[str, Any] | None = None
+) -> dict[str, Any]:
     """
     Validate if a user can access a specific document with proper Frappe permission checking.
 
@@ -698,10 +698,10 @@ def get_user_primary_role(user: str) -> str:
     # Check for specific assistant roles first (highest to lowest privilege)
     if "System Manager" in user_roles:
         return "System Manager"
-    elif "Assistant Admin" in user_roles:
-        return "Assistant Admin"
-    elif "Assistant User" in user_roles:
-        return "Assistant User"
+    elif "Lumen Admin" in user_roles:
+        return "Lumen Admin"
+    elif "Lumen User" in user_roles:
+        return "Lumen User"
     else:
         # All other users get basic tool access via Default role
         return "Default"

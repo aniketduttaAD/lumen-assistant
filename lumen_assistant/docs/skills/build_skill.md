@@ -4,10 +4,10 @@
 
 A **skill** is a knowledge document that you load on demand. Skills exist because your training data doesn't include this workspace's conventions, this customer's process, or the exact shape of a tool's arguments.
 
-Skills are stored as `Lumen Skill` documents **on the user's own site**, created with `create_document`. They reach you through a two-stage mechanism, and understanding it is the whole job:
+Skills are stored as JSON records in **Lumen Settings** on the user's own site. They reach you through a two-stage mechanism, and understanding it is the whole job:
 
 1. **Always in your system prompt:** every accessible skill's `title` and `description`. Nothing else.
-2. **Only when you ask:** the full `content`, fetched by calling `get_skill(skill_id)`.
+2. **Only when you ask:** the full `content`, fetched by calling `load_skill(skill_id)`.
 
 So `description` is the entire discovery surface. If it doesn't make you reach for the skill at the right moment, the content might as well not exist.
 
@@ -19,7 +19,7 @@ Build a skill when the user says:
 - "you got that wrong — here's how it actually works here"
 
 **Don't** build one when:
-- They want reusable *text to send* → that's a **prompt template**. Call `get_skill("build-prompt-template")`.
+- They want reusable *text to send* → that's a **prompt template**. Call `load_skill("build-prompt-template")`.
 - They're telling you something about themselves or a one-off preference → that's memory, not a skill.
 - The knowledge is generic. A skill explaining what a Sales Invoice is wastes context on every turn. Skills earn their place by being **specific to this workspace**.
 
@@ -27,23 +27,22 @@ Build a skill when the user says:
 
 1. **Establish the trigger.** Ask, or work out, *when* you should reach for this. That answer becomes the description, so settle it before writing anything.
 2. **Write the content.** The procedure, the field names, the gotchas — the things that are wrong or missing in your priors.
-3. **Create it** with `create_document`.
+3. **Create it** by asking an admin to save it in Lumen Settings, or by using the Settings save path when that is available. Skills are not Frappe DocType rows, so `create_document` is the wrong tool.
 4. **Confirm.** Tell the user it's live on their next message, and what phrasing will trigger it.
 
-## Creating the document
+## Creating the skill
+
+A skill record in Lumen Settings has this shape:
 
 ```json
 {
-  "doctype": "Lumen Skill",
-  "data": {
-    "skill_id": "monthly-close-checklist",
-    "title": "Monthly Close Checklist",
-    "description": "Use when closing the books for a month, running month-end, or asked why a period won't close.",
-    "skill_type": "Workflow",
-    "status": "Published",
-    "visibility": "Private",
-    "content": "# Monthly Close Checklist\n\n## Overview\n..."
-  }
+  "skill_id": "monthly-close-checklist",
+  "title": "Monthly Close Checklist",
+  "description": "Use when closing the books for a month, running month-end, or asked why a period won't close.",
+  "skill_type": "Workflow",
+  "status": "Published",
+  "visibility": "Private",
+  "content": "# Monthly Close Checklist\n\n## Overview\n..."
 }
 ```
 
@@ -54,12 +53,11 @@ Build a skill when the user says:
 | `skill_id` | **Yes** | Lowercase letters, numbers, `_`, `-` only. Unique site-wide. Kebab-case is the house style. |
 | `title` | **Yes** | Shown in your system prompt. A short noun phrase. |
 | `description` | **Yes** | The trigger. See below — this is the field that matters most. |
-| `content` | **Yes** | Full markdown. What you get back from `get_skill`. |
+| `content` | **Yes** | Full markdown. What you get back from `load_skill`. |
 | `skill_type` | No | `Tool Usage` (default) or `Workflow`. |
 | `linked_tool` | No | For `Tool Usage`: the MCP tool name, e.g. `create_document`. |
 | `status` | No | Defaults to `Draft` — **set `Published`** or only the owner sees it. |
-| `visibility` | No | `Public` is the doctype default. **Pass `Private` explicitly** unless sharing was requested. |
-| `category` | No | Link to an existing `Prompt Category`. |
+| `visibility` | No | `Public` is the default. **Pass `Private` explicitly** unless sharing was requested. |
 
 Never set `is_system` or `source_app`. They mark app-shipped skills, they're read-only, and skills carrying them are pruned by `bench migrate` when they fall out of their app's manifest. A user-created skill leaves both blank and therefore survives migrations — which is what you want.
 
@@ -82,7 +80,7 @@ Keep it to one or two sentences. It's in your context on every single turn.
 
 ## Skill type and linked_tool
 
-- **`Tool Usage`** — teaches one specific tool. Set `linked_tool` to the exact tool name. This is the shape of the 20-odd skills shipped with Lumen.
+- **`Tool Usage`** — teaches one specific tool. Set `linked_tool` to the exact tool name. This is the shape of the tool-usage skills shipped with Lumen.
 - **`Workflow`** — a multi-step procedure spanning several tools, or knowledge with no single tool behind it. Leave `linked_tool` empty.
 
 Choosing `Tool Usage` without a `linked_tool` saves fine but emits a warning. If there's no single tool, it's a `Workflow`.
@@ -117,18 +115,13 @@ Aim for 50–200 lines. The whole thing arrives as one tool result, so a 600-lin
 
 Default to **`Published` + `Private`**. Live immediately for the person who asked; invisible to everyone else.
 
-`visibility` defaults to `Public` on this DocType, so **omitting the field publishes to the entire workspace.** Always pass it explicitly. A `Public` skill changes every colleague's system prompt — only when asked, and say so when you do it. `Shared` also needs `shared_with_roles` or the save fails.
+`visibility` defaults to `Public`, so **omitting the field publishes to the entire workspace.** Always pass it explicitly. A `Public` skill changes every colleague's system prompt — only when asked, and say so when you do it. `Shared` also needs `shared_with_roles` or the save fails.
 
 New skills are picked up on your **next message** — the skill catalog is rebuilt every turn. No cache to clear, nothing to restart.
 
 ## Editing an existing skill
 
-```json
-{"doctype": "Lumen Skill", "filters": {"skill_id": ["like", "%close%"]},
- "fields": ["name", "skill_id", "title", "status", "visibility", "is_system"]}
-```
-
-Then `update_document` on the returned `name`.
+Load the current body with `load_skill(skill_id)`, then ask a Lumen Admin to update that skill in Lumen Settings. Skills are JSON in Lumen Settings, not DocType rows, so `list_documents` and `update_document` are the wrong tools.
 
 If `is_system` is `1`, it's shipped by an app. Editing it works, but `bench migrate` overwrites your changes from the app's manifest. To customise a system skill durably, create a new skill with a different `skill_id` instead, and tell the user why.
 
@@ -139,3 +132,4 @@ If `is_system` is `1`, it's shipped by an app. Editing it works, but `bench migr
 - **Publishing workspace-wide by default.** `visibility` defaults to `Public`. Pass `Private`.
 - **One giant skill.** Two triggers means two skills.
 - **Writing it and not saying how to trigger it.** Close by telling the user what to say to make it fire.
+- **Using `create_document`.** Skills live in Lumen Settings, not in a DocType.

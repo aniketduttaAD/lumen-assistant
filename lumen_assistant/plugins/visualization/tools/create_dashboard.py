@@ -22,7 +22,7 @@ for both Insights app and core Frappe Dashboard.
 """
 
 import json
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -89,7 +89,7 @@ class CreateDashboard(BaseTool):
             "Supports user/role sharing, mobile-responsive layout, and PDF/Excel export."
         )
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Create comprehensive dashboard"""
         try:
             dashboard_name = arguments.get("dashboard_name")
@@ -153,11 +153,11 @@ class CreateDashboard(BaseTool):
     def _create_frappe_dashboard(
         self,
         dashboard_name: str,
-        chart_links: List[Dict],
-        share_with: List[str],
+        chart_links: list[dict],
+        share_with: list[str],
         auto_refresh: bool,
         mobile_optimized: bool,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Create dashboard using core Frappe Dashboard"""
         try:
             # Create Dashboard document with provided chart links
@@ -204,7 +204,7 @@ class CreateDashboard(BaseTool):
                 "error": f"Frappe dashboard creation failed: {exception_message(e)}",
             }
 
-    def _setup_dashboard_sharing(self, dashboard_id: str, share_with: List[str]) -> Dict[str, Any]:
+    def _setup_dashboard_sharing(self, dashboard_id: str, share_with: list[str]) -> dict[str, Any]:
         """Setup dashboard sharing and permissions"""
         users_with_access = []
 

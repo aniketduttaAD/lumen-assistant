@@ -77,32 +77,32 @@ const cards = computed(() => {
 </script>
 
 <style scoped>
-.frs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ql-space-3); }
+.frs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--lumen-space-3); }
 .frs-card {
-	display: flex; flex-direction: column; gap: var(--ql-space-2); min-height: 44px;
-	padding: var(--ql-space-3); text-align: left; cursor: pointer;
-	background: var(--ql-surface); border: 1px solid var(--ql-border); border-radius: var(--ql-radius-xl);
-	font-family: var(--ql-font-sans); color: var(--ql-text); transition: border-color 0.15s ease;
+	display: flex; flex-direction: column; gap: var(--lumen-space-2); min-height: 44px;
+	padding: var(--lumen-space-3); text-align: left; cursor: pointer;
+	background: var(--lumen-surface); border: 1px solid var(--lumen-border); border-radius: var(--lumen-radius-xl);
+	font-family: var(--lumen-font-sans); color: var(--lumen-text); transition: border-color 0.15s ease;
 }
-.frs-card:hover { border-color: var(--ql-border-hover); }
-.frs-card:focus-visible { outline: 2px solid var(--ql-accent); outline-offset: 2px; }
+.frs-card:hover { border-color: var(--lumen-border-hover); }
+.frs-card:focus-visible { outline: 2px solid var(--lumen-accent); outline-offset: 2px; }
 .frs-label {
-	font-size: var(--ql-label-size); font-weight: 600; text-transform: uppercase;
-	letter-spacing: var(--ql-label-tracking); color: var(--ql-accent);
+	font-size: var(--lumen-label-size); font-weight: 600; text-transform: uppercase;
+	letter-spacing: var(--lumen-label-tracking); color: var(--lumen-accent);
 }
 .frs-text { font-size: 13.5px; line-height: 1.35; }
 .frs-preview {
-	display: flex; gap: 5px; height: 56px; padding: var(--ql-space-2);
-	background: var(--ql-subtle); border-radius: var(--ql-radius-md);
+	display: flex; gap: 5px; height: 56px; padding: var(--lumen-space-2);
+	background: var(--lumen-subtle); border-radius: var(--lumen-radius-md);
 }
-.frs-preview i { display: block; background: var(--ql-border-hover); border-radius: 2px; }
+.frs-preview i { display: block; background: var(--lumen-border-hover); border-radius: 2px; }
 .frs-preview--see { align-items: flex-end; }
-.frs-preview--see i { flex: 1; background: var(--ql-accent); opacity: 0.55; }
+.frs-preview--see i { flex: 1; background: var(--lumen-accent); opacity: 0.55; }
 .frs-preview--see i:nth-child(4) { opacity: 1; }
 .frs-card--bring { grid-column: 1 / -1; }
 .frs-preview--find, .frs-preview--do, .frs-preview--bring { flex-direction: column; justify-content: center; gap: 6px; }
 .frs-preview--find i, .frs-preview--do i, .frs-preview--bring i { height: 6px; }
-.frs-preview--do i:first-child { background: var(--ql-gold); }
+.frs-preview--do i:first-child { background: var(--lumen-gold); }
 @media (max-width: 719px) {
 	.frs { grid-template-columns: 1fr; }
 }

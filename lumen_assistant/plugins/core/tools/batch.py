@@ -23,7 +23,8 @@ so a record that fails partway leaves nothing behind; the whole batch runs insid
 so ``all_or_nothing`` can undo the records that were already saved.
 """
 
-from typing import Any, Callable, Dict, List, Optional
+from collections.abc import Callable
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -64,7 +65,7 @@ MODE_SCHEMA = {
 }
 
 
-def batch_refusal(doctype: str, items: Any, field: str, mode: Any) -> Optional[Dict[str, Any]]:
+def batch_refusal(doctype: str, items: Any, field: str, mode: Any) -> dict[str, Any] | None:
     """The error for a batch this tool will not run, or None."""
     error = None
     if not isinstance(items, list) or not items:
@@ -86,13 +87,13 @@ def batch_refusal(doctype: str, items: Any, field: str, mode: Any) -> Optional[D
     return {"success": False, "error": error, "error_type": "invalid_batch", "doctype": doctype}
 
 
-def _record_entry(index: int, label: str, result: Dict[str, Any]) -> Dict[str, Any]:
+def _record_entry(index: int, label: str, result: dict[str, Any]) -> dict[str, Any]:
     entry = {"index": index, "record": label, "success": bool(result.get("success"))}
     entry.update({key: result[key] for key in _RECORD_KEYS if result.get(key) is not None})
     return entry
 
 
-def _run_one(run_one: Callable[[Any], Dict[str, Any]], item: Any) -> Dict[str, Any]:
+def _run_one(run_one: Callable[[Any], dict[str, Any]], item: Any) -> dict[str, Any]:
     try:
         return run_one(item)
     except Exception as e:
@@ -101,13 +102,13 @@ def _run_one(run_one: Callable[[Any], Dict[str, Any]], item: Any) -> Dict[str, A
 
 def run_batch(
     doctype: str,
-    items: List[Any],
-    run_one: Callable[[Any], Dict[str, Any]],
+    items: list[Any],
+    run_one: Callable[[Any], dict[str, Any]],
     label: Callable[[int, Any], str],
     mode: str,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Run ``run_one`` on every item and report each record's outcome."""
-    results: List[Dict[str, Any]] = []
+    results: list[dict[str, Any]] = []
     batch_marks = open_savepoint(_BATCH_SAVEPOINT)
 
     for index, item in enumerate(items):
@@ -130,10 +131,10 @@ def run_batch(
 
 def run_validation(
     doctype: str,
-    items: List[Any],
-    run_one: Callable[[Any], Dict[str, Any]],
+    items: list[Any],
+    run_one: Callable[[Any], dict[str, Any]],
     label: Callable[[int, Any], str],
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Dry-run every item, each of which undoes its own writes, and report every error."""
     results = [
         _record_entry(index, label(index, item), _run_one(run_one, item)) for index, item in enumerate(items)
@@ -158,11 +159,11 @@ def run_validation(
 
 def _batch_failure(
     doctype: str,
-    items: List[Any],
-    failed: Dict[str, Any],
-    saved_before: List[Dict[str, Any]],
+    items: list[Any],
+    failed: dict[str, Any],
+    saved_before: list[dict[str, Any]],
     undone: bool,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     if undone:
         outcome = _("Nothing was saved.")
     else:
@@ -185,7 +186,7 @@ def _batch_failure(
     }
 
 
-def _batch_summary(doctype: str, mode: str, results: List[Dict[str, Any]]) -> Dict[str, Any]:
+def _batch_summary(doctype: str, mode: str, results: list[dict[str, Any]]) -> dict[str, Any]:
     failed = [entry for entry in results if not entry["success"]]
     succeeded = len(results) - len(failed)
     if not failed:

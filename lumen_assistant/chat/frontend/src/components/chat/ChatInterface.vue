@@ -1,5 +1,5 @@
 <template>
-	<div class="ql-chat-doc">
+	<div class="lumen-chat-doc">
 		<template v-for="(message, index) in messages" :key="(message.message_id && `${message.role}:${message.message_id}`) || message.name || index">
 			<!-- Context Summarized Divider -->
 			<div v-if="message.role === 'divider'" class="context-divider">
@@ -119,13 +119,13 @@ function onPreviewDocument(sourceItem) {
 </script>
 
 <style scoped>
-/* Single centered reading column (Quiet Ledger §3.1) */
-.ql-chat-doc {
-	max-width: var(--ql-read-width);
+/* Single centered reading column (Lumen §3.1) */
+.lumen-chat-doc {
+	max-width: var(--lumen-read-width);
 	width: 100%;
 	margin: 0 auto;
-	padding: 22px var(--ql-read-pad-x) 32px;
-	font-family: var(--ql-font-ui);
+	padding: 22px var(--lumen-read-pad-x) 32px;
+	font-family: var(--lumen-font-ui);
 }
 
 .context-divider {
@@ -139,12 +139,12 @@ function onPreviewDocument(sourceItem) {
 .divider-line {
 	flex: 1;
 	height: 1px;
-	background: var(--ql-border);
+	background: var(--lumen-border);
 }
 
 .divider-text {
 	font-size: 12px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	white-space: nowrap;
 }
 </style>

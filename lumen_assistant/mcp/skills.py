@@ -64,7 +64,7 @@ def _one_line(text: str) -> str:
     """Collapse every run of whitespace, newlines included, to one space.
 
     Clients read the frontmatter line by line (the TS SDK's built-in parser refuses a value that
-    spans lines), and Lumen Skill.description is Small Text, so a stored newline must not survive.
+    spans lines), and a Lumen skill description is Small Text, so a stored newline must not survive.
     """
     return " ".join(text.split())
 

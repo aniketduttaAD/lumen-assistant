@@ -1,0 +1,96 @@
+/* Lumen Desk tokens and fonts. Loaded by hooks.app_include_css for Lumen Settings,
+   Lumen Chat Settings, and Lumen Pages. Callers: Frappe Desk head. */
+
+@font-face {
+	font-family: "Inter";
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url("/assets/lumen_assistant/fonts/inter-400.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Inter";
+	font-style: normal;
+	font-weight: 500;
+	font-display: swap;
+	src: url("/assets/lumen_assistant/fonts/inter-500.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Inter";
+	font-style: normal;
+	font-weight: 600;
+	font-display: swap;
+	src: url("/assets/lumen_assistant/fonts/inter-600.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Inter";
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url("/assets/lumen_assistant/fonts/inter-700.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Source Serif 4";
+	font-style: normal;
+	font-weight: 500;
+	font-display: swap;
+	src: url("/assets/lumen_assistant/fonts/source-serif-4-500.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Source Serif 4";
+	font-style: normal;
+	font-weight: 600;
+	font-display: swap;
+	src: url("/assets/lumen_assistant/fonts/source-serif-4-600.woff2") format("woff2");
+}
+
+:root {
+	--lumen-bg: #F5F6FB;
+	--lumen-surface: #FFFFFF;
+	--lumen-subtle: #EEF0F8;
+	--lumen-border: #E2E5F0;
+	--lumen-text: #12141C;
+	--lumen-text-secondary: #4B5163;
+	--lumen-text-muted: #6B7289;
+	--lumen-accent: #4F46E5;
+	--lumen-accent-hover: #4338CA;
+	--lumen-accent-soft: rgba(79, 70, 229, 0.10);
+	--lumen-highlight: #0891B2;
+	--lumen-success: #0F766E;
+	--lumen-warning: #B45309;
+	--lumen-danger: #DC2626;
+	--lumen-font-ui: "Inter", system-ui, -apple-system, sans-serif;
+	--lumen-font-display: "Source Serif 4", Georgia, serif;
+}
+
+[data-theme="dark"] {
+	--lumen-bg: #0B1020;
+	--lumen-surface: #12182B;
+	--lumen-subtle: #1B2340;
+	--lumen-border: #2C3658;
+	--lumen-text: #F4F6FF;
+	--lumen-text-secondary: #C5CBE0;
+	--lumen-text-muted: #939BB8;
+	--lumen-accent: #818CF8;
+	--lumen-accent-hover: #A5B4FC;
+	--lumen-accent-soft: rgba(129, 140, 248, 0.16);
+	--lumen-highlight: #22D3EE;
+	--lumen-success: #2DD4BF;
+	--lumen-warning: #FBBF24;
+	--lumen-danger: #F87171;
+}
+
+.lumen-admin-container,
+.form-in-grid[data-doctype="Lumen Settings"],
+[data-page-route="lumen-pages"],
+[data-page-route="Lumen Chat Settings"],
+body[data-route*="lumen-settings"],
+body[data-route*="Lumen Chat Settings"] {
+	font-family: var(--lumen-font-ui);
+}
+
+.lumen-page-title,
+.lumen-admin-container h1,
+.lumen-admin-container h2 {
+	font-family: var(--lumen-font-display);
+}

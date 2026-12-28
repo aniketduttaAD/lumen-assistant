@@ -74,7 +74,7 @@ const CARDS = [
 	margin: 0 0 14px;
 	font-size: 15px;
 	font-weight: 650;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 .qhd-grid {
 	display: grid;
@@ -82,15 +82,15 @@ const CARDS = [
 	gap: 14px;
 }
 .qhd-card {
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	border-radius: 14px;
 	padding: 16px 16px 10px;
 	box-shadow: 0 1px 2px rgba(26, 29, 33, 0.03);
 	transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
 .qhd-card:hover {
-	border-color: var(--ql-border-hover);
+	border-color: var(--lumen-border-hover);
 	box-shadow: 0 4px 14px rgba(26, 29, 33, 0.06);
 	transform: translateY(-1px);
 }
@@ -98,7 +98,7 @@ const CARDS = [
 	margin: 0 0 10px;
 	font-size: 13px;
 	font-weight: 650;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 }
 .qhd-list {
 	list-style: none;
@@ -106,7 +106,7 @@ const CARDS = [
 	padding: 0;
 }
 .qhd-list li + li {
-	border-top: 1px solid var(--ql-border);
+	border-top: 1px solid var(--lumen-border);
 }
 .qhd-link {
 	width: 100%;
@@ -119,10 +119,10 @@ const CARDS = [
 	border: none;
 	text-align: left;
 	cursor: pointer;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 .qhd-link:hover .qhd-q {
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 }
 .qhd-q {
 	flex: 1;
@@ -135,11 +135,11 @@ const CARDS = [
 	flex: none;
 	margin-top: 1px;
 	font-size: 14px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	opacity: 0.7;
 }
 .qhd-link:hover .qhd-arrow {
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	opacity: 1;
 }
 @media (max-width: 719px) {

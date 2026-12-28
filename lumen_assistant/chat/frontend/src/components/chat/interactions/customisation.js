@@ -2,7 +2,7 @@
  * What an approval card says about the write it is asking to make.
  *
  * Only tools we are certain write to the ERP get a line. Read-only and dynamic tools
- * (ask_user, get_skill, run_python_code) may not write, and a false "will write" warning
+ * (ask_user, load_skill, run_python_code) may not write, and a false "will write" warning
  * trains users to ignore it on calls that do mutate data.
  */
 

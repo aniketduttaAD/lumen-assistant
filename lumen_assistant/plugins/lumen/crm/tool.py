@@ -1,6 +1,6 @@
 """What the Frappe CRM tools share: they load only where CRM is installed, and take a lead or deal."""
 
-from typing import Optional, Tuple
+from typing import Optional
 
 import frappe
 from frappe import _
@@ -43,7 +43,7 @@ RECORD_SCHEMA = {
 class CrmTool(BaseTool):
     """Base for the CRM tools. Abstract, so the plugin loader never registers it as a tool."""
 
-    def validate_dependencies(self) -> Tuple[bool, Optional[str]]:
+    def validate_dependencies(self) -> tuple[bool, str | None]:
         if not crm_installed():
             return False, _("Frappe CRM is not installed")
         return super().validate_dependencies()

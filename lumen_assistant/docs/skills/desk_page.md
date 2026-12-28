@@ -28,7 +28,7 @@ function load(page) {
 
 1. Roles on the Page decide who may open it; a page without roles is open to every Desk user.
 2. Server data comes from a whitelisted method (`@frappe.whitelist(methods=["GET"])`) that checks permission itself.
-3. For a simpler page in chat or Desk without app code, prefer a Lumen Page (`get_skill("lumen-page")`).
+3. For a simpler page in chat or Desk without app code, prefer a Lumen Page (`load_skill("lumen-page")`).
 
 ## Checks
 

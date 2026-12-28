@@ -77,11 +77,11 @@ function formatTokens(value) {
 }
 
 .credit-meter:hover {
-	background: var(--ql-subtle);
+	background: var(--lumen-subtle);
 }
 
 .credit-meter:focus-visible {
-	outline: 2px solid var(--ql-accent);
+	outline: 2px solid var(--lumen-accent);
 	outline-offset: 2px;
 }
 
@@ -89,27 +89,27 @@ function formatTokens(value) {
 	width: 48px;
 	height: 4px;
 	border-radius: 999px;
-	background: var(--ql-border, #e5e7eb);
+	background: var(--lumen-border, #e5e7eb);
 	overflow: hidden;
 }
 
 .meter-fill {
 	height: 100%;
 	border-radius: 999px;
-	background: var(--ql-accent, #0f766e);
+	background: var(--lumen-accent, #0f766e);
 	transition: width 0.4s ease;
 }
 
 .meter-stale {
 	font-size: 0.75rem;
-	color: var(--ql-text-muted, #6b7280);
+	color: var(--lumen-text-muted, #6b7280);
 	white-space: nowrap;
 	font-style: italic;
 }
 
 .meter-label {
 	font-size: 0.75rem;
-	color: var(--ql-text-muted, #6b7280);
+	color: var(--lumen-text-muted, #6b7280);
 	white-space: nowrap;
 }
 

@@ -16,7 +16,7 @@ import {
 } from "./toolView";
 import { formatJson } from "./formatJson";
 
-// The shape AR streams and Lumen stores for an MCP tool: content parts whose text is the tool's JSON.
+// The shape Lumen Chat streams and Lumen stores for an MCP tool: content parts whose text is the tool's JSON.
 const parts = (value) => [{ text: typeof value === "string" ? value : JSON.stringify(value) }];
 const block = (tool_name, input, result, status = "success") => ({
 	id: "t1",
@@ -372,7 +372,7 @@ describe("formatJson", () => {
 });
 
 describe("scriptSteps", () => {
-	// What the runtime sends with a script's result (assistant_runtime agent/script_steps.py).
+	// What the runtime sends with a script's result (the Lumen chat engine agent/script_steps.py).
 	const step = (extra = {}) => ({
 		tool_name: "list_documents",
 		input: { doctype: "Company", limit: 8 },

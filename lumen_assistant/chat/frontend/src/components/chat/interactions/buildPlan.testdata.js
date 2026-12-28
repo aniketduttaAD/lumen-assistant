@@ -6,7 +6,7 @@ import { createBlockHandlers } from "@/stores/chat/blockHandlers";
 
 export const PLAN_ID = "0123456789abcdef0123456789abcdef";
 
-// The reason AR raises from propose_build_plan (assistant_runtime/agent/build_plan.py).
+// The reason Lumen Chat raises from propose_build_plan (the Lumen chat engine/agent/build_plan.py).
 export function planReason(overrides = {}) {
 	return {
 		type: "build_plan",

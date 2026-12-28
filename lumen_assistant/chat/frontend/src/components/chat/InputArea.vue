@@ -437,7 +437,7 @@ function handleStop() {
 .input-area-container {
 	flex-shrink: 0;
 	padding: 1rem 1.5rem max(1.25rem, env(safe-area-inset-bottom, 0px));
-	background: linear-gradient(to bottom, transparent 0%, var(--ql-bg) 40%);
+	background: linear-gradient(to bottom, transparent 0%, var(--lumen-bg) 40%);
 }
 
 @media (min-width: 768px) {
@@ -455,11 +455,11 @@ function handleStop() {
 /* With the keyboard up on a phone, trim the composer's chrome and cap a long draft at about
    four lines so the conversation keeps most of the visible height (useComposerFocus). */
 @media (max-width: 640px) {
-	:global(html.ql-composer-focused .input-area-container) {
+	:global(html.lumen-composer-focused .input-area-container) {
 		padding-top: 0.5rem;
 		padding-bottom: 0.5rem;
 	}
-	:global(html.ql-composer-focused .input-textarea) {
+	:global(html.lumen-composer-focused .input-textarea) {
 		max-height: 6.5rem;
 	}
 }
@@ -481,8 +481,8 @@ function handleStop() {
 .input-box {
 	display: flex;
 	flex-direction: column;
-	background: var(--ql-surface);
-	border: 1.5px solid var(--ql-border);
+	background: var(--lumen-surface);
+	border: 1.5px solid var(--lumen-border);
 	border-radius: 16px;
 	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 	transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -490,8 +490,8 @@ function handleStop() {
 }
 
 .input-box:focus-within {
-	border-color: var(--ql-accent);
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), inset 0 0 0 1px var(--ql-accent);
+	border-color: var(--lumen-accent);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), inset 0 0 0 1px var(--lumen-accent);
 }
 
 .hidden-file-input {
@@ -505,8 +505,8 @@ function handleStop() {
 	border: none;
 	outline: none;
 	resize: none;
-	color: var(--ql-text);
-	font-size: var(--ql-body-size);
+	color: var(--lumen-text);
+	font-size: var(--lumen-body-size);
 	line-height: 1.55;
 	padding: 0.875rem 1rem 0.5rem;
 	min-height: 2.75rem;
@@ -516,7 +516,7 @@ function handleStop() {
 }
 
 .input-textarea::placeholder {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .input-textarea:disabled {
@@ -529,7 +529,7 @@ function handleStop() {
 	width: 6px;
 }
 .input-textarea::-webkit-scrollbar-thumb {
-	background: var(--ql-border);
+	background: var(--lumen-border);
 	border-radius: 3px;
 }
 
@@ -542,7 +542,7 @@ function handleStop() {
 
 /* Dark-mode tweaks */
 [data-theme="dark"] .input-area-container {
-	background: linear-gradient(to bottom, transparent 0%, var(--ql-bg) 50%);
+	background: linear-gradient(to bottom, transparent 0%, var(--lumen-bg) 50%);
 }
 
 [data-theme="dark"] .input-box {
@@ -551,7 +551,7 @@ function handleStop() {
 }
 
 [data-theme="dark"] .input-box:focus-within {
-	border-color: var(--ql-accent);
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), inset 0 0 0 1px var(--ql-accent);
+	border-color: var(--lumen-accent);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), inset 0 0 0 1px var(--lumen-accent);
 }
 </style>

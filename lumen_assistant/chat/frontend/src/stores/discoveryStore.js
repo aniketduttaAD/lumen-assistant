@@ -27,10 +27,10 @@ const SAVE_DELAY_MS = 800;
 const LOAD_QUIET_MS = 4000;
 
 /**
- * Feature discovery in the full Lumen Chat (/copilot): the Your Lumen ring, the rail dots and the
+ * Feature discovery in the full Lumen Chat (/lumen): the Your Lumen ring, the rail dots and the
  * 3-stop tour.
  *
- * The Your Lumen powers come from AR's capabilities. This store decides when, from what the user
+ * The Your Lumen powers come from Lumen Chat's capabilities. This store decides when, from what the user
  * really did, and keeps that on the user's preferences so it follows them across browsers.
  *
  * Nothing runs until App.vue calls init(): the Desk widget shares some stores with this
@@ -223,7 +223,7 @@ export const useDiscoveryStore = defineStore("discovery", () => {
 		panelOpen.value = false;
 	}
 
-	/** "Try" in the panel: AR's route, else where that feature's own "Give it a try" goes. */
+	/** "Try" in the panel: Lumen Chat's route, else where that feature's own "Give it a try" goes. */
 	function tryPower(id, router) {
 		panelOpen.value = false;
 		if (EXPLAINED_POWERS.includes(id)) {
@@ -243,7 +243,7 @@ export const useDiscoveryStore = defineStore("discovery", () => {
 	}
 
 	/**
-	 * The card's button: AR's Try route when it set one, else open a new chat with the power's
+	 * The card's button: Lumen Chat's Try route when it set one, else open a new chat with the power's
 	 * question queued. ChatView sends it once that chat has loaded, as for a project's first message.
 	 */
 	async function tryExplained(router) {

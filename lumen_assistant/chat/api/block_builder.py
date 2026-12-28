@@ -12,7 +12,7 @@ stream_complete, the snapshot is persisted on the Lumen Message so the
 frontend can render it directly on page refresh — no event reconstruction.
 
 For HITL resume, the builder is initialized with the existing blocks from
-the previous stream, its pending interactions are resolved once AR shows it
+the previous stream, its pending interactions are resolved once Lumen Chat shows it
 is running the resumed turn, and new blocks are appended on top.
 """
 
@@ -30,7 +30,6 @@ import frappe
 # (chat/frontend/src/utils/internalTools.js; the test pins it).
 INTERNAL_TOOLS = frozenset(
     {
-        "get_skill",
         "load_skill",
         "workspace_read_file",
         "workspace_write_file",
@@ -60,7 +59,7 @@ _STRUCTURAL_RESULT_KEYS = frozenset(
 )
 
 
-# What the runtime sends for the tool calls a script made (run_script): assistant_runtime's
+# What the runtime sends for the tool calls a script made (run_script): the Lumen chat engine's
 # agent/script_steps.py keeps a run to 40 steps and 16,000 characters. The same limits are held
 # here, so a runtime that sends more cannot grow a block or a socket frame past them.
 MAX_SCRIPT_STEPS = 40
@@ -475,7 +474,7 @@ class BlockBuilder:
     def set_plan(self, plan: dict) -> None:
         """Set (replace) the task-plan block. Last-writer-wins on the full plan.
 
-        AR sends the full authoritative plan with each plan event, so we
+        Lumen Chat sends the full authoritative plan with each plan event, so we
         replace the existing plan block wholesale — no per-task merge.
         """
         if not plan or not plan.get("tasks"):
@@ -521,7 +520,7 @@ class BlockBuilder:
 
     def resolve_pending_interactions(self, interrupt_responses: list[dict]) -> None:
         """
-        Resolve pending interaction blocks once AR is running a HITL resume.
+        Resolve pending interaction blocks once Lumen Chat is running a HITL resume.
 
         Called with the user's interrupt_response array. Each response has:
         {"interruptId": str, "response": "approve"|"rejected"|"trust"|<user_answer>}
@@ -564,7 +563,7 @@ class BlockBuilder:
     def settle_pending_interactions(self, status: str) -> bool:
         """Close every still-pending interaction with ``status`` (e.g. ``expired``).
 
-        For a pause AR reports gone: nothing can answer its cards any more.
+        For a pause Lumen Chat reports gone: nothing can answer its cards any more.
         Returns True when a block changed.
         """
         changed = False
@@ -577,7 +576,7 @@ class BlockBuilder:
 
     def snapshot(self) -> list[dict]:
         """Return a deep copy of the blocks array for persistence."""
-        # Callers: relay persistence of Lumen Chat Message.blocks. Lifts chart/metric/table/status-list fences. User instruction: Implement the plan as specified.
+        # Callers: relay persistence of Lumen Chat Message.blocks. Lifts chart/metric/table/status-list fences.
         self.persist_rich_blocks()
         return copy.deepcopy(self.blocks)
 
@@ -662,9 +661,9 @@ _CHANGE_KINDS = {"create": ("delete",), "update": (None, "restore")}
 
 
 def normalise_changes(changes: Any) -> list[dict]:
-    """The changes AR reported that are safe to list and to offer Undo for.
+    """The changes Lumen Chat reported that are safe to list and to offer Undo for.
 
-    AR's payload is untrusted input to the block that gates ``undo_change``'s deletes. Only
+    Lumen Chat's payload is untrusted input to the block that gates ``undo_change``'s deletes. Only
     entries with a non-empty string doctype and name survive, with an action/undo pair of
     ``_CHANGE_KINDS``; an entry naming any other action or undo is dropped. Only doctype,
     name, action and undo are kept, plus ``before`` and ``after`` for a restore (the block

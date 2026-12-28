@@ -5,9 +5,9 @@
 				<!-- Header -->
 				<div class="modal-header">
 					<div class="header-info">
-						<span class="template-icon">{{
-							getCategoryIcon(template?.category)
-						}}</span>
+						<span class="template-icon">
+							<VectorIcon :name="getCategoryIcon(template?.category)" :size="24" motion="pulse" />
+						</span>
 						<div>
 							<h2 class="modal-title">{{ template?.title }}</h2>
 							<p class="modal-subtitle">Fill in the details</p>
@@ -107,6 +107,8 @@
 import { ref, computed, watch } from "vue";
 import { logger } from "@/utils/logger";
 import { useTeleportTarget } from "@/composables/useTeleportTarget";
+import VectorIcon from "@/components/common/VectorIcon.vue";
+import { categoryIconName } from "@/utils/vectorIcons";
 
 const teleportTarget = useTeleportTarget();
 
@@ -158,17 +160,8 @@ watch(
 	}
 );
 
-const categoryIcons = {
-	"data-quality": "🔍",
-	documentation: "📄",
-	"sales-crm": "📊",
-	"hr-payroll": "👥",
-	purchasing: "📦",
-	manufacturing: "🏭",
-};
-
 function getCategoryIcon(category) {
-	return categoryIcons[category] || "📋";
+	return categoryIconName(category);
 }
 
 function formatLabel(name) {
@@ -236,7 +229,7 @@ async function handleSubmit() {
 }
 
 .modal-container {
-	background-color: var(--ql-bg);
+	background-color: var(--lumen-bg);
 	border-radius: 0.75rem;
 	box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
 	width: 100%;
@@ -252,7 +245,7 @@ async function handleSubmit() {
 	align-items: flex-start;
 	justify-content: space-between;
 	padding: 1.25rem 1.5rem;
-	border-bottom: 1px solid var(--ql-border);
+	border-bottom: 1px solid var(--lumen-border);
 	gap: 1rem;
 }
 
@@ -263,27 +256,27 @@ async function handleSubmit() {
 }
 
 .template-icon {
-	font-size: 1.75rem;
-	line-height: 1;
+	display: inline-flex;
+	color: var(--lumen-accent);
 }
 
 .modal-title {
 	font-size: 1.125rem;
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	margin: 0;
 }
 
 .modal-subtitle {
 	font-size: 0.8125rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	margin: 0.25rem 0 0 0;
 }
 
 .close-btn {
 	padding: 0.5rem;
 	border-radius: 0.375rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	background: transparent;
 	border: none;
 	cursor: pointer;
@@ -292,8 +285,8 @@ async function handleSubmit() {
 }
 
 .close-btn:hover {
-	background-color: var(--ql-surface);
-	color: var(--ql-text);
+	background-color: var(--lumen-surface);
+	color: var(--lumen-text);
 }
 
 .close-btn svg {
@@ -303,10 +296,10 @@ async function handleSubmit() {
 
 .modal-description {
 	padding: 1rem 1.5rem;
-	background-color: var(--ql-surface);
-	border-bottom: 1px solid var(--ql-border);
+	background-color: var(--lumen-surface);
+	border-bottom: 1px solid var(--lumen-border);
 	font-size: 0.875rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	line-height: 1.5;
 }
 
@@ -334,7 +327,7 @@ async function handleSubmit() {
 .field-label {
 	font-size: 0.875rem;
 	font-weight: 500;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .required-indicator {
@@ -344,7 +337,7 @@ async function handleSubmit() {
 
 .field-description {
 	font-size: 0.75rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	margin: 0;
 	line-height: 1.4;
 }
@@ -352,21 +345,21 @@ async function handleSubmit() {
 .field-input {
 	width: 100%;
 	padding: 0.625rem 0.75rem;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
-	background-color: var(--ql-surface);
-	color: var(--ql-text);
+	background-color: var(--lumen-surface);
+	color: var(--lumen-text);
 	font-size: 0.875rem;
 	transition: border-color 0.15s ease;
 }
 
 .field-input:focus {
 	outline: none;
-	border-color: var(--ql-accent);
+	border-color: var(--lumen-accent);
 }
 
 .field-input::placeholder {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .field-select {
@@ -390,15 +383,15 @@ async function handleSubmit() {
 	justify-content: flex-end;
 	gap: 0.75rem;
 	padding: 1rem 1.5rem;
-	border-top: 1px solid var(--ql-border);
-	background-color: var(--ql-surface);
+	border-top: 1px solid var(--lumen-border);
+	background-color: var(--lumen-surface);
 }
 
 .cancel-btn {
 	padding: 0.625rem 1rem;
 	background-color: transparent;
-	color: var(--ql-text);
-	border: 1px solid var(--ql-border);
+	color: var(--lumen-text);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
 	font-size: 0.875rem;
 	font-weight: 500;
@@ -407,7 +400,7 @@ async function handleSubmit() {
 }
 
 .cancel-btn:hover {
-	background-color: var(--ql-bg);
+	background-color: var(--lumen-bg);
 }
 
 .submit-btn {
@@ -415,7 +408,7 @@ async function handleSubmit() {
 	align-items: center;
 	gap: 0.5rem;
 	padding: 0.625rem 1.25rem;
-	background-color: var(--ql-accent);
+	background-color: var(--lumen-accent);
 	color: white;
 	border: none;
 	border-radius: 0.5rem;
@@ -426,7 +419,7 @@ async function handleSubmit() {
 }
 
 .submit-btn:hover:not(:disabled) {
-	background-color: var(--ql-accent-hover);
+	background-color: var(--lumen-accent-hover);
 }
 
 .submit-btn:disabled {

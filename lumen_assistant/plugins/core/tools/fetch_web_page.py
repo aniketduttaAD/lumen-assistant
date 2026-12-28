@@ -6,10 +6,10 @@
 
 Callers: core plugin discovery via plugins/core/plugin.py get_tools.
 chatgpt_fetch reads Lumen documents, not arbitrary URLs. This tool fetches public pages.
-User instruction: Implement the plan as specified.
+
 """
 
-from typing import Any, Dict
+from typing import Any
 
 from lumen_assistant.chat.web_safety import fetch_page
 from lumen_assistant.core.base_tool import BaseTool
@@ -32,5 +32,5 @@ class FetchWebPage(BaseTool):
             "required": ["url"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         return fetch_page(arguments.get("url") or "", arguments.get("offset") or 0)

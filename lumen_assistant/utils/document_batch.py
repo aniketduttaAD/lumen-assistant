@@ -28,8 +28,9 @@ Slack or SMS message, or a job a controller enqueues straight away. A record und
 failed batch may already have sent those, as a single record that fails after saving would.
 """
 
+from collections.abc import Callable
 from contextlib import contextmanager
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -57,16 +58,16 @@ class BatchProblem(Exception):
     def __init__(
         self,
         message: str,
-        problems: Optional[List[Dict[str, Any]]] = None,
+        problems: list[dict[str, Any]] | None = None,
         written: bool = False,
-        error_type: Optional[str] = None,
+        error_type: str | None = None,
     ):
         super().__init__(message)
         self.problems = problems or []
         self.written = written  # True when a write failed (and was undone), not a check
         self.error_type = error_type
 
-    def as_result(self) -> Dict[str, Any]:
+    def as_result(self) -> dict[str, Any]:
         """The tool's reply for it."""
         result = {"success": False, "error": str(self), "problems": self.problems}
         if self.error_type:
@@ -84,7 +85,7 @@ def given(value) -> bool:
     return value not in (None, "", [], {})
 
 
-def read_documents(arguments: Dict[str, Any], single_inputs: tuple, with_name: bool) -> List[Dict[str, Any]]:
+def read_documents(arguments: dict[str, Any], single_inputs: tuple, with_name: bool) -> list[dict[str, Any]]:
     """``arguments["documents"]`` checked: a list of up to MAX_DOCUMENTS entries, each with a
     doctype and a data object (and a name, for updates), and not mixed with the single-record
     inputs, with no customisation and no internal key. Raises BatchProblem."""
@@ -126,7 +127,7 @@ def read_documents(arguments: Dict[str, Any], single_inputs: tuple, with_name: b
     return documents
 
 
-def internal_keys_refusal(doctype: Any, data: Any) -> Optional[Dict[str, Any]]:
+def internal_keys_refusal(doctype: Any, data: Any) -> dict[str, Any] | None:
     """The reply refusing one record (create_document or update_document without documents)
     whose data sets Frappe's own keys, as a list's records are refused; else None (#34541)."""
     if not isinstance(data, dict):
@@ -138,7 +139,7 @@ def internal_keys_refusal(doctype: Any, data: Any) -> Optional[Dict[str, Any]]:
     return None
 
 
-def _refuse_internal_keys(documents: List[Dict[str, Any]]) -> None:
+def _refuse_internal_keys(documents: list[dict[str, Any]]) -> None:
     """A key that starts with "_" is Frappe's own (_assign, _comments, _liked_by, _user_tags)
     and is set on the document like any field: refused for every role, before anything is
     written. Only two are inputs: ``__newname`` names a Prompt-named record (the masters plan
@@ -175,7 +176,7 @@ def _internal(key: Any) -> bool:
     return cstr(key).startswith("_")
 
 
-def _refuse_one_at_a_time(documents: List[Dict[str, Any]], with_name: bool) -> None:
+def _refuse_one_at_a_time(documents: list[dict[str, Any]], with_name: bool) -> None:
     """Customisations and doctypes whose save changes the schema are made one at a time: as one
     record the customisation approval applies to them, and a schema change commits, which would
     keep half a list. Raises BatchProblem listing every such record."""
@@ -200,7 +201,7 @@ def _refuse_one_at_a_time(documents: List[Dict[str, Any]], with_name: bool) -> N
         )
 
 
-def check_access(documents: List[Dict[str, Any]], perm_type: str) -> None:
+def check_access(documents: list[dict[str, Any]], perm_type: str) -> None:
     """Before anything is written: may the user ``perm_type`` each record, without setting a
     field kept from them? The same checks the tools make for one record. Raises BatchProblem
     listing every record that fails."""
@@ -226,11 +227,11 @@ def check_access(documents: List[Dict[str, Any]], perm_type: str) -> None:
 
 
 def write_all(
-    documents: List[Dict[str, Any]],
-    write: Callable[[Dict[str, Any]], Dict[str, Any]],
+    documents: list[dict[str, Any]],
+    write: Callable[[dict[str, Any]], dict[str, Any]],
     done: str,
-    after: Optional[Callable[[List[Dict[str, Any]]], None]] = None,
-) -> List[Dict[str, Any]]:
+    after: Callable[[list[dict[str, Any]]], None] | None = None,
+) -> list[dict[str, Any]]:
     """``write`` every document, or, if one fails, none.
 
     ``write`` is the tool's own single-record call and returns its result. ``after`` runs with
@@ -291,7 +292,7 @@ class _TransactionGuard:
 
     def __init__(self):
         self.rolled_back = False
-        self.schema_change: Optional[str] = None
+        self.schema_change: str | None = None
 
     @contextmanager
     def held(self):
@@ -338,7 +339,7 @@ class _TransactionGuard:
             _("A change to the database schema can't be made inside a list of documents.")
         )
 
-    def check(self, number: int, entry: Dict[str, Any], result: Dict[str, Any], done: str) -> None:
+    def check(self, number: int, entry: dict[str, Any], result: dict[str, Any], done: str) -> None:
         """After a record is written: raise BatchProblem if it failed, changed the schema or
         rolled back, even when it reports success (a controller may catch the refusal)."""
         if self.schema_change:
@@ -373,27 +374,27 @@ def _statement(query: Any) -> str:
     return words[0].lower() if words else ""
 
 
-def _label(entry: Dict[str, Any]) -> str:
+def _label(entry: dict[str, Any]) -> str:
     """ "Note", or "Customer 'CUST-0001'" when the record has a name."""
     label = _(entry["doctype"])
     return f"{label} '{entry['name']}'" if entry.get("name") else label
 
 
-def _problem(number: int, entry: Dict[str, Any], error: Any) -> Dict[str, Any]:
+def _problem(number: int, entry: dict[str, Any], error: Any) -> dict[str, Any]:
     problem = {"document": number, "doctype": entry.get("doctype"), "error": cstr(error)}
     if entry.get("name"):
         problem["name"] = entry["name"]
     return problem
 
 
-def _commit_callbacks() -> Dict[str, list]:
+def _commit_callbacks() -> dict[str, list]:
     return {
         name: list(getattr(frappe.db, name)._functions)
         for name in ("before_commit", "after_commit", "before_rollback", "after_rollback")
     }
 
 
-def _run_rollback_work(callbacks: Dict[str, list]) -> None:
+def _run_rollback_work(callbacks: dict[str, list]) -> None:
     """Run the after_rollback work the batch queued, as a full rollback would: a File made
     public is moved back to private, a cached document is cleared."""
     queue = frappe.db.after_rollback._functions
@@ -404,20 +405,20 @@ def _run_rollback_work(callbacks: Dict[str, list]) -> None:
             frappe.log_error(title=_("Document Rollback Error"), message=frappe.get_traceback())
 
 
-def _restore_commit_callbacks(callbacks: Dict[str, list]) -> None:
+def _restore_commit_callbacks(callbacks: dict[str, list]) -> None:
     for name, functions in callbacks.items():
         manager = getattr(frappe.db, name)
         manager._functions.clear()
         manager._functions.extend(functions)
 
 
-def _commit_queues() -> Dict[str, Any]:
+def _commit_queues() -> dict[str, Any]:
     return {
         name: list(getattr(frappe.local, name)) if hasattr(frappe.local, name) else _UNSET for name in _QUEUES
     }
 
 
-def _restore_commit_queues(queues: Dict[str, Any]) -> None:
+def _restore_commit_queues(queues: dict[str, Any]) -> None:
     for name, items in queues.items():
         if items is _UNSET:
             if hasattr(frappe.local, name):

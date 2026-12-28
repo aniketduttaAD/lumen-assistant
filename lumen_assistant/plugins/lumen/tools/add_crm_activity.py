@@ -1,4 +1,4 @@
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -63,7 +63,7 @@ class AddCrmActivity(CrmTool):
             "required": ["doctype", "name", "kind"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         kind = arguments.get("kind")
         if kind not in KINDS:
             return {"success": False, "error": _("kind must be one of: {0}").format(", ".join(KINDS))}

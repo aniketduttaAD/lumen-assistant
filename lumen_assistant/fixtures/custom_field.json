@@ -1,13 +1,13 @@
 [
  {
   "doctype": "Custom Field",
-  "name": "User-assistant_enabled",
+  "name": "User-lumen_enabled",
   "dt": "User",
-  "fieldname": "assistant_enabled",
-  "label": "Enable Assistant Access",
+  "fieldname": "lumen_enabled",
+  "label": "Enable Lumen Chat",
   "fieldtype": "Check",
   "insert_after": "enabled",
-  "description": "Allow this user to access assistant tools",
+  "description": "Allow this user to use Lumen Chat and Lumen tools",
   "default": "1",
   "reqd": 0,
   "read_only": 0,

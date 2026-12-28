@@ -28,7 +28,7 @@ describe("ProcessingToolRow open link", () => {
 });
 
 describe("ProcessingToolRow summary", () => {
-	// The shape AR streams for an MCP tool: content parts whose text is the tool's JSON.
+	// The shape Lumen Chat streams for an MCP tool: content parts whose text is the tool's JSON.
 	const listRow = (data, extra = {}) => ({
 		id: "r1",
 		status: "success",

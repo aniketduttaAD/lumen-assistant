@@ -6,7 +6,7 @@
 
 Callers: HTTP /api/method/lumen_assistant.chat.api.public.whoami and sibling methods.
 No existing facade wraps chat with caller profile. Reads sessions/history; writes via send_message.
-User instruction: Implement the plan as specified.
+
 """
 
 from __future__ import annotations

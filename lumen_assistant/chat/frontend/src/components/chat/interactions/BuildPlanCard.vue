@@ -33,10 +33,10 @@
 		</div>
 
 		<template #actions>
-			<button class="ql-btn ql-btn-approve" :disabled="locked" @click="approve">
+			<button class="lumen-btn lumen-btn-approve" :disabled="locked" @click="approve">
 				{{ __("Approve plan") }}
 			</button>
-			<button class="ql-btn ql-btn-reject" :disabled="locked" @click="emit('ask-for-changes')">
+			<button class="lumen-btn lumen-btn-reject" :disabled="locked" @click="emit('ask-for-changes')">
 				{{ __("Ask for changes") }}
 			</button>
 		</template>
@@ -84,19 +84,19 @@ function approve() {
 	margin: 0;
 	font-size: 14px;
 	line-height: 1.55;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .plan-group-label {
 	margin: 0 0 6px;
 	font-size: 12px;
 	font-weight: 600;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 
 /* Live changes affect users the moment they run, so their heading carries the warning colour. */
 .plan-group-live .plan-group-label {
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 }
 
 .plan-changes {
@@ -110,13 +110,13 @@ function approve() {
 
 .plan-change {
 	padding: 8px 12px;
-	border: 1px solid var(--ql-border);
-	border-radius: var(--ql-radius-md, 8px);
-	background: var(--ql-bg);
+	border: 1px solid var(--lumen-border);
+	border-radius: var(--lumen-radius-md, 8px);
+	background: var(--lumen-bg);
 }
 
 .plan-group-live .plan-change {
-	border-color: color-mix(in srgb, var(--ql-danger) 35%, var(--ql-border));
+	border-color: color-mix(in srgb, var(--lumen-danger) 35%, var(--lumen-border));
 }
 
 .change-head {
@@ -129,16 +129,16 @@ function approve() {
 
 .change-action {
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .change-doctype {
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .change-record {
 	font-size: 12.5px;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 	overflow-wrap: anywhere;
 }
 
@@ -146,7 +146,7 @@ function approve() {
 	margin: 4px 0 0;
 	font-size: 13px;
 	line-height: 1.5;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 
 .plan-mockup {

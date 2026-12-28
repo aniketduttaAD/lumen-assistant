@@ -13,7 +13,7 @@
 				@mouseenter="activeIndex = idx"
 				@mousedown.prevent="pick(t)"
 			>
-				<span class="row-icon">{{ iconFor(t) }}</span>
+				<span class="row-icon"><VectorIcon :name="iconFor(t)" :size="16" motion="pulse" /></span>
 				<span class="row-body">
 					<span class="row-title">{{ t.title || t.name }}</span>
 					<span v-if="t.description" class="row-desc">{{ t.description }}</span>
@@ -24,7 +24,7 @@
 
 		<div v-for="group in packGroups" :key="`pg-${group.key}`" class="menu-section">
 			<div class="section-label">
-				<span class="section-icon">{{ group.icon }}</span>
+				<span class="section-icon"><VectorIcon :name="group.icon" :size="14" /></span>
 				{{ group.label }}
 			</div>
 			<button
@@ -38,7 +38,7 @@
 				@mouseenter="activeIndex = group.startIndex + i"
 				@mousedown.prevent="pick(t)"
 			>
-				<span class="row-icon">{{ iconFor(t) }}</span>
+				<span class="row-icon"><VectorIcon :name="iconFor(t)" :size="16" motion="pulse" /></span>
 				<span class="row-body">
 					<span class="row-title">{{ t.title || t.name }}</span>
 					<span v-if="t.description" class="row-desc">{{ t.description }}</span>
@@ -60,7 +60,7 @@
 				@mouseenter="activeIndex = otherStartIndex + i"
 				@mousedown.prevent="pick(t)"
 			>
-				<span class="row-icon">{{ iconFor(t) }}</span>
+				<span class="row-icon"><VectorIcon :name="iconFor(t)" :size="16" motion="pulse" /></span>
 				<span class="row-body">
 					<span class="row-title">{{ t.title || t.name }}</span>
 					<span v-if="t.description" class="row-desc">{{ t.description }}</span>
@@ -92,6 +92,8 @@
 import { computed, ref, watch, nextTick } from "vue";
 import { useTemplateStore } from "@/stores/templateStore";
 import { storeToRefs } from "pinia";
+import VectorIcon from "@/components/common/VectorIcon.vue";
+import { categoryIconName, packIconName } from "@/utils/vectorIcons";
 
 const props = defineProps({
 	open: { type: Boolean, default: false },
@@ -111,27 +113,18 @@ function setRowRef(el, idx) {
 	if (el) rowRefs.value[idx] = el;
 }
 
-const CATEGORY_ICONS = {
-	"data-quality": "🔍",
-	documentation: "📄",
-	"sales-crm": "📊",
-	"hr-payroll": "👥",
-	purchasing: "📦",
-	manufacturing: "🏭",
-};
-
 const PACK_META = {
-	manufacturing: { label: "Manufacturing Pack", icon: "🏭" },
-	"retail-distribution": { label: "Retail & Distribution Pack", icon: "🛒" },
-	services: { label: "Services Pack", icon: "💼" },
-	healthcare: { label: "Healthcare Pack", icon: "🩺" },
-	construction: { label: "Construction Pack", icon: "🏗️" },
-	education: { label: "Education Pack", icon: "🎓" },
+	manufacturing: { label: "Manufacturing Pack", icon: packIconName("manufacturing") },
+	"retail-distribution": { label: "Retail & Distribution Pack", icon: packIconName("retail-distribution") },
+	services: { label: "Services Pack", icon: packIconName("services") },
+	healthcare: { label: "Healthcare Pack", icon: packIconName("healthcare") },
+	construction: { label: "Construction Pack", icon: packIconName("construction") },
+	education: { label: "Education Pack", icon: packIconName("education") },
 };
 
 function iconFor(t) {
 	if (t?.pack && PACK_META[t.pack]) return PACK_META[t.pack].icon;
-	return CATEGORY_ICONS[t?.category] || "📋";
+	return categoryIconName(t?.category);
 }
 
 function matchesQuery(t, q) {
@@ -175,7 +168,7 @@ const packGroups = computed(() => {
 	});
 	for (const key of orderedKeys) {
 		const items = buckets.get(key).slice(0, 4);
-		const meta = PACK_META[key] || { label: key, icon: "📦" };
+		const meta = PACK_META[key] || { label: key, icon: packIconName(key) };
 		groups.push({
 			key,
 			label: meta.label,
@@ -257,8 +250,8 @@ defineExpose({ move, pickActive });
 	left: 0;
 	right: 0;
 	bottom: calc(100% + 0.375rem);
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.75rem;
 	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
 	max-height: 22rem;
@@ -281,7 +274,7 @@ defineExpose({ move, pickActive });
 
 .menu-section + .menu-section {
 	margin-top: 0.25rem;
-	border-top: 1px solid var(--ql-border);
+	border-top: 1px solid var(--lumen-border);
 	padding-top: 0.375rem;
 }
 
@@ -293,12 +286,12 @@ defineExpose({ move, pickActive });
 	font-weight: 600;
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	padding: 0.375rem 0.625rem 0.25rem;
 }
 
 .section-icon {
-	font-size: 0.875rem;
+	display: inline-flex;
 	line-height: 1;
 }
 
@@ -311,20 +304,20 @@ defineExpose({ move, pickActive });
 	background: transparent;
 	border: none;
 	border-radius: 0.5rem;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	text-align: left;
 	cursor: pointer;
 	transition: background 0.1s ease;
 }
 
 .menu-row-active {
-	background: var(--ql-subtle);
+	background: var(--lumen-subtle);
 }
 
 .row-icon {
-	font-size: 1rem;
-	line-height: 1;
+	display: inline-flex;
 	flex-shrink: 0;
+	color: var(--lumen-accent);
 }
 
 .row-body {
@@ -345,7 +338,7 @@ defineExpose({ move, pickActive });
 
 .row-desc {
 	font-size: 0.75rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -353,7 +346,7 @@ defineExpose({ move, pickActive });
 
 .row-enter {
 	font-size: 0.75rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	opacity: 0;
 	transition: opacity 0.1s ease;
 	flex-shrink: 0;
@@ -366,15 +359,15 @@ defineExpose({ move, pickActive });
 .menu-empty {
 	padding: 1rem 0.75rem;
 	font-size: 0.8125rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	text-align: center;
 }
 
 .empty-query {
 	font-family: "SF Mono", "Monaco", "Cascadia Code", monospace;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	padding: 0.0625rem 0.25rem;
-	background: var(--ql-subtle);
+	background: var(--lumen-subtle);
 	border-radius: 0.25rem;
 }
 
@@ -384,16 +377,16 @@ defineExpose({ move, pickActive });
 	gap: 0.75rem;
 	padding: 0.5rem 0.625rem 0.375rem;
 	margin-top: 0.25rem;
-	border-top: 1px solid var(--ql-border);
+	border-top: 1px solid var(--lumen-border);
 	font-size: 0.6875rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .menu-footer kbd {
 	display: inline-block;
 	padding: 0.0625rem 0.25rem;
-	background: var(--ql-bg);
-	border: 1px solid var(--ql-border);
+	background: var(--lumen-bg);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.25rem;
 	font-family: inherit;
 	font-size: 0.6875rem;
@@ -405,7 +398,7 @@ defineExpose({ move, pickActive });
 	margin-left: auto;
 	background: transparent;
 	border: none;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	font-size: 0.6875rem;
 	font-weight: 500;
 	cursor: pointer;

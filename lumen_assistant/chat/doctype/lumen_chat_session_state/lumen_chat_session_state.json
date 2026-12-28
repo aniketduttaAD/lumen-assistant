@@ -44,7 +44,7 @@
    "label": "Turn Sequence"
   },
   {
-   "description": "Opaque signed session blob from AR (zero-retention). Lumen never parses it.",
+   "description": "Opaque signed session blob from Lumen Chat (zero-retention). Lumen never parses it.",
    "fieldname": "state_blob",
    "fieldtype": "Long Text",
    "label": "State Blob"

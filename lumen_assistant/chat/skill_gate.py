@@ -5,7 +5,7 @@
 """A write whose governing skill was not loaded is sent back with that skill.
 
 Callers: chat/engine/agent.py tool loop and load_skill. Tracks frappe.local.lumen_loaded_skills.
-User instruction: Implement the plan as specified.
+
 """
 
 from __future__ import annotations

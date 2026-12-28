@@ -12,7 +12,7 @@ frappe.query_reports["Lumen Activity"] = {
 			label: __("User"),
 			fieldtype: "Link",
 			options: "User",
-			depends_on: "eval:frappe.user.has_role(['System Manager', 'Assistant Admin'])",
+			depends_on: "eval:frappe.user.has_role(['System Manager', 'Lumen Admin'])",
 		},
 	],
 };

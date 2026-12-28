@@ -19,7 +19,7 @@ Generate Report Tool for Core Plugin.
 Execute Frappe reports for business data and analytics.
 """
 
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -110,7 +110,7 @@ class GenerateReport(BaseTool):
             "required": ["report_name"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Execute report generation"""
         try:
             # Execute report using existing implementation

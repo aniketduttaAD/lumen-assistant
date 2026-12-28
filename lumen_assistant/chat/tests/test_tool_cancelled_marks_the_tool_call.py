@@ -4,15 +4,15 @@
 
 """A rejected tool's cancel marks its tool row, not its approval card.
 
-AR answers a rejected approval with ``tool_cancelled`` for the gated call.
+Lumen Chat answers a rejected approval with ``tool_cancelled`` for the gated call.
 The approval card carries the same id as that call's ``tool_call`` block and
 comes after it, and ``BlockBuilder.add_tool_cancelled`` flipped the last block
 with the id, whatever its type. So the saved card read ``cancelled`` instead
 of the ``rejected`` the resume had given it, and the tool row was left
-``running`` until AR's own result for the call arrived: a turn stopped in
+``running`` until Lumen Chat's own result for the call arrived: a turn stopped in
 between was saved with the rejected tool still spinning.
 
-The builder tests are pure. The resume tests drive ``_relay_ar_interrupt_resume``
+The builder tests are pure. The resume tests drive ``_relay_lumen_interrupt_resume``
 over a fake SDK stream against a real Lumen Chat Message row owned by a
 throwaway user; the worker-thread Frappe context, the cancel flag, the socket
 and the quota cache are stubbed, and the row rolls back with the class.
@@ -38,7 +38,7 @@ APPROVAL = {
     "reason": {"type": "approval", "action": "Create a ToDo"},
 }
 REJECT = [{"interruptId": "int-1", "response": "rejected"}]
-# AR's cancel message for a rejection (approval_hook.py), shortened.
+# Lumen Chat's cancel message for a rejection (approval_hook.py), shortened.
 REJECTION = "The user explicitly rejected the create_document action and does not want to proceed."
 ANSWER = "Understood, I will not create it."
 
@@ -49,12 +49,12 @@ def _event(name: str, **data) -> dict:
 
 RESUMED_START = _event("stream_start", message_id=MESSAGE_ID, resumed=True, zero_retention=False)
 TOOL_CANCELLED = _event("tool_cancelled", tool_id=TOOL_ID, tool_name="create_document", message=REJECTION)
-# Strands also returns the cancelled call's result, which AR relays after the cancel.
+# Strands also returns the cancelled call's result, which Lumen Chat relays after the cancel.
 CANCELLED_RESULT = _event("tool_call_result", tool_id=TOOL_ID, result=[{"text": REJECTION}], status="error")
 
 
 def _paused_builder() -> BlockBuilder:
-    """A turn paused at an approval: AR emits tool_call_start before approval_required."""
+    """A turn paused at an approval: Lumen Chat emits tool_call_start before approval_required."""
     builder = BlockBuilder()
     builder.add_text(PAUSED_TEXT)
     builder.add_tool_call_start(TOOL_ID, "create_document", {"doctype": "ToDo"})
@@ -141,10 +141,10 @@ class TestARejectedResumeKeepsItsCard(BaseAssistantTest):
         super().tearDown()
 
     def _resume(self, *events, polls=()) -> list[dict]:
-        """Run the rejection's resume over AR ``events``; return the socket payloads.
+        """Run the rejection's resume over Lumen Chat ``events``; return the socket payloads.
 
         ``polls`` answers the relay's cancel-flag reads in turn, then False. The
-        first read is its check before it calls AR, then one per event.
+        first read is its check before it calls Lumen Chat, then one per event.
         """
         answers = iter(polls)
         client = MagicMock()
@@ -169,7 +169,7 @@ class TestARejectedResumeKeepsItsCard(BaseAssistantTest):
                     relay, "_emit_socket_event", side_effect=lambda _sid, payload: emitted.append(payload)
                 )
             )
-            relay._relay_ar_interrupt_resume(
+            relay._relay_lumen_interrupt_resume(
                 session_id=self.sid,
                 interrupt_response=REJECT,
                 user=self.user,
@@ -192,7 +192,7 @@ class TestARejectedResumeKeepsItsCard(BaseAssistantTest):
 
         for blocks in (self._stored(), emitted[-1]["blocks"]):
             card, tool = _only(blocks, "interaction"), _only(blocks, "tool_call")
-            # The tool row ends with AR's own result for the cancelled call.
+            # The tool row ends with Lumen Chat's own result for the cancelled call.
             self.assertEqual((card["status"], tool["status"]), ("rejected", "error"))
             self.assertNotIn("result", card)
 

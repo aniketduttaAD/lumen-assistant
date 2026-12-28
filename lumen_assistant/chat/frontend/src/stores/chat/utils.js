@@ -89,7 +89,7 @@ export function resumeHasSettled(row, answeredIds) {
 // `messages[length-1]` stops being "the active turn" the instant a non-turn
 // entry lands on the tail. Two do: compose-while-streaming bubbles (queued
 // while the assistant message keeps streaming) and `role: "divider"` markers
-// pushed by handleContextSummarized — AR emits context_summarized right after
+// pushed by handleContextSummarized — Lumen Chat emits context_summarized right after
 // the terminal stream event, so a summarized session parks a divider behind
 // every turn including one paused on a HITL card. Walk back past both.
 export function findActiveMessage(messages) {

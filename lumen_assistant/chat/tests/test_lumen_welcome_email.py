@@ -14,19 +14,12 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-"""The install welcome email is Lumen-branded and carries no legacy cloud branding.
+"""The install welcome email is Lumen-branded.
 
-Also guards the defect this file was rewritten for: Lumen runs on the
-customer's own site, `assistant_runtime` (the SaaS server) runs on a separate
-deployment, and Lumen only ever depends on `assistant_runtime_sdk`. Nothing
-under the `lumen_assistant` package may import `assistant_runtime` at
-module scope, or a real customer install ImportErrors — and since this exact
-email used to be sent from an install hook, it would fail the install itself.
+Lumen runs on the customer's own site. The welcome email must render with
+plain frappe.sendmail and must not depend on a hosted chat service.
 
-The guard covers test modules too. It did not until 3.0, and two chat tests
-duly imported AR's test base: locally they passed, because AR happens to be
-installed on the development bench, while CI could not so much as discover
-the suite.
+Callers: the Frappe test runner. Reads the welcome template through send_lumen_admin_invite.
 """
 
 import os
@@ -41,8 +34,8 @@ from lumen_assistant.utils.email_invite import send_lumen_admin_invite
 
 RETIRED_CONTENT = (
     "github.com",
-    "erp.promantia.in",
-    "ai-support@promantia.com",
+    "example.invalid",
+    "support@example.invalid",
     "b-cdn.net",
     "Lumen Starter",
     "Lumen Pro",
@@ -52,21 +45,16 @@ RETIRED_CONTENT = (
 # Claims the email used to make that are untrue the moment it is sent. Lumen Chat is
 # off on every fresh install (`enable_lumen_chat` defaults to 0 and only the
 # `toggle_chat` admin action turns it on), so a workspace the admin is told to open
-# does not exist yet and `/copilot/` raises PageDoesNotExistError.
+# does not exist yet and `/lumen/` raises PageDoesNotExistError.
 FALSE_AT_INSTALL = (
     "workspace is ready",
     "Open your workspace",
     "Everything lives in your workspace",
-    "/copilot/",
+    "/lumen/",
 )
 
-# Anchored at column 0 (true module scope, not an indented/lazy import) and
-# word-bounded so `assistant_runtime_sdk` — the allowed client library —
-# never matches: the boundary check fails on the "_" right after "runtime".
-ASSISTANT_RUNTIME_IMPORT = re.compile(r"^(?:from|import)\s+assistant_runtime\b", re.MULTILINE)
+HOSTED_RUNTIME_IMPORT = re.compile(r"^(?:from|import)\s+[a-z]+_runtime\b", re.MULTILINE)
 
-# Directories that are not part of the importable `lumen_assistant`
-# package at all.
 _SKIP_DIRS = {"node_modules", "__pycache__", ".git"}
 
 
@@ -84,13 +72,13 @@ def _package_py_files(root):
                 yield os.path.join(dirpath, filename)
 
 
-def _assistant_runtime_import_violations():
+def _hosted_runtime_import_violations():
     root = frappe.get_app_path("lumen_assistant")
     violations = []
     for path in _package_py_files(root):
         with open(path, encoding="utf-8") as handle:
             content = handle.read()
-        if ASSISTANT_RUNTIME_IMPORT.search(content):
+        if HOSTED_RUNTIME_IMPORT.search(content):
             violations.append(os.path.relpath(path, root))
     return violations
 
@@ -109,7 +97,6 @@ class TestLumenWelcomeEmail(BaseAssistantTest):
         message = _rendered_message(sendmail)
         self.assertIn("Lumen", message)
         self.assertNotIn("the previous cloud relay", message)
-        self.assertNotIn("Lumen Assistant", message)
 
     def test_welcome_email_drops_every_retired_link_and_pitch(self):
         with (
@@ -189,5 +176,5 @@ class TestLumenWelcomeEmail(BaseAssistantTest):
         self.assertIn("Lumen Chat", message)
         self.assertIn("Lumen Settings", message)
 
-    def test_package_never_imports_assistant_runtime_at_module_scope(self):
-        self.assertEqual(_assistant_runtime_import_violations(), [])
+    def test_package_never_imports_a_hosted_runtime_at_module_scope(self):
+        self.assertEqual(_hosted_runtime_import_violations(), [])

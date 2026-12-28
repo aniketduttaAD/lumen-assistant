@@ -27,8 +27,8 @@
 				<button
 					type="button"
 					data-test="expand"
-					:title="t('Open Full Assistant')"
-					:aria-label="t('Open Full Assistant')"
+					:title="t('Open Lumen Chat')"
+					:aria-label="t('Open Lumen Chat')"
 					@click="expand"
 				>
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -233,7 +233,7 @@ function retryConnection() {
 function expand() {
 	handOffToFullPage(chatStore.currentSessionId || bridge.state.sessionId);
 	bridge.emit("close");
-	window.location.assign("/copilot");
+	window.location.assign("/lumen");
 }
 
 // The composer names the document the user is looking at, and follows Desk navigation.
@@ -302,26 +302,26 @@ onUnmounted(stopMic);
 	align-items: center;
 	justify-content: space-between;
 	padding: 10px 12px;
-	border-bottom: 1px solid var(--ql-border);
-	background: var(--ql-surface);
+	border-bottom: 1px solid var(--lumen-border);
+	background: var(--lumen-surface);
 }
 .wp-brand {
-	font-family: var(--ql-font-display);
+	font-family: var(--lumen-font-display);
 	font-weight: 600;
 	letter-spacing: 0.04em;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 .wp-actions {
 	display: flex;
 	gap: 4px;
 }
 .wp-actions button {
-	width: 28px;
-	height: 28px;
+	width: 36px;
+	height: 36px;
 	border: none;
 	border-radius: 6px;
 	background: transparent;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -332,8 +332,8 @@ onUnmounted(stopMic);
 	height: 16px;
 }
 .wp-actions button:hover:not(:disabled) {
-	background: var(--ql-accent-soft);
-	color: var(--ql-text);
+	background: var(--lumen-accent-soft);
+	color: var(--lumen-text);
 }
 .wp-actions button:disabled {
 	opacity: 0.4;

@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 
 import { getInstanceByDom } from "echarts/core";
 
-import { QL_VIZ_SEQUENCE } from "@/composables/dataVizPalette";
+import { LUMEN_VIZ_SEQUENCE } from "@/composables/dataVizPalette";
 
 import { chart } from "./pageCharts";
 
@@ -52,7 +52,7 @@ describe("chart", () => {
 	it("colours series with the data-viz palette", () => {
 		mountChart();
 		const fills = [...el.querySelectorAll("path")].map((p) => p.getAttribute("fill"));
-		expect(fills.map((f) => f?.toUpperCase())).toContain(QL_VIZ_SEQUENCE[0].toUpperCase());
+		expect(fills.map((f) => f?.toUpperCase())).toContain(LUMEN_VIZ_SEQUENCE[0].toUpperCase());
 	});
 
 	it("keeps a palette the page sets itself", () => {

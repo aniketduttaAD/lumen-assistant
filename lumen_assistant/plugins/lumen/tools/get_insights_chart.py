@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -60,7 +60,7 @@ class GetInsightsChart(InsightsTool):
             "required": ["name"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         denied = insights_access_error()
         if denied:
             return denied

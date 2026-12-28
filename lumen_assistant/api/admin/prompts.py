@@ -10,7 +10,7 @@ from frappe import _
 @frappe.whitelist()
 def get_prompt_templates_list() -> dict:
     """List all Prompt Templates stored in Lumen Settings."""
-    frappe.only_for(["System Manager", "Assistant Admin"])
+    frappe.only_for(["System Manager", "Lumen Admin"])
     from lumen_assistant.utils import settings_store
 
     try:
@@ -48,7 +48,7 @@ def get_prompt_templates_list() -> dict:
 @frappe.whitelist(methods=["POST"])
 def toggle_prompt_template_status(name: str, publish: bool):
     """Toggle a Prompt Template between Draft and Published."""
-    frappe.only_for(["System Manager", "Assistant Admin"])
+    frappe.only_for(["System Manager", "Lumen Admin"])
     from lumen_assistant.utils import settings_store
 
     try:
@@ -75,7 +75,7 @@ def toggle_prompt_template_status(name: str, publish: bool):
 @frappe.whitelist()
 def preview_prompt_template(name: str):
     """Fetch a Prompt Template's content and arguments for inline preview."""
-    frappe.only_for(["System Manager", "Assistant Admin"])
+    frappe.only_for(["System Manager", "Lumen Admin"])
     from lumen_assistant.utils import settings_store
 
     try:
@@ -104,7 +104,7 @@ def preview_prompt_template(name: str):
 @frappe.whitelist(methods=["POST"])
 def save_prompt_template(prompt_data: dict | str) -> dict:
     """Create or update a Prompt Template inside Lumen Settings."""
-    frappe.only_for(["System Manager", "Assistant Admin"])
+    frappe.only_for(["System Manager", "Lumen Admin"])
     from lumen_assistant.utils import settings_store
 
     try:
@@ -145,7 +145,7 @@ def save_prompt_template(prompt_data: dict | str) -> dict:
 @frappe.whitelist(methods=["POST"])
 def delete_prompt_template(name: str) -> dict:
     """Delete a Prompt Template from Lumen Settings."""
-    frappe.only_for(["System Manager", "Assistant Admin"])
+    frappe.only_for(["System Manager", "Lumen Admin"])
     from lumen_assistant.utils import settings_store
 
     try:

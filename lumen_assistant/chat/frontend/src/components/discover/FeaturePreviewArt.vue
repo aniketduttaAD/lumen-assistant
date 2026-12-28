@@ -23,7 +23,7 @@ defineProps({ feature: { type: String, required: true } });
 	width: 100%;
 	height: 100%;
 	min-height: 56px;
-	background: var(--ql-subtle);
+	background: var(--lumen-subtle);
 	overflow: hidden;
 }
 .fpa > div {
@@ -32,12 +32,12 @@ defineProps({ feature: { type: String, required: true } });
 }
 
 /* Pages: a chart grows. */
-.fpa-pages { display: flex; align-items: flex-end; gap: 8%; border-bottom: 1px solid var(--ql-border); }
+.fpa-pages { display: flex; align-items: flex-end; gap: 8%; border-bottom: 1px solid var(--lumen-border); }
 .fpa-pages span {
 	flex: 1;
 	height: var(--h);
 	border-radius: 3px 3px 0 0;
-	background: var(--ql-accent);
+	background: var(--lumen-accent);
 	animation: fpa-grow 3s infinite;
 }
 .fpa-pages span:nth-child(2) { animation-delay: 0.2s; }
@@ -49,14 +49,14 @@ defineProps({ feature: { type: String, required: true } });
 	display: inline-block;
 	padding: 0 6px;
 	border-radius: 5px;
-	border: 1px solid var(--ql-border);
-	background: var(--ql-surface);
-	color: var(--ql-accent);
+	border: 1px solid var(--lumen-border);
+	background: var(--lumen-surface);
+	color: var(--lumen-accent);
 	font-weight: 600;
 	font-size: 13px;
 }
 .fpa-templates .ls { margin-top: 6px; display: grid; gap: 4px; }
-.fpa-templates .ls i { display: block; height: 8px; border-radius: 4px; background: var(--ql-border); opacity: 0; animation: fpa-show 3s infinite; }
+.fpa-templates .ls i { display: block; height: 8px; border-radius: 4px; background: var(--lumen-border); opacity: 0; animation: fpa-show 3s infinite; }
 .fpa-templates .ls i:nth-child(2) { width: 80%; animation-delay: 0.3s; }
 .fpa-templates .ls i:nth-child(3) { width: 60%; animation-delay: 0.6s; }
 

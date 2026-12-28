@@ -28,10 +28,10 @@
 					}"
 				>
 					<span v-if="storedValue(key) !== null" class="field-was" data-test="field-was">
-						<span class="ql-sr-only">{{ __("Was") }}</span>
+						<span class="lumen-sr-only">{{ __("Was") }}</span>
 						<del>{{ storedValue(key) || __("(empty)") }}</del>
 						<span aria-hidden="true">→</span>
-						<span class="ql-sr-only">{{ __("Becomes") }}</span>
+						<span class="lumen-sr-only">{{ __("Becomes") }}</span>
 					</span>
 					<ConditionValue v-if="isCondition(key)" :expression="value" />
 					<LongValue v-else-if="isLongValue(value)" :value="value" />
@@ -295,15 +295,15 @@ function previousCode(key) {
 	flex-direction: column;
 	gap: 6px;
 	padding: 10px 12px;
-	border-radius: var(--ql-radius-md, 8px);
-	background: var(--ql-gold-soft);
+	border-radius: var(--lumen-radius-md, 8px);
+	background: var(--lumen-gold-soft);
 }
 
 .goes-live {
 	margin: 0;
 	font-size: 13px;
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .goes-live-audience {
@@ -315,37 +315,37 @@ function previousCode(key) {
 }
 
 .goes-live-label {
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 	margin-right: 2px;
 }
 
 .role-chip {
 	padding: 2px 8px;
 	border-radius: 999px;
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border-hover);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border-hover);
 	font-size: 12px;
 	font-weight: 500;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .goes-live-note {
 	margin: 0;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 
 .goes-live-missing {
 	margin: 0;
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 }
 
 .field-was {
 	margin-right: 4px;
 	font-weight: 400;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
-.ql-sr-only {
+.lumen-sr-only {
 	position: absolute;
 	width: 1px;
 	height: 1px;
@@ -357,11 +357,11 @@ function previousCode(key) {
 .table-kept {
 	margin: 4px 0;
 	font-size: 12px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 .table-replaced {
 	margin: 6px 0 0;
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 	font-weight: 600;
 }
 
@@ -374,7 +374,7 @@ function previousCode(key) {
 	margin: 4px 0 0;
 	padding-left: 18px;
 	font-size: 12px;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .approval-table {
@@ -384,11 +384,11 @@ function previousCode(key) {
 }
 
 .field-key {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .field-value {
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	font-weight: 500;
 	overflow-wrap: anywhere;
 }
@@ -400,11 +400,11 @@ function previousCode(key) {
 
 /* Gold reserved for money (spec §2.1) */
 .value-money {
-	color: var(--ql-gold);
+	color: var(--lumen-gold);
 }
 
 .field-more {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	align-self: start;
 }
 
@@ -414,16 +414,16 @@ function previousCode(key) {
 	border: none;
 	padding: 0;
 	font: inherit;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	cursor: pointer;
 }
 
 .field-toggle:hover {
-	color: var(--ql-accent-hover);
+	color: var(--lumen-accent-hover);
 }
 
 .field-toggle:focus-visible {
-	outline: 2px solid var(--ql-accent);
+	outline: 2px solid var(--lumen-accent);
 	outline-offset: 2px;
 	border-radius: 4px;
 }

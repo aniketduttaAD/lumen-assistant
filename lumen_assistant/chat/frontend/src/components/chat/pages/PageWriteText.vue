@@ -31,11 +31,11 @@ const shown = computed(() => (long.value && !open.value ? `${props.text.slice(0,
 	font: inherit;
 	font-size: 12px;
 	font-weight: 600;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	cursor: pointer;
 }
 .pwt-toggle:focus-visible {
-	outline: 2px solid var(--ql-accent);
+	outline: 2px solid var(--lumen-accent);
 	outline-offset: 2px;
 }
 </style>

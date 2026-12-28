@@ -37,15 +37,15 @@ const store = useNotificationStore();
 <style scoped>
 .outage-banner {
 	flex-shrink: 0;
-	border-bottom: 1px solid var(--ql-border);
+	border-bottom: 1px solid var(--lumen-border);
 }
 .ntype-outage {
-	background: color-mix(in srgb, var(--ql-danger) 10%, transparent);
-	color: var(--ql-danger);
+	background: color-mix(in srgb, var(--lumen-danger) 10%, transparent);
+	color: var(--lumen-danger);
 }
 .ntype-maintenance {
-	background: color-mix(in srgb, var(--ql-warning) 10%, transparent);
-	color: var(--ql-warning);
+	background: color-mix(in srgb, var(--lumen-warning) 10%, transparent);
+	color: var(--lumen-warning);
 }
 .outage-row {
 	display: flex;

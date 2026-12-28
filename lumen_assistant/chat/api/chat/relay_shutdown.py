@@ -23,7 +23,7 @@ from collections.abc import Callable
 
 # gunicorn's default graceful_timeout; neither bench nor frappe_docker overrides it.
 GRACE_SECONDS = 30
-# One AR heartbeat (10 s), the longest a relay waits between checks, plus the time to write.
+# One Lumen Chat heartbeat (10 s), the longest a relay waits between checks, plus the time to write.
 MARGIN_SECONDS = 12
 # A relay job runs until its turn ends, so the grace is longer than a web worker's: supervisor
 # waits the queue timeout before it kills, and a turn past this is saved as interrupted.

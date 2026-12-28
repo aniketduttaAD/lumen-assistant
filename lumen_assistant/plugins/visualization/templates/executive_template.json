@@ -111,7 +111,7 @@
             "type": "bar",
             "title": "Revenue by Business Unit",
             "description": "Performance comparison across business units",
-            "doctype": "Sales Invoice", 
+            "doctype": "Sales Invoice",
             "x_field": "cost_center",
             "y_field": "grand_total",
             "aggregate": "sum",
@@ -152,7 +152,7 @@
             "chart_options": {
                 "status_colors": {
                     "excellent": "#28a745",
-                    "on_track": "#007bff", 
+                    "on_track": "#007bff",
                     "warning": "#ffc107",
                     "needs_attention": "#dc3545"
                 }
@@ -266,7 +266,7 @@
             "calculation": "net_income + depreciation + working_capital_changes"
         },
         {
-            "name": "customer_satisfaction_score", 
+            "name": "customer_satisfaction_score",
             "calculation": "avg(satisfaction_ratings)"
         },
         {

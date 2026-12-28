@@ -16,7 +16,7 @@
 
 """What the Insights tools share: they load only on a site that has Frappe Insights v3."""
 
-from typing import Optional, Tuple
+from typing import Optional
 
 import frappe
 from frappe import _
@@ -34,7 +34,7 @@ def insights_installed() -> bool:
 class InsightsTool(BaseTool):
     """Base for the Insights tools. Abstract, so the plugin loader never registers it as a tool."""
 
-    def validate_dependencies(self) -> Tuple[bool, Optional[str]]:
+    def validate_dependencies(self) -> tuple[bool, str | None]:
         if not insights_installed():
             return False, _("Frappe Insights v3 is not installed")
         return super().validate_dependencies()

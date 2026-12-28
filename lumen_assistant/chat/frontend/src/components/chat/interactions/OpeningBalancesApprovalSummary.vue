@@ -73,7 +73,7 @@ const extras = computed(() =>
 	padding: 0 16px;
 	font-size: 13px;
 }
-.opening-approval dt { color: var(--ql-text-muted); font-weight: 500; }
-.opening-approval dd { margin: 0; overflow-wrap: anywhere; color: var(--ql-text); }
+.opening-approval dt { color: var(--lumen-text-muted); font-weight: 500; }
+.opening-approval dd { margin: 0; overflow-wrap: anywhere; color: var(--lumen-text); }
 .oa-wide { grid-column: 1 / -1; }
 </style>

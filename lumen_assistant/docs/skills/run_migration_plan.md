@@ -42,7 +42,7 @@ puts a new Approve/Reject card in front of the user, which stays there as if the
 waiting on them.
 
 When it ends, report what came in, and offer the sign-off report for the plan's sessions
-(`get_skill("migration-sign-off")`, with `migration_plan` = the plan: its files only, so earlier
+(`load_skill("migration-sign-off")`, with `migration_plan` = the plan: its files only, so earlier
 test runs of the same files stay out).
 
 ## Stopping

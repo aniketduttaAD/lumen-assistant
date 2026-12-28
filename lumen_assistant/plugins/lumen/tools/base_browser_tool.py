@@ -92,7 +92,7 @@ class BaseBrowserTool(BaseTool):
 
         user = frappe.session.user
         call_id = str(uuid.uuid4())
-        session_id = getattr(frappe.local, "ar_session_id", None)
+        session_id = getattr(frappe.local, "lumen_session_id", None)
 
         # Get tool-specific parameters
         params = self.get_tool_params(arguments)
@@ -104,7 +104,7 @@ class BaseBrowserTool(BaseTool):
                 tool_name=self.tool_name,
                 params=params,
                 session_id=session_id,
-                client_type=getattr(frappe.local, "ar_client_type", None),
+                client_type=getattr(frappe.local, "lumen_client_type", None),
             )
             result, last_state = wait_for_browser_response(
                 call_id=call_id,
@@ -131,7 +131,7 @@ class BaseBrowserTool(BaseTool):
             **result,
         }
 
-    def _timeout_reason(self, last_state: Optional[str]) -> str:
+    def _timeout_reason(self, last_state: str | None) -> str:
         """Explain which phase ran out, so the model can react usefully.
 
         A single "browser tool timed out" string taught the agent nothing — it

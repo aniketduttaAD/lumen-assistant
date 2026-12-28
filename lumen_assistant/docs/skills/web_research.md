@@ -1,6 +1,6 @@
 # Web Research
 
-Loaded by Lumen load_skill before filling organisation records from the web. Fetch the official page; omit unverified phones/emails. No existing skill covers this. User instruction: Implement the plan as specified.
+Loaded by Lumen load_skill before filling organisation records from the web. Fetch the official page; omit unverified phones/emails. No existing skill covers this.
 
 Use web_search, then fetch_web_page on the official site. Prefer the organisation's own domain.
 

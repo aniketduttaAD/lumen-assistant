@@ -26,7 +26,7 @@ describe("pulseStore", () => {
 		setActivePinia(createPinia());
 		vi.clearAllMocks();
 		api.feedback.pulseState.mockResolvedValue({ due: true });
-		// production: the capabilities endpoint passes through AR's feedback_v2 block.
+		// production: the capabilities endpoint passes through Lumen Chat's feedback_v2 block.
 		useUserStore().capabilities = { feedback_v2: true };
 		store = usePulseStore();
 		// production: a mounted ChatInterface is a host; its isStreaming watch calls maybeShow.

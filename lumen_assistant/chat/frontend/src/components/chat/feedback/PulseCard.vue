@@ -98,10 +98,10 @@ async function send() {
 	gap: 0.625rem;
 	margin-top: 1rem;
 	padding: 0.875rem 1rem;
-	background: var(--ql-surface, var(--ql-bg));
-	border: 1px solid var(--ql-border);
+	background: var(--lumen-surface, var(--lumen-bg));
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	font-size: 0.875rem;
 }
 
@@ -116,7 +116,7 @@ async function send() {
 	right: 0.5rem;
 	font-size: 1.125rem;
 	line-height: 1;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	background: none;
 	border: none;
 	cursor: pointer;
@@ -130,25 +130,25 @@ async function send() {
 .pulse-rating {
 	width: 2.25rem;
 	padding: 0.25rem 0;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	background: none;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.375rem;
 	cursor: pointer;
 }
 
 .pulse-rating.is-selected {
-	background-color: var(--ql-subtle);
-	border-color: var(--ql-text-muted);
+	background-color: var(--lumen-subtle);
+	border-color: var(--lumen-text-muted);
 }
 
 .pulse-comment {
 	width: 100%;
 	padding: 0.375rem 0.5rem;
 	font-size: 0.8125rem;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	background: none;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.375rem;
 	resize: vertical;
 }
@@ -158,21 +158,21 @@ async function send() {
 	align-items: center;
 	gap: 0.5rem;
 	font-size: 0.8125rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .pulse-error {
 	font-size: 0.8125rem;
-	color: var(--ql-danger, #b42318);
+	color: var(--lumen-danger, #b42318);
 }
 
 .pulse-send {
 	align-self: flex-end;
 	padding: 0.25rem 0.875rem;
 	font-size: 0.8125rem;
-	color: var(--ql-text);
-	background-color: var(--ql-subtle);
-	border: 1px solid var(--ql-border);
+	color: var(--lumen-text);
+	background-color: var(--lumen-subtle);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.375rem;
 	cursor: pointer;
 }
@@ -183,6 +183,6 @@ async function send() {
 }
 
 .pulse-thanks {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 </style>

@@ -75,7 +75,7 @@ def user_prompt(user: str, addendum: str | None, skills_index: str, *, project: 
         f"You are talking to {frappe.utils.get_fullname(user)} ({user}), "
         f"whose roles are: {', '.join(roles[:40]) or 'none'}."
     )
-    # Caller profile is injected here; agent.py user_prompt and chat_prompt read it. Schema: mode + customers from caller_profile.resolve. User instruction: Implement the plan as specified.
+    # Caller profile is injected here; agent.py user_prompt and chat_prompt read it. Schema: mode + customers from caller_profile.resolve.
     from lumen_assistant.chat.caller_profile import prompt_block
 
     who = who + "\n" + prompt_block(user)

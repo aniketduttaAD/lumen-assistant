@@ -7,7 +7,6 @@
 Callers: Turn._loop, Turn._finish, assemble.fit, sessions.continue_in_new_chat, privacy export.
 Schema: goal, constraints[], records[{doctype, name, note, source}], decisions[], facts[], open[].
 Unique per Lumen Chat Conversation.session_id and owner user. Never mixed across chats.
-User instruction: i also need a memory layer or something in lumen chat which helps me retaining the memory per chat level in an optimised manner so complete context is there minimum to no hallicunations are there and proper context is maintained even after long coverstaions in per chat
 """
 
 from __future__ import annotations

@@ -58,7 +58,7 @@ def _too_many_requests_exc() -> type[Exception]:
 def enforce(bucket: str, limit: int, seconds: int) -> None:
     """Count one hit on ``bucket`` and refuse it past ``limit`` per ``seconds``.
 
-    Fails open when the cache is unreachable: the next request retries.
+    Fails closed when the cache is unreachable, so a cache outage cannot lift the limit.
     """
     cache_key = f"lumen_rl:{bucket}:{seconds}"
     try:
@@ -67,7 +67,10 @@ def enforce(bucket: str, limit: int, seconds: int) -> None:
             # First hit in this window — arm TTL.
             frappe.cache.expire(cache_key, seconds)
     except Exception:
-        return
+        frappe.throw(
+            _("Rate limit is unavailable. Please try again shortly."),
+            _too_many_requests_exc(),
+        )
     if count > limit:
         frappe.throw(
             _("Rate limit exceeded. Please try again in {0} seconds.").format(seconds),

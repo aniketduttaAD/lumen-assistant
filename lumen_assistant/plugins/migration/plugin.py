@@ -12,7 +12,7 @@ Brings a client's data into ERPNext from their old system: import sessions and t
 (#33986), and the opening stock, invoices and balances.
 """
 
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Optional
 
 from lumen_assistant.core.tool_packs import ToolPack
 from lumen_assistant.plugins.base_plugin import BasePlugin
@@ -21,7 +21,7 @@ from lumen_assistant.plugins.base_plugin import BasePlugin
 class MigrationPlugin(BasePlugin):
     """Data migration: a client's records and opening entries from their old system."""
 
-    def get_info(self) -> Dict[str, Any]:
+    def get_info(self) -> dict[str, Any]:
         return {
             "name": "migration",
             "display_name": "Migration",
@@ -32,7 +32,7 @@ class MigrationPlugin(BasePlugin):
             "requires_restart": False,
         }
 
-    def get_tools(self) -> List[str]:
+    def get_tools(self) -> list[str]:
         return [
             # One file at a time (#33986)
             "start_import_session",
@@ -56,7 +56,7 @@ class MigrationPlugin(BasePlugin):
             "replace_chart_of_accounts",
         ]
 
-    def get_tool_packs(self) -> List[ToolPack]:
+    def get_tool_packs(self) -> list[ToolPack]:
         return [
             ToolPack(
                 id="migration",
@@ -74,5 +74,5 @@ class MigrationPlugin(BasePlugin):
             )
         ]
 
-    def validate_environment(self) -> Tuple[bool, Optional[str]]:
+    def validate_environment(self) -> tuple[bool, str | None]:
         return True, None

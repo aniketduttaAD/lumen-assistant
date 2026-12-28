@@ -90,7 +90,7 @@ describe("model reporting over the stream socket", () => {
 	});
 
 	it("leaves the bubble alone when the event carries no receipt", () => {
-		// An explicit turn on an older AR still emits the event.
+		// An explicit turn on an older Lumen Chat still emits the event.
 		const bubble = streamingBubble();
 
 		emit("model_selected", { selected: "claude-haiku-4-5", tier: "Economy" });

@@ -5,14 +5,14 @@
 
 :root,
 :host {
-	--mk-bg: #ffffff;
-	--mk-surface: #f8f8f8;
-	--mk-border: #ededed;
-	--mk-text: #171717;
-	--mk-text-muted: #7c7c7c;
-	--mk-primary: #171717;
+	--mk-bg: #F5F6FB;
+	--mk-surface: #FFFFFF;
+	--mk-border: #E2E5F0;
+	--mk-text: #12141C;
+	--mk-text-muted: #6B7289;
+	--mk-primary: #4F46E5;
 	--mk-primary-text: #ffffff;
-	--mk-danger: #b42318;
+	--mk-danger: #DC2626;
 	--mk-sev-high-bg: #fee4e2;
 	--mk-sev-high-text: #912018;
 	--mk-sev-med-bg: #fef0c7;
@@ -25,18 +25,18 @@
 	--mk-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-/* Desk's dark palette (bg #171717, text #d9d9d9). Screen only: a page prints light. */
+/* Lumen dark palette. Screen only: a page prints light. */
 @media screen {
 	:root[data-theme="dark"],
 	:host([data-theme="dark"]) {
-		--mk-bg: #171717;
-		--mk-surface: #1f1f1f;
-		--mk-border: #333333;
-		--mk-text: #ededed;
-		--mk-text-muted: #999999;
-		--mk-primary: #f8f8f8;
-		--mk-primary-text: #171717;
-		--mk-danger: #f97066;
+		--mk-bg: #0B1020;
+		--mk-surface: #12182B;
+		--mk-border: #2C3658;
+		--mk-text: #F4F6FF;
+		--mk-text-muted: #939BB8;
+		--mk-primary: #818CF8;
+		--mk-primary-text: #0B1020;
+		--mk-danger: #F87171;
 		--mk-sev-high-bg: #55160c;
 		--mk-sev-high-text: #fecdca;
 		--mk-sev-med-bg: #4e1d09;

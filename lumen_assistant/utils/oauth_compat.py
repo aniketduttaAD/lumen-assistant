@@ -127,7 +127,7 @@ def _get_default_oauth_settings():
     return frappe._dict(
         {
             "show_auth_server_metadata": True,
-            "enable_dynamic_client_registration": True,
+            "enable_dynamic_client_registration": False,
             "skip_authorization": False,
             "allowed_public_client_origins": "",
             "show_protected_resource_metadata": True,

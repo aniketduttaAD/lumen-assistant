@@ -85,7 +85,7 @@
 				const actions = gallery_actions(page, is_latest);
 				if (can_chat) {
 					page.set_primary_action(__("New page"), actions.new_page);
-					page.set_secondary_action(__("Open in Lumen Chat"), () => (window.location.href = "/copilot/pages"));
+					page.set_secondary_action(__("Open in Lumen Chat"), () => (window.location.href = "/lumen/pages"));
 				}
 				page.main.empty().append(
 					lumen_page_index({
@@ -114,7 +114,7 @@
 	function gallery_actions(page, is_latest) {
 		const chat = (prompt, name) =>
 			(window.location.href =
-				`/copilot/chat?prompt=${encodeURIComponent(prompt)}` + (name ? `&page=${encodeURIComponent(name)}` : ""));
+				`/lumen/chat?prompt=${encodeURIComponent(prompt)}` + (name ? `&page=${encodeURIComponent(name)}` : ""));
 		const reload = () => is_latest() && show_index(page, is_latest);
 		return {
 			new_page: () => chat(`${__("Build me a page that")} `),

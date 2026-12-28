@@ -99,7 +99,7 @@ def accepted(input_responses: dict) -> bool:
     return isinstance(content, dict) and content.get(INPUT_KEY) is True
 
 
-def gate(tool_name: str, tool: dict, params: dict) -> Optional[dict]:
+def gate(tool_name: str, tool: dict, params: dict) -> dict | None:
     """Decide whether this tools/call may run now.
 
     Returns the result to send instead of running (``input_required``, or the "did not confirm"
@@ -139,7 +139,7 @@ def gate(tool_name: str, tool: dict, params: dict) -> Optional[dict]:
     }
 
 
-def _question(tool: dict, params: dict) -> Optional[str]:
+def _question(tool: dict, params: dict) -> str | None:
     if getattr(frappe.local, "mcp_era", "handshake") != "modern":
         return None
     caps = getattr(frappe.local, "mcp_client_caps", None)

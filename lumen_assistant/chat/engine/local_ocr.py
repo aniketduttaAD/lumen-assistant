@@ -95,7 +95,12 @@ def _ocr_engine():
     global _engine
     with _lock:
         if _engine is None:
-            from rapidocr import RapidOCR
+            try:
+                from rapidocr import RapidOCR
+            except ImportError as exc:
+                raise RuntimeError(
+                    "Local OCR needs the optional ocr extra: pip install 'lumen_assistant[ocr]'"
+                ) from exc
 
             _engine = RapidOCR(params=_engine_params())
     return _engine
@@ -204,7 +209,7 @@ def _words(result) -> list[tuple]:
     scores = getattr(result, "scores", None) or ()
     if boxes is None:
         return []
-    for box, text, score in zip(boxes, texts, scores):
+    for box, text, score in zip(boxes, texts, scores, strict=False):
         text = (text or "").strip()
         if not text:
             continue
@@ -236,7 +241,12 @@ def _pdf_pages(content: bytes, max_pages: int) -> tuple[list[PdfPage], int]:
     """A page with its own text is read from the file: exact, and thousands of times faster than OCR.
     Only pages without usable text are rendered and OCR'd, and a doubtful one keeps its picture.
     Blank pages are left out."""
-    import fitz
+    try:
+        import fitz
+    except ImportError as exc:
+        raise RuntimeError(
+            "PDF OCR needs the optional ocr extra: pip install 'lumen_assistant[ocr]'"
+        ) from exc
     from PIL import Image
 
     doc = fitz.open(stream=content, filetype="pdf")
@@ -288,7 +298,12 @@ def pdf_page_images(content: bytes, budget: int, max_pages: int = 50) -> list[by
 
 def render_pdf_page(content: bytes, number: int) -> bytes:
     """One page (1-based) as a JPEG sized for the model."""
-    import fitz
+    try:
+        import fitz
+    except ImportError as exc:
+        raise RuntimeError(
+            "PDF OCR needs the optional ocr extra: pip install 'lumen_assistant[ocr]'"
+        ) from exc
     from PIL import Image
 
     doc = fitz.open(stream=content, filetype="pdf")

@@ -5,9 +5,9 @@ import { fileURLToPath } from "node:url";
 
 // iOS zooms the page into a focused field whose font is under 16px, and a home-screen app
 // never zooms back out (Redmine #34376). jsdom has no layout or media queries, so the guard
-// reads the stylesheet source, as quiet-ledger.spec.js does.
+// reads the stylesheet source, as lumen-tokens.spec.js does.
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const css = readFileSync(join(__dirname, "./quiet-ledger.css"), "utf8");
+const css = readFileSync(join(__dirname, "./lumen-tokens.css"), "utf8");
 const indexHtml = readFileSync(join(__dirname, "../../index.html"), "utf8");
 
 function coarsePointerBlock() {

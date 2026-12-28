@@ -13,8 +13,8 @@ playbooks), root [README.md](../../README.md) (product overview).
 
 ```
 ┌──────────────────┐   ┌───────────────────┐   ┌────────────────────┐
-│  /copilot SPA    │   │  Desk widget      │   │  MCP clients       │
-│  www/copilot.*   │   │  browser tools    │   │  Claude/Cursor/…   │
+│  /lumen SPA    │   │  Desk widget      │   │  MCP clients       │
+│  www/lumen.*   │   │  browser tools    │   │  Claude/Cursor/…   │
 └────────┬─────────┘   └────────┬──────────┘   └─────────┬──────────┘
          │ chat/api/*           │ Socket.IO              │ OAuth / API key
          ▼                      ▼                        ▼
@@ -41,8 +41,8 @@ playbooks), root [README.md](../../README.md) (product overview).
 
 | Door | Entry | LLM | Auth |
 |------|-------|-----|------|
-| Chat | `/copilot`, Desk widget | Gemini or OpenRouter (site key) | Frappe session |
-| MCP | `lumen_assistant.api.lumen_endpoint.handle_mcp` | Client's own model | OAuth 2.0 / API key / session |
+| Chat | `/lumen`, Desk widget | Gemini or OpenRouter (site key) | Frappe session |
+| MCP | `/api/method/lumen_assistant.api.lumen_endpoint.handle_mcp` | Client's own model | OAuth 2.0 / API key / session |
 
 Shared: plugins, tools (minus chat-UI-only on MCP), skills (minus chat-UI-only),
 Frappe permissions, audit/usage logging.
@@ -61,9 +61,8 @@ Frappe permissions, audit/usage logging.
 | `utils/` | Plugin manager, settings store, migration hooks, sandbox, import helpers |
 | `lumen/` | Desk DocTypes (Settings, Audit Log, Import Session, Pages) + Desk page |
 | `data/` | Seed JSON: skills, prompt categories/templates |
-| `docs/skills/` | Markdown skill bodies (88 system skills) |
-| `evals/` | Offline transcript fixtures + scorer |
-| `www/` | `/copilot` website routes wrapping the SPA |
+| `docs/skills/` | Markdown skill bodies (92 files for 96 system skills) |
+| `www/` | `/lumen` website routes wrapping the SPA |
 
 ---
 
@@ -114,9 +113,11 @@ Small-talk routes to FAST and skips the skills index.
 
 ## 4. MCP flow
 
+The public MCP URL is `/api/method/lumen_assistant.api.lumen_endpoint.handle_mcp`. Clients can discover it from `/.well-known/oauth-protected-resource` and `mcp_discovery`.
+
 1. Client POSTs JSON-RPC to `handle_mcp`.
 2. Rate limits (IP + user) → authenticate (Bearer OAuth, `token key:secret`, or Desk session).
-3. Require `User.assistant_enabled`.
+3. Require `User.lumen_enabled`.
 4. For `tools/list` | `tools/call` | task methods: build a **per-request** OrderedDict registry from `ToolRegistry.get_available_tool_instances`, then **drop chat-UI-only** tools (`PluginManager.get_chat_ui_only_tools`). Build failure raises — never returns a silent empty list.
 5. Prompts / resources / skills handlers serve Settings JSON (skills filtered by `mcp/skill_audience.py`).
 
@@ -149,8 +150,8 @@ Tool packs (`core/tool_packs.py`) group tools for discovery; `find_tools` uses p
 
 | Artifact | Location | Runtime |
 |----------|----------|---------|
-| Manifest | `data/system_skills.json` (88) | Installed into Settings on migrate |
-| Bodies | `docs/skills/*.md` (84 files; some shared) | `load_skill` |
+| Manifest | `data/system_skills.json` (96) | Installed into Settings on migrate |
+| Bodies | `docs/skills/*.md` (92 files; some shared) | `load_skill` |
 | Categories | Documents, Reports, Migration, Analysis, Pages/UI, CRM/Helpdesk, Insights, Admin/Setup, App Knowledge | Admin browse / MCP resources |
 | Types | Tool Usage, Workflow | Index ordering |
 | Chat-UI-only | Flag on skill + lumen tools | Stripped for MCP |
@@ -219,7 +220,7 @@ Settings JSON fields (on **Lumen Settings**): `plugins_config_json`, `tools_conf
 
 | Surface | Source | Notes |
 |---------|--------|-------|
-| SPA | `chat/frontend` → `public/chat/spa` | `/copilot` |
+| SPA | `chat/frontend` → `public/chat/spa` | `/lumen` |
 | Widget | `chat/frontend/src/widget` → `public/chat/widget-app` | Desk inject |
 | Pages UI | `PagesView.vue` + Desk `lumen-pages` | Personal/shared HTML pages |
 | Onboarding / discover | SPA components | Gated by health checklist where wired |
@@ -235,7 +236,7 @@ Build: Node 22.12+; `bench build --app lumen_assistant`.
 - Page HTML/CSS sanitization (`api/lumen_page.py`).
 - OAuth PKCE for MCP; SPA security headers (`chat/utils/security_headers.py`).
 - Rate limits: chat (`chat/api/_rate_limits.py`), MCP IP/user.
-- Roles: System Manager, Assistant Admin, Assistant User (+ Auditor for audit).
+- Roles: System Manager, Lumen Admin, Lumen User (+ Auditor for audit).
 - Risky tools disabled on install (`_disable_risky_tools`).
 
 ---
@@ -260,5 +261,5 @@ Patches: **none** for v1.0.0 — schema from DocType JSON + hooks only.
 2. **Least tokens ≠ cut facts** — lean declarations + retrieval (`search_app_knowledge`) over guessing.
 3. **Knowledge is incremental MariaDB** — prefer Refetch; full rebuild is rare.
 4. **Meter every model call**; attribute to `message_id` when the call serves a chat turn.
-5. **No FAC Cloud / external assistant runtime** — providers are Gemini/OpenRouter (chat) or the MCP client's model.
+5. **No hosted relay** — providers are Gemini/OpenRouter (chat) or the MCP client's model.
 

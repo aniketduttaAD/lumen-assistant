@@ -1,4 +1,4 @@
-// turns.js — pure helpers for the single-column document chat (Quiet Ledger §3.1).
+// turns.js — pure helpers for the single-column document chat (Lumen §3.1).
 // No Vue, no DOM — kept pure so it is unit-testable.
 
 /**
@@ -33,6 +33,6 @@ export function userInitial(user) {
 }
 
 // Thumbs belong on a finished answer the server can attribute, and only when
-// AR announces feedback_v2.
+// Lumen Chat announces feedback_v2.
 export const canRateAnswer = (message, capabilities) =>
 	!!message.message_id && !message.isStreaming && capabilities?.feedback_v2 === true;

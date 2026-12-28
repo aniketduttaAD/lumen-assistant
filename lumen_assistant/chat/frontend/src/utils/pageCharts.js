@@ -8,7 +8,7 @@ import { GridComponent, LegendComponent, TitleComponent, TooltipComponent } from
 import { init, use } from "echarts/core";
 import { SVGRenderer } from "echarts/renderers";
 
-import { QL_VIZ_SEQUENCE } from "@/composables/dataVizPalette";
+import { LUMEN_VIZ_SEQUENCE } from "@/composables/dataVizPalette";
 
 use([
 	BarChart,
@@ -56,7 +56,7 @@ function checkSeries(option) {
 export function chart(el, option = {}) {
 	checkSeries(option);
 	el.classList.add(CHART_CLASS);
-	const base = { color: QL_VIZ_SEQUENCE, grid: DEFAULT_GRID, ...option };
+	const base = { color: LUMEN_VIZ_SEQUENCE, grid: DEFAULT_GRID, ...option };
 	// Replayed after a redraw for a new theme, so the chart keeps what the page set since.
 	const updates = [];
 	const holder = themeHolder(el);

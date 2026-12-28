@@ -162,7 +162,9 @@ def _kw(node, name):
     return None
 
 
-def _python_rows(path: str, text: str, doctype_folder: str | None) -> list[dict]:
+def _python_rows(
+    path: str, text: str, doctype_folder: str | None, include_helpers: bool = False
+) -> list[dict]:
     try:
         tree = ast.parse(text)
     except SyntaxError:
@@ -226,6 +228,24 @@ def _python_rows(path: str, text: str, doctype_folder: str | None) -> list[dict]
                         content=segment(m),
                     )
                 )
+    if include_helpers:
+        for node in tree.body:
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            if any(_decorator_name(d).endswith("whitelist") for d in node.decorator_list):
+                continue
+            rows.append(
+                _row(
+                    "controller",
+                    path,
+                    node.lineno,
+                    node.end_lineno,
+                    symbol=doctype_folder or frappe.scrub(node.name),
+                    title=node.name,
+                    summary=(ast.get_docstring(node) or "Override helper").split("\n")[0],
+                    content=segment(node),
+                )
+            )
     return rows
 
 
@@ -436,6 +456,10 @@ def extract(app: str, path: str, text: str, root: str) -> list[dict]:
                     content=text,
                 )
             ]
+        if ext == ".py":
+            return [
+                _row("report", path, 1, symbol=folder, title=name, summary="Script Report Python", content=text)
+            ]
     if parent == "page" and stem == folder:
         if ext == ".json":
             return _json_rows("desk_page", path, text, folder)
@@ -479,7 +503,9 @@ def extract(app: str, path: str, text: str, root: str) -> list[dict]:
             )
         return rows
     if ext == ".py":
-        return _python_rows(path, text, None)
+        override_file = "override" in parts or "overrides" in parts
+        folder_hint = frappe.scrub(stem) if override_file else None
+        return _python_rows(path, text, folder_hint, include_helpers=override_file)
     return []
 
 
@@ -799,9 +825,11 @@ def record_rows(doctype: str, doc: dict, module_apps: dict) -> tuple[str, list[d
                 or target
             )
         except Exception:
-            code = {k: doc[k] for k in CODE_FIELDS + ("options", "value", "depends_on", "fetch_from") if doc.get(k)}
+            extra = ("options", "value", "depends_on", "fetch_from", "fieldname", "fieldtype", "reqd", "default")
+            code = {k: doc[k] for k in CODE_FIELDS + extra if doc.get(k) not in (None, "")}
     else:
-        code = {k: doc[k] for k in CODE_FIELDS + ("options", "value", "depends_on", "fetch_from") if doc.get(k)}
+        extra = ("options", "value", "depends_on", "fetch_from", "fieldname", "fieldtype", "reqd", "default")
+        code = {k: doc[k] for k in CODE_FIELDS + extra if doc.get(k) not in (None, "")}
     summary_bits = [f"{doctype} {doc['name']}"]
     if target:
         summary_bits.append(f"on {target}")
@@ -847,7 +875,18 @@ def _record_fields(doctype: str) -> list[str]:
     return list(
         dict.fromkeys(
             f
-            for f in (*wanted, *CODE_FIELDS, "options", "value", "depends_on", "fetch_from")
+            for f in (
+                *wanted,
+                *CODE_FIELDS,
+                "options",
+                "value",
+                "depends_on",
+                "fetch_from",
+                "fieldname",
+                "fieldtype",
+                "reqd",
+                "default",
+            )
             if f == "name" or meta.has_field(f)
         )
     )

@@ -50,15 +50,15 @@ const activeTab = ref(defaultIndex.value);
 <style scoped>
 .tabs-block {
 	margin: 0.75rem 0;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
 	overflow: hidden;
 }
 
 .tabs-bar {
 	display: flex;
-	background: var(--ql-surface);
-	border-bottom: 1px solid var(--ql-border);
+	background: var(--lumen-surface);
+	border-bottom: 1px solid var(--lumen-border);
 	overflow-x: auto;
 }
 
@@ -66,7 +66,7 @@ const activeTab = ref(defaultIndex.value);
 	padding: 0.625rem 1rem;
 	font-size: 0.8125rem;
 	font-weight: 500;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	background: none;
 	border: none;
 	border-bottom: 2px solid transparent;
@@ -76,12 +76,12 @@ const activeTab = ref(defaultIndex.value);
 }
 
 .tab-btn:hover {
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .tab-active {
-	color: var(--ql-accent);
-	border-bottom-color: var(--ql-accent);
+	color: var(--lumen-accent);
+	border-bottom-color: var(--lumen-accent);
 	font-weight: 600;
 }
 
@@ -89,7 +89,7 @@ const activeTab = ref(defaultIndex.value);
 	padding: 1rem;
 	font-size: 0.8125rem;
 	line-height: 1.6;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .tab-panel :deep(p) {
@@ -119,7 +119,7 @@ const activeTab = ref(defaultIndex.value);
 }
 .tab-panel :deep(code) {
 	padding: 0.0625rem 0.25rem;
-	background: var(--ql-subtle);
+	background: var(--lumen-subtle);
 	border-radius: 0.25rem;
 	font-size: 0.8em;
 }

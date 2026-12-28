@@ -2,15 +2,15 @@
 /* Auto-extracted from lumen_admin.js */
 
 .lumen-admin-container {
-    /* Lumen teal accent — local page-scoped vars (no shared token plumbing). */
-    --lumen-accent: #0F6E5C;
-    --lumen-accent-soft: rgba(15, 110, 92, 0.12);
+    /* Lumen indigo accent — local page-scoped vars (no shared token plumbing). */
+    --lumen-accent: #4F46E5;
+    --lumen-accent-soft: rgba(79, 70, 229, 0.10);
     max-width: 1400px;
     margin: 0 auto;
 }
 [data-theme="dark"] .lumen-admin-container {
-    --lumen-accent: #2DAA8F;
-    --lumen-accent-soft: rgba(45, 170, 143, 0.16);
+    --lumen-accent: #818CF8;
+    --lumen-accent-soft: rgba(129, 140, 248, 0.16);
 }
 
 /* ============================================================
@@ -1515,7 +1515,7 @@ mark.lumen-hl {
     font-size: var(--text-xs);
 }
 
-/* Icons from ns.icon(): Lucide <svg> on Frappe v16, Font Awesome <i> on v15 */
+/* Icons from ns.icon(): inline SVG on Frappe v15 and v16 */
 .lumen-icon {
     --icon-stroke: currentColor;
     flex-shrink: 0;

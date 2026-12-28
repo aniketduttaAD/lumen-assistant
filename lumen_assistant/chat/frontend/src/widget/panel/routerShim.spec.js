@@ -9,7 +9,7 @@ describe("router shim", () => {
 		const open = vi.spyOn(window, "open").mockReturnValue(null);
 		const router = createRouterShim();
 		await router.push({ path: "/pages", query: { view: "me" } });
-		expect(open).toHaveBeenCalledWith("/copilot/pages?view=me", "_blank", "noopener");
+		expect(open).toHaveBeenCalledWith("/lumen/pages?view=me", "_blank", "noopener");
 		expect(router.currentRoute.value.fullPath).toBe("/");
 	});
 });

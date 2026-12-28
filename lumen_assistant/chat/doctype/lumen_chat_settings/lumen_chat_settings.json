@@ -279,24 +279,26 @@
   {
    "fieldname": "assistant_name",
    "fieldtype": "Data",
-   "label": "Assistant Name",
+   "label": "Display name",
    "default": "Lumen"
   },
   {
    "fieldname": "assistant_byline",
    "fieldtype": "Data",
-   "label": "Assistant Byline"
+   "label": "Byline"
   },
   {
    "fieldname": "assistant_logo",
    "fieldtype": "Data",
-   "label": "Assistant Logo URL"
+   "label": "Logo URL",
+   "description": "Leave empty to use the Lumen mark. A site logo URL overrides it."
   },
   {
    "fieldname": "accent_color",
    "fieldtype": "Data",
    "label": "Accent Color",
-   "description": "Hex color such as #1F4B99. Host site_config keys win."
+   "default": "#4F46E5",
+   "description": "Hex color such as #4F46E5. Host site_config keys win."
   },
   {
    "fieldname": "retention_tab",
@@ -469,7 +471,7 @@
    "fieldname": "skills_index_max_chars",
    "fieldtype": "Int",
    "label": "Skills Index Max Characters",
-   "default": "1500",
+   "default": "6000",
    "description": "Character budget for the skills index in the system prompt (0 uses built-in 6000)."
   }
  ],

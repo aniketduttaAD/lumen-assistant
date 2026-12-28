@@ -17,7 +17,7 @@
 """
 Lumen Plugin for Lumen Assistant.
 
-Provides tools migrated from an earlier copilot package:
+Provides tools migrated from an earlier lumen package:
   - send_email: queues email via the site's Email Account
   - generate_document: renders rich-block content to HTML/PDF documents
   - attach_chat_file: attaches a file the user uploaded in chat to a document
@@ -37,7 +37,7 @@ Utility modules (not registered as tools):
   - browser_bridge: Socket.IO + Redis bridge for browser tool communication
 """
 
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Optional
 
 from lumen_assistant.core.tool_packs import ToolPack
 from lumen_assistant.plugins.base_plugin import BasePlugin
@@ -45,7 +45,7 @@ from lumen_assistant.plugins.base_plugin import BasePlugin
 
 class LumenPlugin(BasePlugin):
     """
-    Plugin bundling tools originally shipped in an earlier copilot package.
+    Plugin bundling tools originally shipped in an earlier lumen package.
 
     The chat UI itself lives in lumen_assistant/chat/ and is gated
     by Lumen Settings.enable_lumen_chat.
@@ -60,7 +60,7 @@ class LumenPlugin(BasePlugin):
     lives in the core plugin, where every client can still use it.
     """
 
-    def get_info(self) -> Dict[str, Any]:
+    def get_info(self) -> dict[str, Any]:
         return {
             "name": "lumen",
             "display_name": "Lumen Tools",
@@ -76,8 +76,8 @@ class LumenPlugin(BasePlugin):
             "requires_restart": False,
         }
 
-    def get_tools(self) -> List[str]:
-        # Tools migrated from an earlier copilot package.
+    def get_tools(self) -> list[str]:
+        # Tools migrated from an earlier lumen package.
         # base_browser_tool, browser_bridge, and rich_blocks are utility modules
         # imported by tools above; they are NOT themselves tools.
         return [
@@ -102,7 +102,7 @@ class LumenPlugin(BasePlugin):
             "add_crm_activity",
         ]
 
-    def get_tool_packs(self) -> List[ToolPack]:
+    def get_tool_packs(self) -> list[ToolPack]:
         # screenshot_vision has no registered tool on this branch, so it is not listed.
         # generate_document and attach_chat_file stay in the base set.
         return [
@@ -142,6 +142,6 @@ class LumenPlugin(BasePlugin):
     def is_chat_ui_only(self) -> bool:
         return True
 
-    def validate_environment(self) -> Tuple[bool, Optional[str]]:
+    def validate_environment(self) -> tuple[bool, str | None]:
         # No environment dependencies for these tools.
         return True, None

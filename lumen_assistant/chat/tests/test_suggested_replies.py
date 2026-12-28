@@ -14,7 +14,7 @@ from lumen_assistant.chat.api.block_builder import (
 from lumen_assistant.chat.api.chat import relay
 from lumen_assistant.tests.base_test import BaseAssistantTest
 
-# What the runtime sends just before stream_complete (assistant_runtime agent/suggested_replies.py).
+# What the runtime sends just before stream_complete (the Lumen chat engine agent/suggested_replies.py).
 REPLIES = ["Yes, submit it", "Explain the entries first", "Stop here"]
 
 
@@ -23,7 +23,7 @@ def _relay(data: dict) -> tuple[list, list]:
     builder = BlockBuilder()
     builder.add_text("Shall I submit it?")
     with patch.object(relay, "_emit_socket_event", autospec=True) as emit:
-        handled = relay._dispatch_relay_event("suggested_replies", data, "s1", builder, ar_message_id="m1")
+        handled = relay._dispatch_relay_event("suggested_replies", data, "s1", builder, lumen_message_id="m1")
     assert handled
     return builder.snapshot(), [call.args[1] for call in emit.call_args_list]
 

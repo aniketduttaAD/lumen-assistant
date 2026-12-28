@@ -15,7 +15,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import json
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 
@@ -41,7 +41,7 @@ class ConnectionManager:
         """Get a connection by client ID."""
         return self.connections.get(client_id)
 
-    def broadcast(self, message: Dict[str, Any]) -> None:
+    def broadcast(self, message: dict[str, Any]) -> None:
         """Send a message to all connected clients."""
         for client_id, connection in self.connections.items():
             try:

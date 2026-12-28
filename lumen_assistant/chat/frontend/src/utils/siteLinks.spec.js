@@ -42,7 +42,7 @@ describe("answer links", () => {
 	});
 
 	it("open on the address Lumen Chat is on", () => {
-		// www/copilot.html writes every boot key onto window, site_url among them.
+		// www/lumen.html writes every boot key onto window, site_url among them.
 		window.site_url = "http://erp.example.com";
 		const html = renderMarkdown("[Open a new Sales Invoice](http://erp.example.com/desk/sales-invoice/new)");
 		expect(html).toContain('href="/desk/sales-invoice/new"');

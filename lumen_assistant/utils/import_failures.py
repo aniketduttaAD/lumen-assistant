@@ -25,7 +25,7 @@ import io
 import json
 import re
 from collections import Counter
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -85,7 +85,7 @@ def own_links(session) -> list:
     return [link for link in session.data_imports if own_import(session, link.data_import)]
 
 
-def imports_of_this_file(session) -> List[str]:
+def imports_of_this_file(session) -> list[str]:
     """The session's Data Imports made from its current file, each once, oldest first."""
     names = []
     for link in own_links(session):
@@ -95,7 +95,7 @@ def imports_of_this_file(session) -> List[str]:
     return names
 
 
-def _success_rows(names: List[str]) -> set:
+def _success_rows(names: list[str]) -> set:
     lost = {log for name in names for log in lost_logs(name)}
     rows = set()
     for log in frappe.get_all(
@@ -108,7 +108,7 @@ def _success_rows(names: List[str]) -> set:
     return rows
 
 
-def lost_logs(data_import: str) -> List[str]:
+def lost_logs(data_import: str) -> list[str]:
     """Success logs of an import cut short whose record isn't in ERPNext (QA 2026-11-04 #2).
 
     Frappe's Data Import Log is a MyISAM table: a row's log is on disk as soon as it is written,
@@ -159,7 +159,7 @@ def imported_rows(session) -> set:
     return (_success_rows(names) if names else set()) | came_back(session)
 
 
-def _row_key(header: List[str], row: List[str]) -> tuple:
+def _row_key(header: list[str], row: list[str]) -> tuple:
     """A row as the user's own columns hold it: header and text, whatever their order."""
     return tuple(
         sorted(
@@ -202,7 +202,7 @@ def came_back(session) -> set:
     return rows
 
 
-def _import_file_rows(data_import: str) -> List[List[str]]:
+def _import_file_rows(data_import: str) -> list[list[str]]:
     """The rows of the file a Data Import imported: the session's sheet as Lumen cleaned it, with
     the rows it didn't import blanked, so its row numbers are the success logs'."""
     file_url = frappe.db.get_value("Data Import", data_import, "import_file")
@@ -229,15 +229,15 @@ def _import_file_rows(data_import: str) -> List[List[str]]:
 
 
 def failure_groups(
-    session, logs, file_rows: Optional[List[List[str]]] = None, explained: Optional[int] = None
-) -> List[Dict[str, Any]]:
+    session, logs, file_rows: list[list[str]] | None = None, explained: int | None = None
+) -> list[dict[str, Any]]:
     """An import's failed records grouped by what ERPNext said, each explained as the dry run
     explains its groups: ``reason``, ``error``, ``count`` records, ``rows`` and ``explanation``.
 
     As in the dry run, a message is grouped with its rows' own values read as "…", which the group
     lists as ``values`` (#34407): ``file_rows`` are the Data Import's file, whose line numbers the
     logs give. Only the first ``explained`` groups, the largest, are explained."""
-    by_key: Dict[tuple, Dict[str, Any]] = {}
+    by_key: dict[tuple, dict[str, Any]] = {}
     for log in logs:
         rows = json.loads(log.row_indexes or "[]")
         values = [v for n in rows if file_rows and 1 <= n - 1 < len(file_rows) for v in file_rows[n - 1]]
@@ -272,13 +272,13 @@ def failure_groups(
     return groups
 
 
-def log_reason(messages: Optional[str]) -> str:
+def log_reason(messages: str | None) -> str:
     """The last message ERPNext showed for a failed record, as plain text."""
     texts = dry_run.message_texts(json.loads(messages or "[]"))
     return texts[-1] if texts else _("ERPNext refused it")
 
 
-def _error_of(traceback: Optional[str]) -> str:
+def _error_of(traceback: str | None) -> str:
     """The exception's class from a traceback's last line, as the dry run names it."""
     for line in reversed(cstr(traceback).strip().splitlines()):
         head = line.split(":", 1)[0].strip()
@@ -312,7 +312,7 @@ def created_count(session) -> int:
     return sum(1 for record in session.created_records if record.record_doctype in kinds)
 
 
-def runs(session) -> List[Dict[str, Any]]:
+def runs(session) -> list[dict[str, Any]]:
     """Every Data Import of the session once, oldest first, with its counts from its log."""
     names, purposes = [], {}
     for link in own_links(session):
@@ -353,7 +353,7 @@ MAX_WIDTH = 60
 NOTE_FILL = "FFF2CC"
 
 
-def _xlsx(rows: List[List[str]], notes: int = 0) -> bytes:
+def _xlsx(rows: list[list[str]], notes: int = 0) -> bytes:
     """``rows`` as an Excel sheet where every cell is text (#34417): a code keeps its leading zeros
     (00123), and a cell that starts like a formula (=, +, -, @) is shown, never run. Read by someone
     who doesn't know Lumen: the columns fit their text, the heading row is bold and stays in view,
@@ -388,7 +388,7 @@ def _xlsx(rows: List[List[str]], notes: int = 0) -> bytes:
     return buffer.getvalue()
 
 
-def failed_rows_file(session) -> Dict[str, Any]:
+def failed_rows_file(session) -> dict[str, Any]:
     """The rows still not imported, failed or left out, with the user's columns (the value
     maps applied), their row number, the error and Lumen's fix when it has one, as a private
     Excel file on the session: every cell text."""
@@ -464,7 +464,7 @@ def failed_rows_file(session) -> Dict[str, Any]:
     }
 
 
-def added_columns(own: List[Any], with_fix: bool) -> List[str]:
+def added_columns(own: list[Any], with_fix: bool) -> list[str]:
     """The names of the columns the file adds: the plain ones, or Lumen's where the user's own
     columns already have that name, so each column is still told apart when the file comes back."""
     taken = {cstr(name).strip().lower() for name in own}
@@ -472,7 +472,7 @@ def added_columns(own: List[Any], with_fix: bool) -> List[str]:
     return [LUMEN_COLUMNS[name] if name.lower() in taken else name for name in names]
 
 
-def fix_of(session, group: Dict[str, Any]) -> Optional[str]:
+def fix_of(session, group: dict[str, Any]) -> str | None:
     """Lumen's fix for a failed group, in a few words: the likely name it meant, or what a known
     refusal needs. None when Lumen has none."""
     if group.get("cause") == dry_run.CAUSE_MISSING_LINK:
@@ -491,13 +491,13 @@ def fix_of(session, group: Dict[str, Any]) -> Optional[str]:
     return import_fixes.known_refusal(group.get("message"), _("This row"))
 
 
-def _problems(session) -> Dict[int, Dict[str, Optional[str]]]:
+def _problems(session) -> dict[int, dict[str, str | None]]:
     """Each row still not imported, failed or left out: {"reason", "fix"}. From the last Data
     Import once the import ended, from the last check before (or after a check of what is left)."""
-    problems: Dict[int, Dict[str, Optional[str]]] = {}
+    problems: dict[int, dict[str, str | None]] = {}
     saved = import_fixes.left_out_problems(session)
 
-    def add(row: int, reason: str, fix: Optional[str] = None) -> None:
+    def add(row: int, reason: str, fix: str | None = None) -> None:
         problems[row] = {"reason": reason, "fix": fix}
 
     engine = dry_run.special_engine(session)
@@ -530,7 +530,7 @@ def _problems(session) -> Dict[int, Dict[str, Optional[str]]]:
         results = dry_run._results_file(session)
         content = frappe.parse_json(results.get_content()) if results else {}
         groups = {group["id"]: group for group in content.get("groups") or []}
-        fixes: Dict[Any, Optional[str]] = {}
+        fixes: dict[Any, str | None] = {}
         for row in content.get("rows") or []:
             if row.get("status") != "failed":
                 continue
@@ -553,7 +553,7 @@ def _problems(session) -> Dict[int, Dict[str, Optional[str]]]:
 ONLY_ASKED = re.compile(r"\b(leave|leaving|left)\b.*\bout\b|\b(exclude|skip|drop|remove)\b", re.IGNORECASE)
 
 
-def _left_out(row: int, reason: Optional[str], saved: Dict[str, Dict[str, Optional[str]]]) -> tuple:
+def _left_out(row: int, reason: str | None, saved: dict[str, dict[str, str | None]]) -> tuple:
     """(error, fix) of a row the user left out: what the check found wrong with it, so the one
     correcting the file knows what to change, and the reason they gave when it is more than that.
     A row left out before the problems were kept says only the reason."""
@@ -571,7 +571,7 @@ def _left_out(row: int, reason: Optional[str], saved: Dict[str, Dict[str, Option
     return f"{error} {note}".strip(), problem.get("fix")
 
 
-def row_column(columns: List[Any]) -> Optional[int]:
+def row_column(columns: list[Any]) -> int | None:
     """Where the columns this module adds start in a file it gave, or None: at its row number
     column, when only added columns follow it. A file of the user's own that happens to end with
     a column called "Error" keeps it."""
@@ -582,7 +582,7 @@ def row_column(columns: List[Any]) -> Optional[int]:
     return None
 
 
-def own_columns(columns: List[str]) -> List[str]:
+def own_columns(columns: list[str]) -> list[str]:
     """The user's columns: a file this module gave ends with its added ones."""
     columns = list(columns)
     start = row_column(columns)

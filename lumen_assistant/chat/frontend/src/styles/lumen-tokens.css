@@ -1,0 +1,281 @@
+/* ============================================================================
+   Lumen tokens — single design-token source of truth for the SPA.
+   Light and dark follow the indigo mark. Applied via
+   [data-theme="dark"]; .high-contrast is the third theme.
+   Callers: src/main.js and widget/panel/main.js. Reads no schema; sets CSS variables.
+
+   ============================================================================ */
+
+:root {
+  /* ---- Surfaces & borders ---- */
+  --lumen-bg: #F5F6FB;
+  --lumen-surface: #FFFFFF;
+  --lumen-subtle: #EEF0F8;
+  --lumen-border: #E2E5F0;
+  --lumen-border-hover: #C9CEE0;
+
+  --lumen-edge: #6B7289;
+
+  /* ---- Text ---- */
+  --lumen-text: #12141C;
+  --lumen-text-secondary: #4B5163;
+  --lumen-text-muted: #6B7289;
+
+  /* ---- Brand accent ---- */
+  --lumen-accent: #4F46E5;
+  --lumen-accent-hover: #4338CA;
+  --lumen-accent-soft: rgba(79, 70, 229, 0.10);
+
+  /* ---- Highlight cyan ---- */
+  --lumen-gold: #0891B2;
+  --lumen-gold-soft: rgba(8, 145, 178, 0.12);
+  --lumen-highlight: #0891B2;
+  --lumen-highlight-soft: rgba(8, 145, 178, 0.12);
+
+  /* ---- Status ---- */
+  --lumen-success: #0F766E;
+  --lumen-warning: #B45309;
+  --lumen-danger: #DC2626;
+  --lumen-focus: #4F46E5;
+
+  /* ---- Code on a light surface (tool blocks) ---- */
+  --lumen-code-keyword: #8A3F7A;
+  --lumen-code-string: #2F6F3E;
+  --lumen-code-number: #9A5B13;
+  --lumen-code-title: #1F5FA8;
+
+  /* ---- Your Lumen: one colour per power, in Lumen Chat's order ---- */
+  --lumen-power-1: #4F46E5;
+  --lumen-power-2: #0891B2;
+  --lumen-power-3: #6366F1;
+  --lumen-power-4: #0E7490;
+  --lumen-power-5: #4338CA;
+  --lumen-power-6: #64748B;
+
+  /* ---- Spacing scale (4px base) ---- */
+  --lumen-space-1: 4px;
+  --lumen-space-2: 8px;
+  --lumen-space-3: 12px;
+  --lumen-space-4: 16px;
+  --lumen-space-6: 24px;
+  --lumen-space-8: 32px;
+  --lumen-space-12: 48px;
+
+  /* ---- Radius scale ---- */
+  --lumen-radius-sm: 6px;
+  --lumen-radius-md: 8px;
+  --lumen-radius-lg: 10px;
+  --lumen-radius-xl: 12px;
+  --lumen-radius-2xl: 14px;
+
+  /* ---- Typography ---- */
+  --lumen-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --lumen-font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --lumen-font-mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Monaco, "Cascadia Code", "Roboto Mono", Consolas, monospace;
+
+  /* ---- Data-viz palette ---- */
+  --lumen-viz-1: #4F46E5;
+  --lumen-viz-2: #0891B2;
+  --lumen-viz-3: #6366F1;
+  --lumen-viz-4: #0E7490;
+  --lumen-viz-5: #4338CA;
+  --lumen-viz-6: #64748B;
+  --lumen-viz-7: #0F766E;
+  --lumen-viz-8: #DC2626;
+
+  /* Chat reading column — single source of truth */
+  --lumen-read-width: 720px;        /* centered reading column max-width */
+  --lumen-read-pad-x: 24px;         /* horizontal padding of the column */
+  --lumen-turn-gap: 12px;           /* avatar rail → content gap */
+  --lumen-avatar-size: 28px;        /* avatar rail width */
+  --lumen-label-size: 10px;         /* uppercase turn label */
+  --lumen-label-tracking: 0.08em;   /* turn label letter-spacing */
+  --lumen-prompt-size: 14px;         /* user prompt font-size */
+  --lumen-body-size: 14px;           /* assistant document body font-size */
+  --lumen-body-leading: 1.55;        /* assistant body line-height */
+
+  /* Typography (§2.2) */
+  --lumen-font-ui: "Inter", system-ui, -apple-system, sans-serif;
+  --lumen-font-display: "Source Serif 4", "Fraunces", Georgia, serif;
+
+  /* ---- Layout metrics (consumed via var(--lumen-rail-width, …) in components) ---- */
+  --lumen-rail-width: 52px;
+  --lumen-panel-width: 268px;
+  --lumen-topbar-height: 56px;
+}
+
+/* ============================================================================
+   DARK
+   ============================================================================ */
+[data-theme="dark"] {
+  --lumen-bg: #0B1020;
+  --lumen-surface: #12182B;
+  --lumen-subtle: #1B2340;
+  --lumen-border: #2C3658;
+  --lumen-border-hover: #3D4A73;
+
+  --lumen-edge: #939BB8;
+
+  --lumen-text: #F4F6FF;
+  --lumen-text-secondary: #C5CBE0;
+  --lumen-text-muted: #939BB8;
+
+  --lumen-accent: #818CF8;
+  --lumen-accent-hover: #A5B4FC;
+  --lumen-accent-soft: rgba(129, 140, 248, 0.16);
+
+  --lumen-gold: #22D3EE;
+  --lumen-gold-soft: rgba(34, 211, 238, 0.16);
+  --lumen-highlight: #22D3EE;
+  --lumen-highlight-soft: rgba(34, 211, 238, 0.16);
+
+  --lumen-success: #2DD4BF;
+  --lumen-warning: #FBBF24;
+  --lumen-danger: #F87171;
+  --lumen-focus: #818CF8;
+
+  --lumen-code-keyword: #D09CC4;
+  --lumen-code-string: #9CCB8A;
+  --lumen-code-number: #E0B36A;
+  --lumen-code-title: #8AB8EC;
+
+  --lumen-power-1: #818CF8;
+  --lumen-power-2: #22D3EE;
+  --lumen-power-3: #A5B4FC;
+  --lumen-power-4: #67E8F9;
+  --lumen-power-5: #6366F1;
+  --lumen-power-6: #94A3B8;
+
+  --lumen-viz-1: #818CF8;
+  --lumen-viz-2: #22D3EE;
+  --lumen-viz-3: #A5B4FC;
+  --lumen-viz-4: #67E8F9;
+  --lumen-viz-5: #6366F1;
+  --lumen-viz-6: #94A3B8;
+  --lumen-viz-7: #2DD4BF;
+  --lumen-viz-8: #F87171;
+}
+
+/* ============================================================================
+   HIGH CONTRAST — third theme. Maximum legibility with the indigo accent.
+   ============================================================================ */
+.high-contrast,
+[data-theme="high-contrast"] {
+  --lumen-bg: #FFFFFF;
+  --lumen-surface: #FFFFFF;
+  --lumen-subtle: #F2F2F2;
+  --lumen-border: #000000;
+  --lumen-border-hover: #000000;
+
+  --lumen-edge: #000000;
+
+  --lumen-text: #000000;
+  --lumen-text-secondary: #1A1A17;
+  --lumen-text-muted: #333333;
+
+  --lumen-accent: #312E81;
+  --lumen-accent-hover: #1E1B4B;
+  --lumen-accent-soft: rgba(49, 46, 129, 0.16);
+
+  --lumen-gold: #0E7490;
+  --lumen-gold-soft: rgba(14, 116, 144, 0.18);
+  --lumen-highlight: #0E7490;
+  --lumen-highlight-soft: rgba(14, 116, 144, 0.18);
+
+  --lumen-success: #115E59;
+  --lumen-warning: #92400E;
+  --lumen-danger: #991B1B;
+  --lumen-focus: #312E81;
+
+  --lumen-code-keyword: #6B1F5E;
+  --lumen-code-string: #1E5A2C;
+  --lumen-code-number: #7A4208;
+  --lumen-code-title: #12468A;
+
+  --lumen-power-1: #312E81;
+  --lumen-power-2: #0E7490;
+  --lumen-power-3: #3730A3;
+  --lumen-power-4: #155E75;
+  --lumen-power-5: #1E3A8A;
+  --lumen-power-6: #334155;
+}
+
+/* ============================================================================
+   BASE — migrated out of the retired theme.css.
+   ============================================================================ */
+html, body, #app {
+  height: 100%;
+  height: 100svh;
+  max-height: 100svh;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--lumen-font-sans);
+  background-color: var(--lumen-bg);
+  color: var(--lumen-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Global on-brand focus ring. Component focus styles (added in 5.1–5.3)
+   may override this; here we guarantee every interactive element gets a
+   consistent indigo focus-visible outline for keyboard navigation. */
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--lumen-focus, var(--lumen-accent));
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Smooth theme-change transitions (kept from theme.css) */
+*, *::before, *::after {
+  transition-property: background-color, border-color, color;
+  transition-duration: 150ms;
+  transition-timing-function: ease;
+}
+.no-transitions *, .no-transitions *::before, .no-transitions *::after {
+  transition: none !important;
+}
+
+/* Accessibility intent kept from the retired accessibility.css */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html.large-text {
+  font-size: 112.5%;
+}
+
+/* Jump-to-message flash */
+.lumen-jump-flash {
+  animation: lumen-jump-flash 1.2s ease-out;
+}
+@keyframes lumen-jump-flash {
+  0% { background-color: var(--lumen-accent-soft); }
+  100% { background-color: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lumen-jump-flash {
+    animation: none;
+    outline: 2px solid var(--lumen-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* iOS zooms the whole page into any focused field whose text is under 16px, and a home-screen
+   app never zooms back out. Touch screens get 16px fields so focus never zooms, while
+   pinch-zoom stays available (no maximum-scale on the viewport). !important because component
+   styles are scoped and would otherwise outrank this one rule for every field in the app. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}

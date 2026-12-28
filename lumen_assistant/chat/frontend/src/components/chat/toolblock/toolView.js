@@ -301,7 +301,7 @@ const wholeNumber = (value) => (Number.isInteger(value) && value >= 0 ? value : 
 
 /**
  * The calls a script made, each shaped as a tool_call block so the same views read it. The
- * runtime sends them when the script ends, ahead of its result (assistant_runtime
+ * runtime sends them when the script ends, ahead of its result (the Lumen chat engine
  * agent/script_steps.py); a script run on a runtime from before that has none. A step's `result` is a preview: lists cut
  * to a few rows, with the real numbers in `preview`.
  */

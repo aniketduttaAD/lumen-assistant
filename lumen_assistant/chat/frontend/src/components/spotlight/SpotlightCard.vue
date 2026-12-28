@@ -66,10 +66,10 @@ watch(
 .spot-card {
 	position: relative;
 	margin: 12px 12px 4px;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 14px;
-	background: var(--ql-surface);
-	color: var(--ql-text);
+	background: var(--lumen-surface);
+	color: var(--lumen-text);
 	overflow: hidden;
 }
 .spot-visual {
@@ -86,34 +86,34 @@ watch(
 	align-self: flex-start;
 	padding: 3px 8px;
 	border-radius: 999px;
-	background: var(--ql-accent-soft);
-	color: var(--ql-accent);
+	background: var(--lumen-accent-soft);
+	color: var(--lumen-accent);
 	font-size: 11px;
 	font-weight: 600;
 }
 .spot-title {
 	margin: 0;
 	padding-right: 24px;
-	font-family: var(--ql-font-display, inherit);
+	font-family: var(--lumen-font-display, inherit);
 	font-size: 17px;
 	line-height: 1.25;
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 .spot-body {
 	font-size: 13px;
 	line-height: 1.5;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 .spot-body :deep(p) { margin: 0 0 6px; }
 .spot-body :deep(p:last-child) { margin-bottom: 0; }
-.spot-body :deep(a) { color: var(--ql-accent); }
-.spot-body :deep(strong) { color: var(--ql-text); }
+.spot-body :deep(a) { color: var(--lumen-accent); }
+.spot-body :deep(strong) { color: var(--lumen-text); }
 .spot-highlights {
 	list-style: none;
 	margin: 0;
 	padding: 0;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 10px;
 	overflow: hidden;
 }
@@ -123,10 +123,10 @@ watch(
 	align-items: flex-start;
 	padding: 6px 10px;
 	font-size: 12.5px;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
-.spot-highlights li + li { border-top: 1px solid var(--ql-border); }
-.spot-hl-icon { color: var(--ql-accent); }
+.spot-highlights li + li { border-top: 1px solid var(--lumen-border); }
+.spot-hl-icon { color: var(--lumen-accent); }
 .spot-actions {
 	display: flex;
 	gap: 8px;
@@ -141,14 +141,14 @@ watch(
 	font-weight: 600;
 	cursor: pointer;
 }
-.spot-primary { background: var(--ql-text); color: var(--ql-bg); }
+.spot-primary { background: var(--lumen-text); color: var(--lumen-bg); }
 .spot-primary:hover { opacity: 0.9; }
-.spot-secondary { background: var(--ql-subtle); color: var(--ql-text-secondary); }
-.spot-secondary:hover { color: var(--ql-text); }
+.spot-secondary { background: var(--lumen-subtle); color: var(--lumen-text-secondary); }
+.spot-secondary:hover { color: var(--lumen-text); }
 .spot-primary:focus-visible,
 .spot-secondary:focus-visible,
 .spot-close:focus-visible {
-	outline: 2px solid var(--ql-accent);
+	outline: 2px solid var(--lumen-accent);
 	outline-offset: 2px;
 }
 .spot-close {
@@ -159,8 +159,8 @@ watch(
 	height: 28px;
 	border: 0;
 	border-radius: 50%;
-	background: var(--ql-surface);
-	color: var(--ql-text);
+	background: var(--lumen-surface);
+	color: var(--lumen-text);
 	font-size: 13px;
 	cursor: pointer;
 	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);

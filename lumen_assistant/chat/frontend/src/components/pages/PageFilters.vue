@@ -50,25 +50,25 @@ const visiblePills = computed(() => {
 	padding: 0.3125rem 0.875rem;
 	font-size: 0.8125rem;
 	border-radius: 999px;
-	border: 1px solid var(--ql-border);
-	background: var(--ql-surface);
-	color: var(--ql-text-secondary);
+	border: 1px solid var(--lumen-border);
+	background: var(--lumen-surface);
+	color: var(--lumen-text-secondary);
 	cursor: pointer;
 }
 
 .page-filter-pill:hover {
-	border-color: var(--ql-border-hover);
+	border-color: var(--lumen-border-hover);
 }
 
 .page-filter-pill:focus-visible {
 	outline: none;
-	border-color: var(--ql-accent);
-	box-shadow: 0 0 0 3px var(--ql-accent-soft);
+	border-color: var(--lumen-accent);
+	box-shadow: 0 0 0 3px var(--lumen-accent-soft);
 }
 
 .page-filter-pill--active {
-	background: var(--ql-accent);
-	border-color: var(--ql-accent);
-	color: var(--ql-on-accent, #fff);
+	background: var(--lumen-accent);
+	border-color: var(--lumen-accent);
+	color: var(--lumen-on-accent, #fff);
 }
 </style>

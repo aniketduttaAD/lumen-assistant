@@ -36,7 +36,8 @@ import VChart from "vue-echarts";
 import { use, init as echartsInit } from "echarts/core";
 import ExpandableArtifact from "./artifact/ExpandableArtifact.vue";
 import { useChartTheme } from "@/composables/useChartTheme";
-// Callers: richBlocks/registry.js chart. Adds funnel, heatmap, calendar. User instruction: Implement the plan as specified.
+import { vizSequence } from "@/composables/dataVizPalette";
+// Callers: richBlocks/registry.js chart. Adds funnel, heatmap, calendar.
 import { BarChart, LineChart, PieChart, ScatterChart, FunnelChart, HeatmapChart } from "echarts/charts";
 import {
 	GridComponent,
@@ -157,6 +158,7 @@ const chartOption = computed(() => {
 
 		// Base configuration
 		const option = {
+			color: vizSequence(colors.value.isDark),
 			textStyle: { color: text },
 			title: title
 				? {
@@ -360,8 +362,8 @@ function captureChart() {
 .chart-container {
 	margin: 1rem 0;
 	padding: 1rem;
-	background-color: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	background-color: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
 }
 
@@ -377,7 +379,7 @@ function captureChart() {
 	justify-content: center;
 	gap: 0.75rem;
 	padding: 2rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	font-size: 0.875rem;
 	text-align: center;
 }

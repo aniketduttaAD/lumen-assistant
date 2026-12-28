@@ -22,7 +22,7 @@ Actual loading happens in ToolRegistry._get_external_tools; this plugin is
 the enable/disable bridge and admin summary surface.
 """
 
-from typing import Any, Dict, List
+from typing import Any
 
 import frappe
 from frappe import _
@@ -38,7 +38,7 @@ class CustomToolsPlugin(BasePlugin):
         self._external_tools = []
         self._discovery_stats = {}
 
-    def get_info(self) -> Dict[str, Any]:
+    def get_info(self) -> dict[str, Any]:
         return {
             "name": "custom_tools",
             "display_name": "Custom Tools",
@@ -51,7 +51,7 @@ class CustomToolsPlugin(BasePlugin):
             "external_integration": True,
         }
 
-    def get_tools(self) -> List[str]:
+    def get_tools(self) -> list[str]:
         """Return hook tool module names for discovery stats (not filesystem modules)."""
         try:
             if not hasattr(frappe, "get_hooks"):
@@ -107,7 +107,7 @@ class CustomToolsPlugin(BasePlugin):
         except Exception as e:
             frappe.logger("custom_tools_plugin").warning(f"Failed to update discovery stats: {str(e)}")
 
-    def get_capabilities(self) -> Dict[str, Any]:
+    def get_capabilities(self) -> dict[str, Any]:
         return {
             "external_discovery": {
                 "hooks_based": True,
@@ -149,7 +149,7 @@ class CustomToolsPlugin(BasePlugin):
         except Exception as e:
             frappe.logger("custom_tools_plugin").error(f"Error disabling plugin: {str(e)}")
 
-    def get_external_app_summary(self) -> Dict[str, Any]:
+    def get_external_app_summary(self) -> dict[str, Any]:
         try:
             from lumen_assistant.utils.plugin_manager import get_plugin_manager
 
@@ -195,7 +195,7 @@ class CustomToolsPlugin(BasePlugin):
             frappe.logger("custom_tools_plugin").error(f"Failed to get external app summary: {str(e)}")
             return {"external_apps": [], "total_external_apps": 0, "total_external_tools": 0, "error": str(e)}
 
-    def refresh_external_tools(self) -> Dict[str, Any]:
+    def refresh_external_tools(self) -> dict[str, Any]:
         try:
             from lumen_assistant.core.tool_registry import get_tool_registry
 

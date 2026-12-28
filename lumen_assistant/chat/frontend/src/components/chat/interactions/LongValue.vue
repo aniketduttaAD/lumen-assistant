@@ -62,11 +62,11 @@ const open = ref(false);
 	padding: 0;
 	font-size: 11px;
 	font-weight: 400;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	cursor: pointer;
 }
 
 .value-toggle:hover {
-	color: var(--ql-accent-hover);
+	color: var(--lumen-accent-hover);
 }
 </style>

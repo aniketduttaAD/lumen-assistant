@@ -1,6 +1,6 @@
 <template>
 	<label v-if="options.length > 1" class="mode-select" :title="hint">
-		<span class="ql-sr-only">{{ __("Answer mode") }}</span>
+		<span class="lumen-sr-only">{{ __("Answer mode") }}</span>
 		<select :value="current" data-test="mode-select" @change="pick($event.target.value)">
 			<option v-for="option in options" :key="option.id" :value="option.id">{{ option.label }}</option>
 		</select>
@@ -45,18 +45,18 @@ function pick(id) {
 }
 .mode-select select {
 	appearance: auto;
-	background: var(--ql-surface);
-	color: var(--ql-text-secondary);
-	border: 1px solid var(--ql-border);
+	background: var(--lumen-surface);
+	color: var(--lumen-text-secondary);
+	border: 1px solid var(--lumen-border);
 	border-radius: 8px;
 	padding: 2px 6px;
 	font-size: 12px;
 }
 .mode-select select:focus-visible {
-	outline: 2px solid var(--ql-accent);
+	outline: 2px solid var(--lumen-accent);
 	outline-offset: 1px;
 }
-.ql-sr-only {
+.lumen-sr-only {
 	position: absolute;
 	width: 1px;
 	height: 1px;

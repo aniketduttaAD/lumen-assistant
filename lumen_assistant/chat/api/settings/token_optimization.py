@@ -26,7 +26,7 @@ def get_token_optimization_settings() -> dict:
         "lean_core_tools": bool(cint(doc.get("lean_core_tools"))),
         "enable_suggested_replies": bool(cint(doc.get("enable_suggested_replies"))),
         "tool_result_token_limit": cint(doc.get("tool_result_token_limit")) or 1500,
-        "skills_index_max_chars": cint(doc.get("skills_index_max_chars")) or 1500,
+        "skills_index_max_chars": cint(doc.get("skills_index_max_chars")) or 6000,
         "max_tool_steps": cint(doc.get("max_tool_steps")) or 6,
         "classic_token_mode": bool(cint(doc.get("classic_token_mode"))),
     }

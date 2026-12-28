@@ -1,13 +1,13 @@
 /**
- * What a turn's `delegate` calls achieved, read from the blocks AR persists.
+ * What a turn's `delegate` calls achieved, read from the blocks Lumen Chat persists.
  *
  * - Subtasks come from the call's input `tasks` (an array, or a JSON string
  *   when the model double-encodes it). Unreadable or empty tasks leave the
  *   count unknown; they never count as one.
- * - Done subtasks come from the result text: AR writes one section per task,
+ * - Done subtasks come from the result text: Lumen Chat writes one section per task,
  *   "## <id> · <title> — <status>", or "## <id> — not run: …" for a rejected
  *   task (delegation_batch._format_result / _validate); "done" ran.
- *   Readable text without sections ran nothing: AR answers a refused call in
+ *   Readable text without sections ran nothing: Lumen Chat answers a refused call in
  *   plain text with status success (BATCH_ALREADY_RUNNING, "Nothing to
  *   delegate.", TASKS_NOT_A_LIST).
  * - No result, or one cut short on the socket (truncate_result_for_emit: a

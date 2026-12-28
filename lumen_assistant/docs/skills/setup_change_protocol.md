@@ -41,7 +41,7 @@ Every other setup skill (`add-custom-field`, `server-script`, `client-script`, `
 
 When you have the `propose_build_plan` tool, call it before creating or changing two or more setup records.
 A personal page (a Lumen Page left at "Only me") is not a setup change: build it without a plan or a
-confirmation, as `get_skill("pages-in-chat")` says.
+confirmation, as `load_skill("pages-in-chat")` says.
 List every change, mark the ones that go live, and wait for the approval. Writes the plan lists
 then run without a card each, except publishing a Lumen Page, switching a rule on or changing live code
 (the code or audience of a published page, the code of a rule that is on, a report's or print format's

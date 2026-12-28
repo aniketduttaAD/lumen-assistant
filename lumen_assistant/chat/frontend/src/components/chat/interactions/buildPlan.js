@@ -1,7 +1,7 @@
 import { __ } from "@/utils/i18n";
 
 /**
- * The plan a build_plan card shows: AR's interrupt reason, which the block keeps in its
+ * The plan a build_plan card shows: Lumen Chat's interrupt reason, which the block keeps in its
  * interrupts both live and when the turn is reloaded from the saved message.
  */
 export function planOf(block) {

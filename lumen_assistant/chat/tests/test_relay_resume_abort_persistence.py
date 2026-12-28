@@ -12,7 +12,7 @@ so it appends its text and reapplies the marker instead of losing the
 cycle.
 
 Taking over that row must also never leave an actionable card behind:
-AR announces an approved tool only once, so a Stop pressed while it is
+Lumen Chat announces an approved tool only once, so a Stop pressed while it is
 still running finalizes the row before this cycle's own snapshot ever
 saw the card flip off ``pending``. That snapshot's card is settled
 ``aborted`` too, the same way cancel_stream settles its own copy, so a
@@ -144,7 +144,7 @@ class TestPersistResumeCycleAppendsRatherThanReplaces(unittest.TestCase):
         self.assertEqual(updates["aborted"], 1)
 
     def test_a_stop_while_the_approved_tool_still_runs_never_leaves_a_pending_card(self):
-        # RB1: the user approves a card, AR resumes the tool without
+        # RB1: the user approves a card, Lumen Chat resumes the tool without
         # announcing it again (it is announced only once), so while it runs
         # this cycle's own block_builder has seen nothing past stream_start
         # and heartbeats — its card is still 'pending' in memory. The user

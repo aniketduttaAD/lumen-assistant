@@ -8,7 +8,7 @@ vi.mock("@/api/client", () => ({
 }));
 vi.mock("frappe-ui", () => ({ call: vi.fn().mockResolvedValue({}) }));
 
-// AR sends a pause deadline as an aware UTC ISO string with microseconds
+// Lumen Chat sends a pause deadline as an aware UTC ISO string with microseconds
 // (spec §8.4): "2026-09-23T10:30:00.123456+00:00". The local expiry timer
 // must arm from the instant that string names, whatever zone this machine is in.
 const NOW = Date.UTC(2026, 8, 23, 10, 0, 0);
@@ -64,7 +64,7 @@ describe("approval expiry armed from get_pending_interrupt", () => {
 
 	const cardStatus = () => store.messages[0].blocks[0].status;
 
-	it("expires the card at the instant AR's UTC string names", async () => {
+	it("expires the card at the instant Lumen Chat's UTC string names", async () => {
 		await hydrateWith("2026-09-23T10:30:00.123456+00:00");
 
 		vi.advanceTimersByTime(THIRTY_MINUTES);

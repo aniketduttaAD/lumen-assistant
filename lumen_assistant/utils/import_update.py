@@ -17,7 +17,6 @@ match or more than one, skips rows that change nothing, and shows old and new va
 """
 
 from collections import defaultdict
-from typing import Dict, List, Tuple
 
 import frappe
 from frappe import _
@@ -44,14 +43,14 @@ def id_fieldname(doctype: str) -> str:
     return get_id_field(doctype).fieldname
 
 
-def match_fields(session) -> List[str]:
+def match_fields(session) -> list[str]:
     """The fields a row is matched on, in order: ``match_key`` holds them comma-separated."""
     return [f.strip() for f in (session.match_key or "").split(",") if f.strip()]
 
 
 def mapping_problems(
-    doctype: str, column_to_field_map: Dict[str, str], headers: List[str], match_on: List[str]
-) -> Tuple[List[str], List[str]]:
+    doctype: str, column_to_field_map: dict[str, str], headers: list[str], match_on: list[str]
+) -> tuple[list[str], list[str]]:
     """The match fields for an update, and what's wrong with the mapping for one."""
     problems = []
     mapped = {field: int(pos) for pos, field in column_to_field_map.items() if field != DONT_IMPORT}
@@ -127,14 +126,14 @@ def match_key(df, value) -> str:
         return _norm(value)
 
 
-def _positions(session) -> Dict[str, int]:
+def _positions(session) -> dict[str, int]:
     """Field → the column it's mapped from."""
     options = frappe.parse_json(session.template_options or "{}") or {}
     mapped = options.get("column_to_field_map") or {}
     return {field: int(pos) for pos, field in mapped.items() if field != DONT_IMPORT}
 
 
-def _first_key_filter(doctype: str, field: str, df, keys: List[str]) -> list:
+def _first_key_filter(doctype: str, field: str, df, keys: list[str]) -> list:
     """The filter that finds the records whose first key is one of ``keys``. A text key is
     compared trimmed and lower-cased by the query itself, as _norm does: matching on the
     collation, it found "TAX-A" for "tax-a" on MariaDB only (#34438). get_list then keeps the
@@ -148,17 +147,17 @@ def _first_key_filter(doctype: str, field: str, df, keys: List[str]) -> list:
     return ["name", "in", names or [""]]
 
 
-def match_records(session, rows: List[list]) -> Dict[int, List[str]]:
+def match_records(session, rows: list[list]) -> dict[int, list[str]]:
     """Each row's matching records, by row number (the header is row 1): one name when the
     match is clean; none, or several, when it isn't. Only records the user may read match."""
     fields = match_fields(session)
     positions = _positions(session)
     meta = frappe.get_meta(session.target_doctype)
     dfs = [meta.get_field(f) for f in fields]
-    keys: Dict[int, tuple] = {}
+    keys: dict[int, tuple] = {}
     for number, row in enumerate(rows[1:], start=2):
         keys[number] = tuple(
-            match_key(df, row[positions[f]] if positions[f] < len(row) else "") for f, df in zip(fields, dfs)
+            match_key(df, row[positions[f]] if positions[f] < len(row) else "") for f, df in zip(fields, dfs, strict=False)
         )
     found = defaultdict(list)
     firsts = sorted({key[0] for key in keys.values() if all(key)})
@@ -170,11 +169,11 @@ def match_records(session, rows: List[list]) -> Dict[int, List[str]]:
             fields=list(dict.fromkeys(["name", *fields])),
             limit_page_length=0,
         ):
-            found[tuple(match_key(df, record.get(f)) for f, df in zip(fields, dfs))].append(record.name)
+            found[tuple(match_key(df, record.get(f)) for f, df in zip(fields, dfs, strict=False))].append(record.name)
     return {number: (list(found.get(key, [])) if all(key) else []) for number, key in keys.items()}
 
 
-def with_ids(session, rows: List[list], records: Dict[int, str]) -> Tuple[List[list], Dict[str, str]]:
+def with_ids(session, rows: list[list], records: dict[int, str]) -> tuple[list[list], dict[str, str]]:
     """The rows with an ID column holding each row's record, and the column map that imports
     them: the ID column to the record's ID; the key columns not imported, even when the key is
     the ID (they only find the record, so the file's spelling is never written); and no column
@@ -226,7 +225,7 @@ def _same(df, old, new) -> bool:
     return cstr(old).strip() == cstr(new).strip()
 
 
-def changes(doctype: str, record: str, doc: Dict) -> List[Dict]:
+def changes(doctype: str, record: str, doc: dict) -> list[dict]:
     """What updating ``record`` with the parsed row ``doc`` changes: one {field, label, old, new}
     per field whose value differs. A blank cell is no change: Data Import leaves it as it is.
     Only fields the user may read and change count: saving resets the others, and the values
@@ -257,7 +256,7 @@ def changes(doctype: str, record: str, doc: Dict) -> List[Dict]:
     return out
 
 
-def checked_records(session) -> Dict[int, str]:
+def checked_records(session) -> dict[int, str]:
     """The record of each row the last check found ready, from its results file."""
     from lumen_assistant.utils import import_dry_run as dry_run
 

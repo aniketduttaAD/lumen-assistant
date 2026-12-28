@@ -11,7 +11,7 @@ When a user asks for a report, a summary or "a PDF of …" about their own data,
 
 **No build plan and no confirmation.** A personal page is not a site change: only its owner opens it, and its script runs in a walled-off frame that reads only what they may and asks them before anything else. Don't call `propose_build_plan` or `ask_user` before creating or changing one. Just build it.
 
-**Not for** a page other people should open. That is a shared page, which only a System Manager can set up (`get_skill("lumen-page")`).
+**Not for** a page other people should open. That is a shared page, which only a System Manager can set up (`load_skill("lumen-page")`).
 
 ## Workflow
 
@@ -28,9 +28,9 @@ When a user asks for a report, a summary or "a PDF of …" about their own data,
 - **`root_element`**, the page's own element. Find elements with `root_element.querySelector` or `root_element.getElementById`.
 - **Event handlers in the script only**: `root_element.querySelector("#refresh").addEventListener("click", load)`. Inline handlers (`onclick="..."`) and `javascript:` links are stripped from a personal page's html.
 - **`lumen.chart(el, option)`** draws an ECharts bar, line or pie chart as SVG (see `mockup-kit`).
-- **`mk-section` blocks with a `data-title`** make a page presentable: the **Present** button in the panel shows one section per screen (`get_skill("mockup-kit")`).
-- **`lumen.editList`, `lumen.editText`, `lumen.periodPicker`, `lumen.canWrite` and `lumen.updated`** let people type into records on the page: use them, never `frappe.ui` dialogs, so the page works beside the chat too (`get_skill("mockup-kit")`).
-- **`lumen.report(name, filters)`** reads a report the viewer may run, such as P&L or receivables, as clean rows, totals and summary: use it for any figure a report already computes (`get_skill("page-reports")`).
+- **`mk-section` blocks with a `data-title`** make a page presentable: the **Present** button in the panel shows one section per screen (`load_skill("mockup-kit")`).
+- **`lumen.editList`, `lumen.editText`, `lumen.periodPicker`, `lumen.canWrite` and `lumen.updated`** let people type into records on the page: use them, never `frappe.ui` dialogs, so the page works beside the chat too (`load_skill("mockup-kit")`).
+- **`lumen.report(name, filters)`** reads a report the viewer may run, such as P&L or receivables, as clean rows, totals and summary: use it for any figure a report already computes (`load_skill("page-reports")`).
 - **`__(text)`** for translatable text.
 - **`frappe`**: in the chat panel, only these members:
   - `frappe.call`;

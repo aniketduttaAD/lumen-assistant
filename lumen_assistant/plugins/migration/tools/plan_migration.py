@@ -14,7 +14,7 @@ the files whose records it links to. Called again with the plan, it adds session
 again.
 """
 
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -93,7 +93,7 @@ class PlanMigration(BaseTool):
             "required": ["sessions"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         names = arguments.get("sessions")
         plan_name = arguments.get("plan")
         fixed_order = arguments.get("order")

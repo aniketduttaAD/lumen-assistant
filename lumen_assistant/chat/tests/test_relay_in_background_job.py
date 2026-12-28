@@ -127,7 +127,7 @@ class TestRelayInBackgroundJob(BaseAssistantTest):
         ):
             ack = messages.send_message(session_id=self.sid, message="hi")
         self.assertEqual(ack["status"], "processing")
-        self.assertIs(submit.call_args.args[0], relay._relay_ar_stream)
+        self.assertIs(submit.call_args.args[0], relay._relay_lumen_stream)
         self.assertIsNone(live_turn.get(self.sid)["relay"])
         # Both would be swallowed (probe failure, enqueue failure) and fall back to the pool.
         redis_conn.assert_not_called()
@@ -147,7 +147,7 @@ class TestRelayInBackgroundJob(BaseAssistantTest):
         ):
             ack = messages.send_message(session_id=self.sid, message="hi")
         self.assertEqual(ack["status"], "processing")
-        self.assertIs(submit.call_args.args[0], relay._relay_ar_stream)
+        self.assertIs(submit.call_args.args[0], relay._relay_lumen_stream)
         self.assertIsNone(live_turn.get(self.sid)["relay"])
         enqueue.assert_not_called()
 
@@ -308,7 +308,7 @@ class TestRelayInBackgroundJob(BaseAssistantTest):
         self.assertEqual(len(frappe.local.message_log), logged)
         self.assertIsNone(live_turn.get(self.sid)["relay"])
 
-    def test_double_send_runs_ar_only_for_the_newest_turn(self):
+    def test_double_send_runs_lumen_only_for_the_newest_turn(self):
         self._on_with_worker()
         older, newer = [], []
         for job, text in ((older, "hi"), (newer, "hi, and which are overdue?")):

@@ -3,7 +3,7 @@
 		ref="appRootRef"
 		:class="{ dark: isDark }"
 		:data-theme="effectiveTheme"
-		class="app-root flex flex-col bg-ql-bg text-ql-text transition-colors duration-200"
+		class="app-root flex flex-col bg-lumen-bg text-lumen-text transition-colors duration-200"
 	>
 		<!-- Show loading while checking auth -->
 		<div v-if="isCheckingAuth" class="auth-loading">
@@ -115,7 +115,7 @@ onMounted(async () => {
 }
 /* The keyboard covers the home indicator, so its inset is dead space while typing. */
 @media (max-width: 640px) {
-	:global(html.ql-composer-focused .app-root) {
+	:global(html.lumen-composer-focused .app-root) {
 		padding-bottom: 0;
 	}
 }
@@ -143,7 +143,7 @@ onMounted(async () => {
 
 .loading-text {
 	font-size: 0.875rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 </style>

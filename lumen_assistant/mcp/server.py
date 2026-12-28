@@ -32,7 +32,7 @@ Key improvements over frappe-mcp:
 import json
 import traceback
 from collections import OrderedDict
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 
 from werkzeug.wrappers import Request, Response
 
@@ -152,7 +152,7 @@ class MCPServer:
 
         return decorator
 
-    def handle(self, request: Request, response: Response, tool_registry: Optional[Dict] = None) -> Response:
+    def handle(self, request: Request, response: Response, tool_registry: dict | None = None) -> Response:
         """
         Handle MCP request - main entry point.
 
@@ -281,7 +281,7 @@ class MCPServer:
 
         return self._success_response(response, request_id, result)
 
-    def add_tool(self, tool_dict: Dict):
+    def add_tool(self, tool_dict: dict):
         """
         Programmatically add a tool.
 
@@ -292,14 +292,14 @@ class MCPServer:
         """
         self._tool_registry[tool_dict["name"]] = tool_dict
 
-    def _populate_correlation_ids(self, request: Request, data: Dict, era: str):
+    def _populate_correlation_ids(self, request: Request, data: dict, era: str):
         """Tag audit logs with the caller's session and client (see protocol.session_id)."""
         import frappe
 
         frappe.local.assistant_session_id = protocol.session_id(request.headers, era)
         frappe.local.assistant_client_id = protocol.declared_client_name(request.headers, data)
 
-    def _handle_initialize(self, params: Dict) -> Dict:
+    def _handle_initialize(self, params: dict) -> dict:
         """
         Handle initialize request.
 
@@ -326,7 +326,7 @@ class MCPServer:
             "serverInfo": {"name": self.name, "version": SERVER_VERSION},
         }
 
-    def _handle_tools_list(self, params: Dict, tool_registry: Optional[Dict] = None) -> Dict:
+    def _handle_tools_list(self, params: dict, tool_registry: dict | None = None) -> dict:
         """Handle tools/list request with optional token optimization."""
         import frappe
 
@@ -374,10 +374,10 @@ class MCPServer:
 
         result = {"tools": tools_list}
 
-        # Only AR reads the catalogue; other MCP clients get the listing unchanged.
-        ar_session_id = getattr(frappe.local, "ar_session_id", None)
-        if ar_session_id and packs is not None:
-            listing_meta = self._tool_pack_meta(packs, [t["name"] for t in tools_list], ar_session_id)
+        # Only Lumen Chat reads the catalogue; other MCP clients get the listing unchanged.
+        lumen_session_id = getattr(frappe.local, "lumen_session_id", None)
+        if lumen_session_id and packs is not None:
+            listing_meta = self._tool_pack_meta(packs, [t["name"] for t in tools_list], lumen_session_id)
             if listing_meta is not None:
                 result["_meta"] = listing_meta
 
@@ -402,8 +402,8 @@ class MCPServer:
             return None, {}
 
     @staticmethod
-    def _tool_pack_meta(packs: list, listed: list, ar_session_id: str) -> Optional[Dict]:
-        """The listing ``_meta`` AR reads: the pack catalogue, the packs this conversation's
+    def _tool_pack_meta(packs: list, listed: list, lumen_session_id: str) -> dict | None:
+        """The listing ``_meta`` Lumen Chat reads: the pack catalogue, the packs this conversation's
         files want and the user's tool-loading choice. None when it can't be built: tools/list must never fail for it."""
         import frappe
 
@@ -413,7 +413,7 @@ class MCPServer:
             meta = {
                 "lumen/packs": tool_pack_listing.catalogue(packs, listed),
                 "lumen/wanted_packs": tool_pack_listing.wanted_packs(
-                    ar_session_id, frappe.session.user, packs
+                    lumen_session_id, frappe.session.user, packs
                 ),
             }
         except Exception:
@@ -425,9 +425,9 @@ class MCPServer:
         return meta
 
     @staticmethod
-    def _tool_loading_meta() -> Dict:
+    def _tool_loading_meta() -> dict:
         """``{"lumen/tool_loading": "dynamic" | "all"}`` for the session user; empty when the
-        preference can't be read, which AR treats as dynamic."""
+        preference can't be read, which Lumen Chat treats as dynamic."""
         import frappe
 
         from lumen_assistant.chat.tool_loading import tool_loading_mode
@@ -438,7 +438,7 @@ class MCPServer:
             frappe.logger().warning("MCP tools/list: tool loading preference unreadable", exc_info=True)
             return {}
 
-    def _handle_tools_call(self, params: Dict, tool_registry: Optional[Dict] = None) -> Dict:
+    def _handle_tools_call(self, params: dict, tool_registry: dict | None = None) -> dict:
         """
         Handle tools/call request.
 
@@ -476,7 +476,7 @@ class MCPServer:
 
         tool = tool_registry[tool_name]
         fn = tool["fn"]
-        # Callers: handle_mcp tools/call. Reads MCP write policy and arguments. User instruction: Implement the plan as specified.
+        # Callers: handle_mcp tools/call. Reads MCP write policy and arguments.
         from lumen_assistant.chat.write_policy import log_mcp_write, mcp_write_decision
 
         decision, reason = mcp_write_decision(tool_name, arguments if isinstance(arguments, dict) else {})
@@ -497,14 +497,9 @@ class MCPServer:
                 return {"content": [{"type": "text", "text": str(reason)}], "isError": True}
         if (instead := confirmation.gate(tool_name, tool, params)) is not None:
             return instead
-        if decision == "allow" and tool_name in {
-            "create_document",
-            "update_document",
-            "delete_document",
-            "document_action",
-            "run_workflow",
-            "send_email",
-        }:
+        from lumen_assistant.chat.write_policy import WRITE_TOOLS
+
+        if decision == "allow" and tool_name in WRITE_TOOLS:
             log_mcp_write(tool_name, arguments if isinstance(arguments, dict) else {}, "Allowed", reason)
 
         try:
@@ -526,7 +521,7 @@ class MCPServer:
 
             return {"content": [{"type": "text", "text": error_text}], "isError": True}
 
-    def _success_response(self, response: Response, request_id: Any, result: Dict) -> Response:
+    def _success_response(self, response: Response, request_id: Any, result: dict) -> Response:
         """Create JSON-RPC success response."""
         import frappe
 
@@ -547,11 +542,11 @@ class MCPServer:
     def _error_response(
         self,
         response: Response,
-        request_id: Optional[Any],
+        request_id: Any | None,
         code: int,
         message: str,
         http_status: int = 400,
-        data: Optional[Dict] = None,
+        data: dict | None = None,
     ) -> Response:
         """Create JSON-RPC error response."""
         import frappe
@@ -572,7 +567,7 @@ class MCPServer:
 
         return response
 
-    def _handle_prompts_list(self, params: Dict, request_id: Any) -> Dict:
+    def _handle_prompts_list(self, params: dict, request_id: Any) -> dict:
         """
         Handle prompts/list request.
 
@@ -587,7 +582,7 @@ class MCPServer:
         # If there's an error, return empty prompts list
         return {"prompts": []}
 
-    def _handle_prompts_get(self, params: Dict, request_id: Any) -> Dict:
+    def _handle_prompts_get(self, params: dict, request_id: Any) -> dict:
         """
         Handle prompts/get request.
 
@@ -604,7 +599,7 @@ class MCPServer:
             raise Exception(response["error"].get("message", "Unknown prompt error"))
         return {}
 
-    def _handle_resources_list(self, params: Dict, request_id: Any) -> Dict:
+    def _handle_resources_list(self, params: dict, request_id: Any) -> dict:
         """
         Handle resources/list request.
 
@@ -614,13 +609,13 @@ class MCPServer:
 
         return handle_resources_list(request_id)
 
-    def _handle_resources_read(self, params: Dict, request_id: Any) -> Dict:
+    def _handle_resources_read(self, params: dict, request_id: Any) -> dict:
         """Handle resources/read: the content of one skill resource by URI."""
         from lumen_assistant.api.handlers.resources import handle_resources_read
 
         return skills.read_resource(params, lambda p: handle_resources_read(p, request_id))
 
-    def _is_notification(self, data: Dict) -> bool:
+    def _is_notification(self, data: dict) -> bool:
         """Check if request is a notification (no response needed)."""
         method = data.get("method", "")
         return isinstance(method, str) and method.startswith("notifications/")

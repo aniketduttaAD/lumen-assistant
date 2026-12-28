@@ -4,7 +4,7 @@
  * neither surface forks store logic.
  *
  * clientType is load-bearing: the server only offers browser tools to
- * "widget", and a resume that changes it makes AR rebuild the paused agent.
+ * "widget", and a resume that changes it makes Lumen Chat rebuild the paused agent.
  */
 const DEFAULT = Object.freeze({
 	name: "spa",

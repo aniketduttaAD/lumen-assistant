@@ -66,17 +66,17 @@ function statusText({ status, pages }) {
 	align-items: center;
 	gap: 0.5rem;
 	padding: 0.375rem 0.625rem;
-	background: var(--ql-subtle);
-	border: 1px solid var(--ql-border);
+	background: var(--lumen-subtle);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
 	font-size: 0.8125rem;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .file-icon {
 	width: 0.875rem;
 	height: 0.875rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	flex-shrink: 0;
 }
 
@@ -88,18 +88,18 @@ function statusText({ status, pages }) {
 }
 
 .file-size {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	font-size: 0.75rem;
 }
 
 .file-status {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	font-size: 0.75rem;
 }
 
 .file-retry {
 	font-size: 0.75rem;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 }
 
 .file-remove {
@@ -108,13 +108,13 @@ function statusText({ status, pages }) {
 	justify-content: center;
 	width: 1rem;
 	height: 1rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	border-radius: 0.25rem;
 	transition: all 0.15s ease;
 }
 
 .file-remove:hover {
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 	background: rgba(239, 68, 68, 0.1);
 }
 

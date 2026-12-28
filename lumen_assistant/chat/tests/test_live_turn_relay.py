@@ -22,7 +22,7 @@ class TestRelayKeepsTheLiveTurn(BaseAssistantTest):
         super().tearDown()
 
     def _run(self, events, *, restricted=False, publish=None, live_turn_token=None, resume=False):
-        """Drive _relay_ar_stream over ``events`` (a generator may peek at the
+        """Drive _relay_lumen_stream over ``events`` (a generator may peek at the
         snapshot between events). Returns the payloads that reached publish_realtime."""
         # events=None stands for a site that is not registered with a hosted service.
         client = None if events is None else MagicMock()
@@ -54,7 +54,7 @@ class TestRelayKeepsTheLiveTurn(BaseAssistantTest):
                 )
             )
             if resume:
-                relay._relay_ar_interrupt_resume(
+                relay._relay_lumen_interrupt_resume(
                     self.sid,
                     "[]",
                     self.user,
@@ -64,7 +64,7 @@ class TestRelayKeepsTheLiveTurn(BaseAssistantTest):
                     live_turn_token=live_turn_token,
                 )
             else:
-                relay._relay_ar_stream(
+                relay._relay_lumen_stream(
                     self.sid,
                     full_prompt="hi",
                     original_message="hi",
@@ -113,7 +113,7 @@ class TestRelayKeepsTheLiveTurn(BaseAssistantTest):
     def test_the_entry_is_gone_when_the_relay_crashes(self):
         def crash():
             yield {"event": "stream_start", "data": {"message_id": "m-live"}}
-            raise RuntimeError("AR went away")
+            raise RuntimeError("Lumen Chat went away")
 
         with patch("frappe.log_error"):
             self._run(crash())

@@ -15,7 +15,6 @@ accounts. An ended session's files are deleted after the chat retention window, 
 when their personal data is deleted; the session itself stays, with its step log.
 """
 
-from typing import List
 
 import frappe
 from frappe import _
@@ -63,7 +62,7 @@ def purge_user_sessions(doc, method=None) -> None:
     purge(names, _("Its files were deleted with the user's personal data."), cancel=HOLDING_STATUSES)
 
 
-def purge(names: List[str], message: str, cancel=ABANDONED) -> int:
+def purge(names: list[str], message: str, cancel=ABANDONED) -> int:
     """Delete the files attached to each session, through the ORM so their bytes go too, and
     note it on the session; one in a ``cancel`` status is Cancelled, as it can't carry on
     without them. A session with no file left is left alone."""

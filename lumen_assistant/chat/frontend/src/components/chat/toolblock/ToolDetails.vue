@@ -85,26 +85,26 @@ const truncated = computed(() => isTruncated(props.block));
 	align-self: flex-start;
 	gap: 2px;
 	padding: 2px;
-	background: var(--ql-subtle);
-	border-radius: var(--ql-radius-md, 8px);
+	background: var(--lumen-subtle);
+	border-radius: var(--lumen-radius-md, 8px);
 }
 .details-tab {
 	padding: 2px 10px;
 	font-size: 11.5px;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 	background: transparent;
 	border: none;
-	border-radius: var(--ql-radius-sm, 6px);
+	border-radius: var(--lumen-radius-sm, 6px);
 	cursor: pointer;
 }
 .details-tab[aria-pressed="true"] {
 	font-weight: 500;
-	color: var(--ql-text);
-	background: var(--ql-surface);
-	box-shadow: 0 0 0 1px var(--ql-border-hover);
+	color: var(--lumen-text);
+	background: var(--lumen-surface);
+	box-shadow: 0 0 0 1px var(--lumen-border-hover);
 }
 .details-tab:focus-visible {
-	outline: 2px solid var(--ql-accent);
+	outline: 2px solid var(--lumen-accent);
 	outline-offset: 1px;
 }
 .details-raw {
@@ -115,27 +115,27 @@ const truncated = computed(() => isTruncated(props.block));
 }
 .details-plain {
 	font-size: 12px;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 /* CodePreview has no token colours of its own (the chat's hljs-theme.css is scoped to the dark
    code blocks of a reply), so the code in a tool step is coloured here, for its light surface. */
 .tool-details :deep(.hljs-keyword),
 .tool-details :deep(.hljs-literal),
 .tool-details :deep(.hljs-built_in) {
-	color: var(--ql-code-keyword);
+	color: var(--lumen-code-keyword);
 }
 .tool-details :deep(.hljs-string) {
-	color: var(--ql-code-string);
+	color: var(--lumen-code-string);
 }
 .tool-details :deep(.hljs-number) {
-	color: var(--ql-code-number);
+	color: var(--lumen-code-number);
 }
 .tool-details :deep(.hljs-title),
 .tool-details :deep(.hljs-attr) {
-	color: var(--ql-code-title);
+	color: var(--lumen-code-title);
 }
 .tool-details :deep(.hljs-comment) {
 	font-style: italic;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 </style>

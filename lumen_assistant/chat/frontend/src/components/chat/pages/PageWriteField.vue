@@ -48,21 +48,21 @@ defineProps({
 	display: contents;
 }
 .pwf-name {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	overflow-wrap: anywhere;
 }
 .pwf-value {
 	margin: 0;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	overflow-wrap: anywhere;
 	white-space: pre-wrap;
 }
 .pwf-before {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 .pwf-flag {
 	font-weight: 600;
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 }
 .pwf-rows {
 	margin: 0;
@@ -72,6 +72,6 @@ defineProps({
 	margin-right: 10px;
 }
 .pwf-cell-name {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 </style>

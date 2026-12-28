@@ -17,13 +17,13 @@ export const useModelStore = defineStore("models", () => {
 	// localStorage or the server row.
 	const pinned = ref(null);
 	const isPinned = ref(false);
-	const defaultModel = ref(null); // Tenant's default model (from AR)
+	const defaultModel = ref(null); // Tenant's default model (from Lumen Chat)
 	const maxTierRank = ref(999);
 	const isLoading = ref(false);
 	const error = ref(null);
 	const pickerOpen = ref(false);
 
-	// Auto mode configuration from AR
+	// Auto mode configuration from Lumen Chat
 	const autoMode = ref(null); // { enabled, description, model_id, fallback_chain_length }
 
 	// Tier order for consistent display
@@ -61,7 +61,7 @@ export const useModelStore = defineStore("models", () => {
 	// Whether the Thinking toggle can actually be honoured right now. Under
 	// auto, the model isn't picked yet, so it's honoured if ANY reachable
 	// model can do it; with an explicit model, it's that model's own flag.
-	// AR sets `thinking_effective` false-closed (operator flag AND a real
+	// Lumen Chat sets `thinking_effective` false-closed (operator flag AND a real
 	// parameter shape AND enough output-token headroom), so a lit pill here
 	// always means the toggle will do something.
 	const thinkingHonoured = computed(() => {
@@ -75,7 +75,7 @@ export const useModelStore = defineStore("models", () => {
 
 	const ORDER = EFFORT_LEVELS;
 
-	// An AR that predates the selector publishes no reasoning_levels. Then the
+	// An Lumen Chat that predates the selector publishes no reasoning_levels. Then the
 	// composer keeps the old on/off control, and "on" travels as thinking_enabled.
 	const legacyMode = computed(() => !models.value.some((m) => Array.isArray(m.reasoning_levels)));
 
@@ -197,7 +197,7 @@ export const useModelStore = defineStore("models", () => {
 		saveToServer("");
 	}
 
-	// Load available models from AR
+	// Load available models from Lumen Chat
 	async function loadModels() {
 		if (isLoading.value) return;
 

@@ -120,14 +120,14 @@ def _pending_calls_key(user: str, session_id: str | None) -> str:
     """Queue a browser call is parked on.
 
     Per session when the conversation is known, so a second tab cannot drain a
-    call meant for the first; per user otherwise, which is what an AR that does
+    call meant for the first; per user otherwise, which is what an Lumen Chat that does
     not send the session header still expects.
     """
     return f"{PENDING_CALLS_PREFIX}session:{session_id}" if session_id else f"{PENDING_CALLS_PREFIX}{user}"
 
 
 # Which client answers a conversation's browser calls for the rest of its running turn, set when the
-# chat app takes a turn over from the Desk widget (Open Full Assistant). The widget's turn keeps
+# chat app takes a turn over from the Desk widget (Open Lumen Chat). The widget's turn keeps
 # asking for the widget's tools, and the widget is gone; the claim retypes those calls for the chat
 # app. Server-side, so a widget open on the same conversation in another Desk tab cannot race it.
 TURN_CLAIM_PREFIX = "lumen_browser_turn_client:"
@@ -213,7 +213,7 @@ def release_browser_call(session_id: str | None, call_id: str) -> None:
 def _hand_over_widget_calls(session_id: str) -> None:
     """Give every widget call still being waited on to the chat app, or answer it, so none is orphaned.
 
-    Open Full Assistant navigates the Desk tab away, which destroys the widget and any card it showed.
+    Open Lumen Chat navigates the Desk tab away, which destroys the widget and any card it showed.
     A call nobody has taken yet is queued again for the chat app. A call the widget has taken
     (acknowledged) is answered at once: the widget will never answer it, and asking the user a second
     time inside the time already spent would leave them a fraction of the approval budget. A widget
@@ -281,11 +281,11 @@ def send_browser_tool_call(
         call_id: Unique identifier for this call (used to match response)
         tool_name: Name of the browser tool to execute
         params: Parameters to pass to the tool handler
-        session_id: Conversation the call belongs to. Absent (older AR that does
+        session_id: Conversation the call belongs to. Absent (older Lumen Chat that does
             not send the session header) delivery falls back to the user room,
             which every tab of that user receives.
         client_type: The client whose turn asked (widget, spa). The widget and the chat app can
-            hold the same conversation, so each answers only its own. None from an older AR.
+            hold the same conversation, so each answers only its own. None from an older Lumen Chat.
         awaited: Whether the caller waits for the answer. A waited-on call is registered against
             its conversation until release_browser_call, so a hand-over can reach it.
     """

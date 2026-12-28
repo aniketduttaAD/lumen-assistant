@@ -14,8 +14,8 @@ import { api } from "@/api/client";
 import { useUserStore } from "@/stores/userStore";
 import MemoryConsentPrompt from "../MemoryConsentPrompt.vue";
 
-// initialize_spa sets both: memoryEnabled from AR capabilities, userAuthStatus from
-// get_user_auth_status, which carries AR's memory_consent_pending flag.
+// initialize_spa sets both: memoryEnabled from Lumen Chat capabilities, userAuthStatus from
+// get_user_auth_status, which carries Lumen Chat's memory_consent_pending flag.
 function mountWith({ memory = true, pending = true } = {}) {
 	const store = useUserStore();
 	store.memoryEnabled = memory;
@@ -33,7 +33,7 @@ describe("MemoryConsentPrompt", () => {
 		api.privacy.confirmMemoryConsent.mockReset();
 	});
 
-	it("asks only when AR reports consent pending and memory exists", () => {
+	it("asks only when Lumen Chat reports consent pending and memory exists", () => {
 		expect(mountWith().wrapper.find("[role=dialog]").exists()).toBe(true);
 		expect(mountWith({ pending: false }).wrapper.find("[role=dialog]").exists()).toBe(false);
 		expect(mountWith({ memory: false }).wrapper.find("[role=dialog]").exists()).toBe(false);
@@ -63,7 +63,7 @@ describe("MemoryConsentPrompt", () => {
 	});
 
 	it("stays open with an error when saving fails", async () => {
-		api.privacy.confirmMemoryConsent.mockRejectedValue(new Error("AR down"));
+		api.privacy.confirmMemoryConsent.mockRejectedValue(new Error("Lumen Chat down"));
 		const { wrapper, store } = mountWith();
 
 		await button(wrapper, "Keep memory on").trigger("click");

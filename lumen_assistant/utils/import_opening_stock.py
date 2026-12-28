@@ -21,7 +21,7 @@ import re
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
 from types import SimpleNamespace
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 import erpnext
 import frappe
@@ -48,7 +48,7 @@ class OpeningStockProblem(Exception):
     """Opening stock can't be set up, checked or created. The message is shown to the user."""
 
 
-def settings(session) -> Dict[str, Any]:
+def settings(session) -> dict[str, Any]:
     options = frappe.parse_json(session.template_options or "{}") or {}
     return dict(options.get("opening_stock") or {})
 
@@ -57,7 +57,7 @@ def is_opening_stock(session) -> bool:
     return bool(settings(session))
 
 
-def setup_problem(company: str, posting_date: str, difference_account: Optional[str]) -> Optional[str]:
+def setup_problem(company: str, posting_date: str, difference_account: str | None) -> str | None:
     """Why opening stock can't be set up with these values, or None."""
     if not frappe.has_permission(TARGET, "create") or not frappe.has_permission(TARGET, "submit"):
         return _(
@@ -96,7 +96,7 @@ def setup_problem(company: str, posting_date: str, difference_account: Optional[
     return None
 
 
-def default_difference_account(company: str) -> Optional[str]:
+def default_difference_account(company: str) -> str | None:
     return frappe.db.get_value("Account", {"company": company, "account_type": "Temporary", "is_group": 0})
 
 
@@ -104,10 +104,10 @@ def setup(
     session,
     company: str,
     posting_date: str,
-    columns: Dict[str, str],
-    posting_time: Optional[str] = None,
-    difference_account: Optional[str] = None,
-) -> Dict[str, Any]:
+    columns: dict[str, str],
+    posting_time: str | None = None,
+    difference_account: str | None = None,
+) -> dict[str, Any]:
     """Store the company, cut-off, account and columns on the session, which becomes Mapped.
     Raises OpeningStockProblem, listing every wrong column at once."""
     if session.status not in ("File Read", "Mapped", "Dry Run Failed", "Ready to Import"):
@@ -188,7 +188,7 @@ TOTALS = re.compile(r"^\s*(grand\s*|sub\s*-?\s*)?totals?\s*:?\s*$", re.IGNORECAS
 @dataclass
 class Line:
     row: int
-    cells: Dict[str, str] = dataclass_field(default_factory=dict)
+    cells: dict[str, str] = dataclass_field(default_factory=dict)
 
 
 class Typed(str):
@@ -200,7 +200,7 @@ class Typed(str):
 PRESET_FILE = "preset_file"  # template_options: the CSV a preset wrote for the session (start_import_session)
 
 
-def shown_mapping(mapping: Dict[str, str], extra: Dict[str, int]) -> Dict[str, str]:
+def shown_mapping(mapping: dict[str, str], extra: dict[str, int]) -> dict[str, str]:
     """The column map as the reply shows it. A column the engine reads itself (an invoice number,
     a batch) is stored as Don't Import, Data Import's word for a column it doesn't take: shown
     so, the model told the user the column wasn't imported. It is shown by its field."""
@@ -216,7 +216,7 @@ def typed_file(session, file_doc) -> bool:
     return options.get(PRESET_FILE) != file_doc.name
 
 
-def cell_texts(file_doc, row: List[str], positions: Dict[int, str], typed: bool) -> Dict[str, str]:
+def cell_texts(file_doc, row: list[str], positions: dict[int, str], typed: bool) -> dict[str, str]:
     """Field -> the row's text in its column, marked Typed when ``typed`` (see typed_file)."""
     cells = {f: cstr(row[p]).strip() if p < len(row) else "" for p, f in positions.items()}
     return {f: Typed(v) if typed else v for f, v in cells.items()}
@@ -241,7 +241,7 @@ def _grouped(text: str, group: str) -> bool:
     )
 
 
-def number(text) -> Optional[float]:
+def number(text) -> float | None:
     """A number as accountants write it: '1,250.50', '1.250,50', '(12)' for -12. None when blank.
 
     With both separators, the last one holds the decimals. With commas only, one comma is the
@@ -282,13 +282,13 @@ def number(text) -> Optional[float]:
     return -value if negative else value
 
 
-def is_totals_row(cells: Dict[str, str]) -> bool:
+def is_totals_row(cells: dict[str, str]) -> bool:
     item = cstr(cells.get("item_code")).strip()
     has_number = any(cstr(cells.get(f)).strip() for f in ("qty", "valuation_rate", "amount"))
     return has_number and (not item or bool(TOTALS.match(item)))
 
 
-def read_lines(session) -> List[Line]:
+def read_lines(session) -> list[Line]:
     """Every non-blank row of the session's sheet, as field → text, with value maps applied."""
     from lumen_assistant.utils.import_dry_run import column_to_field_map
     from lumen_assistant.utils.import_fixes import apply_value_maps
@@ -368,7 +368,7 @@ class Ready:
     serial_no: str = ""
     expiry_date: str = ""
     after_file: str = ""  # in a migration plan: the earlier file that brings its item
-    file_value: Optional[float] = None  # the file's own value, before the rate was rounded (#34435)
+    file_value: float | None = None  # the file's own value, before the rate was rounded (#34435)
 
 
 def check_can_run(session) -> None:
@@ -395,15 +395,15 @@ class _StockChecker:
 
         self.doctype = TARGET
         self.key_df = None
-        self.groups: Dict[tuple, Dict[str, Any]] = {}
-        self.rows: List[Dict[str, Any]] = []
+        self.groups: dict[tuple, dict[str, Any]] = {}
+        self.rows: list[dict[str, Any]] = []
         self._group_of = dry_run._Checker._group
         self._id_of = dry_run._Checker._group_id
 
     def _group_id(self, key):
         return self._id_of(self, key)
 
-    def fail(self, row: int, key: tuple, info: Dict[str, Any]) -> None:
+    def fail(self, row: int, key: tuple, info: dict[str, Any]) -> None:
         payload = SimpleNamespace(rows=[SimpleNamespace(row_number=row)])
         group_id = self._group_of(self, key, info, payload)
         self.rows.append({"row": row, "status": "failed", "groups": [group_id]})
@@ -438,7 +438,7 @@ def _warehouse(name: str, company: str):
     return matches[0] if len(matches) == 1 else None
 
 
-def _conversion(item_code: str, uom: str) -> Optional[float]:
+def _conversion(item_code: str, uom: str) -> float | None:
     return frappe.db.get_value(
         "UOM Conversion Detail", {"parent": item_code, "uom": uom}, "conversion_factor"
     )
@@ -464,7 +464,7 @@ IMPORTED = object()  # a line whose item and warehouse an earlier document of th
 
 
 def _line_problem(
-    line: Line, stock: Dict[str, Any], allowed_zero: set, imported: set = frozenset(), coming=None
+    line: Line, stock: dict[str, Any], allowed_zero: set, imported: set = frozenset(), coming=None
 ):
     """The line's problem as (key, info), the Ready line, or IMPORTED. ``coming``: in a migration
     plan, the records its earlier files bring (import_plan.planned_names)."""
@@ -639,7 +639,7 @@ def _allowed_zero(session) -> set:
     return set(rules.get("zero_rate_items") or [])
 
 
-def _check_lines(session, checker: _StockChecker, lines: Optional[List[Line]] = None) -> List[Ready]:
+def _check_lines(session, checker: _StockChecker, lines: list[Line] | None = None) -> list[Ready]:
     from lumen_assistant.utils import import_dry_run as dry_run
     from lumen_assistant.utils import import_plan
 
@@ -690,10 +690,10 @@ def rounding_allowed(precision: int) -> float:
     return flt(min(ROUNDING_UNITS * 10**-precision, 1), precision)
 
 
-def _totals(ready: List[Ready]) -> Dict[str, Any]:
+def _totals(ready: list[Ready]) -> dict[str, Any]:
     """Per warehouse: the quantity and the value ERPNext will post, and the file's own value
     (``file_value``), which the report compares the ledger with."""
-    warehouses: Dict[str, Dict[str, Any]] = {}
+    warehouses: dict[str, dict[str, Any]] = {}
     for line in ready:
         entry = warehouses.setdefault(line.warehouse, {"qty": 0, "value": 0, "file_value": 0, "rows": 0})
         entry["qty"] += line.qty
@@ -711,7 +711,7 @@ def _totals(ready: List[Ready]) -> Dict[str, Any]:
     }
 
 
-def run(session_name: str, commit_progress: bool = False) -> Dict[str, Any]:
+def run(session_name: str, commit_progress: bool = False) -> dict[str, Any]:
     """The dry run of an opening-stock session: every row checked, ERPNext's own validation of
     the ready rows, the result stored the dry run's way, with the totals."""
     from lumen_assistant.utils import import_dry_run as dry_run
@@ -739,7 +739,7 @@ def run(session_name: str, commit_progress: bool = False) -> Dict[str, Any]:
     return summary
 
 
-def ready_lines(session) -> List[Ready]:
+def ready_lines(session) -> list[Ready]:
     """The lines that pass the row checks now."""
     return _check_lines(session, _StockChecker())
 
@@ -747,12 +747,12 @@ def ready_lines(session) -> List[Ready]:
 SAVEPOINT = "lumen_opening_stock_check"
 
 
-def chunks(lines: List[Ready]) -> List[List[Ready]]:
+def chunks(lines: list[Ready]) -> list[list[Ready]]:
     """``lines`` in documents of about CHUNK_ROWS rows. An item and warehouse are never split
     across documents, so what a document holds can be told from its item and warehouse alone."""
     lines = sorted(lines, key=lambda line: (line.item_code, line.warehouse, line.row))
-    out: List[List[Ready]] = []
-    current: List[Ready] = []
+    out: list[list[Ready]] = []
+    current: list[Ready] = []
     for line in lines:
         same_pair = bool(current) and (current[-1].item_code, current[-1].warehouse) == (
             line.item_code,
@@ -767,7 +767,7 @@ def chunks(lines: List[Ready]) -> List[List[Ready]]:
     return out
 
 
-def build_document(stock: Dict[str, Any], lines: List[Ready]):
+def build_document(stock: dict[str, Any], lines: list[Ready]):
     """An unsaved Opening Stock Stock Reconciliation of ``lines``."""
     # A row that names a batch or serial asks ERPNext to make its bundle from those fields. It
     # does so whatever Stock Settings says, which is off on a fresh v16 site (#34428).
@@ -798,7 +798,7 @@ def build_document(stock: Dict[str, Any], lines: List[Ready]):
     )
 
 
-def _ensure_batches(lines: List[Ready]) -> List[str]:
+def _ensure_batches(lines: list[Ready]) -> list[str]:
     """Create the batches the file names that don't exist yet. Returns their names."""
     made = []
     for line in lines:
@@ -818,7 +818,7 @@ def _ensure_batches(lines: List[Ready]) -> List[str]:
 ISOLATE_LIMIT = 20  # rows a chunk's check singles out before it fails the rest together
 
 
-def _draft_error(stock: Dict[str, Any], lines: List[Ready]) -> Optional[Exception]:
+def _draft_error(stock: dict[str, Any], lines: list[Ready]) -> Exception | None:
     """None when ERPNext accepts ``lines`` as an Opening Stock, inserted and submitted, else why
     not: some refusals come only on submit (#34435). Rolled back."""
     from lumen_assistant.utils import import_dry_run as dry_run
@@ -845,7 +845,7 @@ def _draft_error(stock: Dict[str, Any], lines: List[Ready]) -> Optional[Exceptio
             frappe.local.future_sle = {}
 
 
-def _erpnext_check(session, ready: List[Ready], checker: _StockChecker) -> List[Ready]:
+def _erpnext_check(session, ready: list[Ready], checker: _StockChecker) -> list[Ready]:
     """Insert and submit each chunk inside a savepoint, rolled back: ERPNext's own validation.
     When it refuses a chunk and names a row ("Row #3"), that row fails alone, under its place in
     the sheet, and the rest are tried again. Otherwise the whole chunk fails together."""
@@ -885,7 +885,7 @@ def _erpnext_check(session, ready: List[Ready], checker: _StockChecker) -> List[
 CREATE_SAVEPOINT = "lumen_opening_stock_create"
 
 
-def documents(session) -> List[str]:
+def documents(session) -> list[str]:
     return [r.record_name for r in session.created_records if r.record_doctype == TARGET]
 
 
@@ -896,7 +896,7 @@ STALL_SECONDS = 2 * 60 * 60
 ACTION_FAILED = "Action Failed"  # the comment Frappe adds when a queued submit fails
 
 
-def submitted_documents(session) -> List[str]:
+def submitted_documents(session) -> list[str]:
     names = documents(session)
     submitted = set(
         frappe.get_all(TARGET, filters={"name": ["in", names or [""]], "docstatus": 1}, pluck="name")
@@ -904,7 +904,7 @@ def submitted_documents(session) -> List[str]:
     return [n for n in names if n in submitted]
 
 
-def _drafts(session) -> List[Any]:
+def _drafts(session) -> list[Any]:
     names = documents(session)
     return frappe.get_all(
         TARGET, filters={"name": ["in", names or [""]], "docstatus": 0}, fields=["name", "modified"]
@@ -935,7 +935,7 @@ def _submit_failed(name: str, since) -> bool:
     )
 
 
-def stalled(session) -> List[str]:
+def stalled(session) -> list[str]:
     """Drafts of this session that ERPNext's background submit never finished: it said it
     failed, or the draft is out of the queue and has stayed a draft longer than the job may run."""
     now, out = frappe.utils.now_datetime(), []
@@ -949,7 +949,7 @@ def stalled(session) -> List[str]:
     return out
 
 
-def pending(session) -> List[str]:
+def pending(session) -> list[str]:
     """The session's Stock Reconciliations ERPNext is still submitting in the background."""
     late = set(stalled(session))
     return [d.name for d in _drafts(session) if d.name not in late]
@@ -1039,7 +1039,7 @@ def _delete_stalled(session) -> None:
 JOB = "lumen_opening_stock::{0}"
 
 
-def create(session) -> List[str]:
+def create(session) -> list[str]:
     """Create and submit the opening stock, a chunk at a time, each all or nothing: one chunk in
     this request, more in a background job, so a large sheet never runs into the request's time
     limit. Chunks made by an earlier call are skipped, so calling again never duplicates. Returns
@@ -1136,7 +1136,7 @@ def create_job(session_name: str, user: str) -> None:
         frappe.db.commit()  # nosemgrep: frappe-manual-commit — a background job commits its own work
 
 
-def _create_chunks(session, lines: List[Ready], commit: bool) -> List[str]:
+def _create_chunks(session, lines: list[Ready], commit: bool) -> list[str]:
     stock, made = settings(session), []
     for chunk in chunks(lines):
         # What the insert or submit queued for the commit goes with a refused document.
@@ -1217,7 +1217,7 @@ def _job_running(session) -> bool:
         return True  # the queue can't be asked (Redis down, say): don't call the job stopped
 
 
-def ledger_by_warehouse(submitted: List[str]) -> Dict[str, Any]:
+def ledger_by_warehouse(submitted: list[str]) -> dict[str, Any]:
     """Quantity and value per warehouse that the Stock Reconciliations ``submitted`` posted.
 
     A Stock Reconciliation's ledger entry keeps its balance in qty_after_transaction (its
@@ -1227,7 +1227,7 @@ def ledger_by_warehouse(submitted: List[str]) -> Dict[str, Any]:
     SQL functions in get_all's fields."""
     from frappe.query_builder.functions import Max, Sum
 
-    ledger: Dict[str, Any] = {}
+    ledger: dict[str, Any] = {}
     if not submitted:
         return ledger
     sle = frappe.qb.DocType("Stock Ledger Entry")
@@ -1249,7 +1249,7 @@ def ledger_by_warehouse(submitted: List[str]) -> Dict[str, Any]:
     return ledger
 
 
-def report(session) -> Dict[str, Any]:
+def report(session) -> dict[str, Any]:
     """Quantity and value per warehouse from the Stock Ledger, next to the file's totals."""
     names, stock = documents(session), settings(session)
     building = _building(session)
@@ -1358,7 +1358,7 @@ def report(session) -> Dict[str, Any]:
 # -- every row, for the sign-off report (reads only) -------------------------------------------
 
 
-def _row_value(cells: Dict[str, str]):
+def _row_value(cells: dict[str, str]):
     """The row's quantity and value as the file writes them (the value is its amount, else
     quantity times rate), and whether a number in it can't be read."""
     try:
@@ -1370,14 +1370,14 @@ def _row_value(cells: Dict[str, str]):
     return qty, amount, False
 
 
-def _last_import_failure(session) -> Optional[str]:
+def _last_import_failure(session) -> str | None:
     if session.status not in ("Partially Completed", "Failed"):
         return None
     steps = [step for step in session.steps if step.step == "Import"]
     return steps[-1].message if steps and steps[-1].outcome == "Failed" else None
 
 
-def outcomes(session) -> List[Dict[str, Any]]:
+def outcomes(session) -> list[dict[str, Any]]:
     """Every row of the file and where it stands now: imported (in a submitted document of the
     session), left out, failed (the check or ERPNext refused it, with why) or not imported yet,
     with its quantity and value as the file writes them. Writes nothing."""
@@ -1420,7 +1420,7 @@ def outcomes(session) -> List[Dict[str, Any]]:
     return out
 
 
-def summary(session) -> Dict[str, Any]:
+def summary(session) -> dict[str, Any]:
     """The sign-off report's view of this session: its rows, quantities and values per status, and
     the Stock Ledger's value against the file's for the rows imported. Writes nothing."""
     from lumen_assistant.utils.import_signoff import tally

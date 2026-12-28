@@ -5,12 +5,12 @@ import App from "./App.vue";
 import { reloadOnStaleChunk } from "./utils/staleChunks";
 import { registerServiceWorker } from "./utils/serviceWorker";
 
-// Quiet Ledger styles — single token system.
+// Lumen styles — single token system.
 // Order matters: fonts (@font-face) → tailwind (base/components/utilities) →
-// quiet-ledger (tokens, set on :root).
+// lumen-tokens (tokens, set on :root).
 import "./styles/fonts.css";
 import "./styles/tailwind.css";
-import "./styles/quiet-ledger.css";
+import "./styles/lumen-tokens.css";
 
 reloadOnStaleChunk();
 registerServiceWorker();

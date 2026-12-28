@@ -127,7 +127,7 @@ function returnToDesk() {
 .navigation-sidebar {
 	display: flex;
 	flex-shrink: 0;
-	background-color: var(--ql-surface);
+	background-color: var(--lumen-surface);
 	/* Fills .app-layout, which is already shorter than the viewport whenever a
 	   notification banner is showing. A viewport height here would overflow it
 	   and the route root's overflow:hidden would clip the user menu. */

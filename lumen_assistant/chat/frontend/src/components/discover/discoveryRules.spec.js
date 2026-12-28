@@ -48,13 +48,13 @@ describe("availablePowers and progressOf", () => {
 		},
 	};
 
-	it("keeps AR's order, drops unknown ids (including the retired Knowledge and Agents) and duplicates", () => {
+	it("keeps Lumen Chat's order, drops unknown ids (including the retired Knowledge and Agents) and duplicates", () => {
 		const powers = availablePowers(caps);
 		expect(powers.map((p) => p.id)).toEqual(["setup", "ask", "templates"]);
 		expect(powers[2].tryRoute).toBe("/chat");
 	});
 
-	it("nothing when AR sends no discovery block or switches progress off", () => {
+	it("nothing when Lumen Chat sends no discovery block or switches progress off", () => {
 		expect(availablePowers({})).toEqual([]);
 		expect(availablePowers({ discovery: { ...caps.discovery, progress_enabled: false } })).toEqual([]);
 	});
@@ -78,13 +78,13 @@ describe("powerColor and ringSegments", () => {
 
 	it("gives each power its own colour, going round after six", () => {
 		expect(powers.map((_, i) => powerColor(i))).toEqual([
-			"var(--ql-power-1)",
-			"var(--ql-power-2)",
-			"var(--ql-power-3)",
-			"var(--ql-power-4)",
-			"var(--ql-power-5)",
-			"var(--ql-power-6)",
-			"var(--ql-power-1)",
+			"var(--lumen-power-1)",
+			"var(--lumen-power-2)",
+			"var(--lumen-power-3)",
+			"var(--lumen-power-4)",
+			"var(--lumen-power-5)",
+			"var(--lumen-power-6)",
+			"var(--lumen-power-1)",
 		]);
 	});
 
@@ -96,8 +96,8 @@ describe("powerColor and ringSegments", () => {
 			["templates", false],
 			["pages", true],
 		]);
-		expect(segs[0]).toMatchObject({ dasharray: "26 94", dashoffset: -2, color: "var(--ql-power-1)" });
-		expect(segs[3]).toMatchObject({ dashoffset: -92, color: "var(--ql-power-4)" });
+		expect(segs[0]).toMatchObject({ dasharray: "26 94", dashoffset: -2, color: "var(--lumen-power-1)" });
+		expect(segs[3]).toMatchObject({ dashoffset: -92, color: "var(--lumen-power-4)" });
 	});
 
 	it("draws nothing for an empty list", () => {

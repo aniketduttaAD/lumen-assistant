@@ -34,19 +34,19 @@ defineProps({
 }
 .hh-greeting {
 	margin: 0;
-	font-family: var(--ql-font-display);
+	font-family: var(--lumen-font-display);
 	font-size: 36px;
 	font-weight: 500;
 	line-height: 1.15;
 	letter-spacing: -0.02em;
 	text-wrap: balance;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 .hh-sub {
 	margin: 0;
 	font-size: 15px;
 	line-height: 1.4;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 @media (max-width: 719px) {
 	.hh-greeting { font-size: 28px; }

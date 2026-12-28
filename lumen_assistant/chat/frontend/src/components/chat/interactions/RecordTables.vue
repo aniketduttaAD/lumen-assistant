@@ -103,17 +103,17 @@ const isEmptyList = (value) => Array.isArray(value) && value.length === 0;
 <style scoped>
 .cell-was {
 	display: block;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	text-decoration: line-through;
 }
 .table-kept {
 	display: block;
 	font-size: 12px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 .table-replaced {
 	display: block;
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 	font-weight: 600;
 }
 
@@ -131,7 +131,7 @@ const isEmptyList = (value) => Array.isArray(value) && value.length === 0;
 }
 
 .records-heading {
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	font-weight: 600;
 }
 
@@ -141,23 +141,23 @@ const isEmptyList = (value) => Array.isArray(value) && value.length === 0;
 	border: none;
 	padding: 0;
 	font-size: 11.5px;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	cursor: pointer;
 }
 
 .records-toggle:hover {
-	color: var(--ql-accent-hover);
+	color: var(--lumen-accent-hover);
 }
 
 .records-scroll {
 	overflow: auto;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 8px;
 	margin-bottom: 6px;
 }
 
 .records-scroll:focus-visible {
-	outline: 2px solid var(--ql-accent);
+	outline: 2px solid var(--lumen-accent);
 	outline-offset: 1px;
 }
 
@@ -168,14 +168,14 @@ const isEmptyList = (value) => Array.isArray(value) && value.length === 0;
 }
 
 .records-table + .records-table {
-	border-top: 1px solid var(--ql-border);
+	border-top: 1px solid var(--lumen-border);
 }
 
 .records-table caption {
 	caption-side: top;
 	text-align: left;
 	padding: 6px 8px 2px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	font-weight: 600;
 }
 
@@ -184,19 +184,19 @@ const isEmptyList = (value) => Array.isArray(value) && value.length === 0;
 	padding: 4px 8px;
 	text-align: left;
 	vertical-align: top;
-	border-bottom: 1px solid var(--ql-border);
+	border-bottom: 1px solid var(--lumen-border);
 	white-space: nowrap;
 }
 
 .records-table td {
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .records-table th {
 	position: sticky;
 	top: 0;
-	background: var(--ql-surface);
-	color: var(--ql-text-muted);
+	background: var(--lumen-surface);
+	color: var(--lumen-text-muted);
 	font-weight: 500;
 }
 

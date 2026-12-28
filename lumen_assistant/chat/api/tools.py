@@ -7,17 +7,17 @@ Tool Permissions API — list tools and manage per-user approval preferences.
 
 Bridges the Lumen settings UI to:
 - Lumen's local tool registry (for the tool catalog shown in the UI)
-- AR's AR Tool Trust DocType (for Block / Ask / Always Allow preferences)
+- Lumen Chat's Lumen Chat Tool Trust DocType (for Block / Ask / Always Allow preferences)
 
 Each Lumen session corresponds to a user on the local Frappe site, so
-``frappe.session.user`` is the correct ``user_id`` to pass through to AR.
+``frappe.session.user`` is the correct ``user_id`` to pass through to Lumen Chat.
 """
 
 import frappe
 from frappe import _
 
 # Tools that trigger HITL approval by default when no preference is set.
-# Kept in sync with DEFAULT_APPROVAL_TOOLS in AR's approval_hook.py — the UI
+# Kept in sync with DEFAULT_APPROVAL_TOOLS in Lumen Chat's approval_hook.py — the UI
 # surfaces this as a "requires approval by default" hint.
 _DEFAULT_APPROVAL_TOOLS = frozenset(
     {
@@ -34,7 +34,7 @@ def _tool_to_ui_dict(tool_meta: dict, read_only: bool = False) -> dict:
 
     ``read_only`` mirrors the tool's MCP ``readOnlyHint`` (resolved from the
     same Lumen category source the MCP endpoint uses). The UI defaults read-only
-    tools to "always allow" and write tools to "ask" — matching what AR's
+    tools to "always allow" and write tools to "ask" — matching what Lumen Chat's
     approval hook actually does at runtime, so the displayed default is truthful.
     """
     name = tool_meta.get("name", "")
@@ -52,7 +52,7 @@ def _resolve_read_only_map(tool_names: list, registry) -> dict:
     """Map each tool name to whether it is read-only (MCP readOnlyHint == true).
 
     Reuses the MCP endpoint's category resolver and annotation mapping so the
-    settings UI and the tools/list annotation AR keys on stay in lockstep.
+    settings UI and the tools/list annotation Lumen Chat keys on stay in lockstep.
     Any failure degrades a tool to NOT read-only (safe default: it will "ask").
     """
     try:

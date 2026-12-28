@@ -12,20 +12,24 @@
 		<!-- The promise — your data never touches our servers -->
 		<div class="rows" aria-hidden="true">
 			<div class="row">
-				<span class="tick">✓</span>
+				<span class="tick"><VectorIcon name="check" :size="11" /></span>
 				<span>Conversations stay on your machine</span>
 			</div>
 			<div class="row">
-				<span class="tick">✓</span>
+				<span class="tick"><VectorIcon name="check" :size="11" /></span>
 				<span>Never retained on our servers</span>
 			</div>
 			<div class="row">
-				<span class="tick">✓</span>
+				<span class="tick"><VectorIcon name="check" :size="11" /></span>
 				<span>Zero-retention by design</span>
 			</div>
 		</div>
 	</div>
 </template>
+
+<script setup>
+import VectorIcon from "@/components/common/VectorIcon.vue";
+</script>
 
 <style scoped>
 .mockup {
@@ -41,12 +45,12 @@
 	width: 64px;
 	height: 64px;
 	border-radius: 50%;
-	background: var(--ql-accent-soft);
-	color: var(--ql-accent);
+	background: var(--lumen-accent-soft);
+	color: var(--lumen-accent);
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	box-shadow: 0 0 24px var(--ql-accent-soft);
+	box-shadow: 0 0 24px var(--lumen-accent-soft);
 	flex-shrink: 0;
 }
 .shield svg { width: 34px; height: 34px; }
@@ -63,10 +67,10 @@
 	gap: 10px;
 	padding: 9px 14px;
 	border-radius: 10px;
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	font-size: 13px;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 .tick {
 	display: flex;
@@ -75,10 +79,8 @@
 	width: 18px;
 	height: 18px;
 	border-radius: 50%;
-	background: var(--ql-accent);
+	background: var(--lumen-accent);
 	color: #ffffff;
-	font-size: 11px;
-	font-weight: 700;
 	flex-shrink: 0;
 }
 </style>

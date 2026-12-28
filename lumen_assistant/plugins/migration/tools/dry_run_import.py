@@ -18,7 +18,7 @@ every open question of the plan in one list, with the user's answers applied in 
 nothing is left, the plan is Ready to Run.
 """
 
-from typing import Any, Dict, List
+from typing import Any
 
 import frappe
 from frappe import _
@@ -176,7 +176,7 @@ class DryRunImport(BaseTool):
                     "type": "object",
                     "description": (
                         "With session: check the client's chart of accounts in it instead of the rows "
-                        "(get_skill('import-chart-of-accounts-usage')). Writes nothing. Keys: company "
+                        "(load_skill('import-chart-of-accounts-usage')). Writes nothing. Keys: company "
                         "(for the modes it allows and which accounts match; default: the site's only "
                         "company, so ask only on a site of several), classifications ({account "
                         "name: {root_type, account_type}}, the user's answers for the accounts that "
@@ -258,7 +258,7 @@ class DryRunImport(BaseTool):
             "required": [],  # session or plan: execute says which is missing
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         session_name = arguments.get("session")
         plan_name = arguments.get("plan")
         if bool(session_name) == bool(plan_name):
@@ -414,7 +414,7 @@ class DryRunImport(BaseTool):
             result["notice"] = notice
         return result
 
-    def _check_plan(self, plan_name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def _check_plan(self, plan_name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         """Every open question of the migration plan, its files checked again first, or the user's
         answers applied to them."""
         given = [
@@ -467,7 +467,7 @@ class DryRunImport(BaseTool):
         return {"success": True, **result}
 
     @staticmethod
-    def _plan_report(plan) -> Dict[str, Any]:
+    def _plan_report(plan) -> dict[str, Any]:
         """Where a running or ended plan stands (#34415, QA #7). The way to follow a run: this tool
         asks no approval, while run_migration_plan, called again only to report, puts a new
         Approve/Reject card under every check."""
@@ -487,7 +487,7 @@ class DryRunImport(BaseTool):
         }
 
     @staticmethod
-    def _running(session, applied=None, notice=None) -> Dict[str, Any]:
+    def _running(session, applied=None, notice=None) -> dict[str, Any]:
         progress = frappe.parse_json(session.progress or "{}") or {}
         result = {
             "success": True,
@@ -523,7 +523,7 @@ def _same_content(file_a: str, file_b: str) -> bool:
     return bool(hashes[0]) and hashes[0] == hashes[1]
 
 
-def _failed(error: str, applied: List[Any], **extra) -> Dict[str, Any]:
+def _failed(error: str, applied: list[Any], **extra) -> dict[str, Any]:
     """A refusal. Answers apply_answers already applied stay applied (it releases its savepoint),
     so the reply says so, not that nothing changed (#34438)."""
     reply = {"success": False, "error": error, **extra}
@@ -539,7 +539,7 @@ def _failed(error: str, applied: List[Any], **extra) -> Dict[str, Any]:
     return reply
 
 
-def _next(result: Dict[str, Any], answered: bool) -> str:
+def _next(result: dict[str, Any], answered: bool) -> str:
     """What to do with the result: Lumen otherwise asks again what the one card already asked."""
     if result.get("ready") and answered:
         return (

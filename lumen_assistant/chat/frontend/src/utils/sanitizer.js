@@ -11,6 +11,7 @@
  */
 
 import DOMPurify from "dompurify";
+import { vectorIconHtml } from "./vectorIcons.js";
 
 const LOADING_ATTRS = ["src", "srcset", "poster", "background", "data", "action", "formaction"];
 const CSS_FETCH = /url\s*\(|image-set\s*\(|@import|\\/i;
@@ -49,7 +50,8 @@ function linkFor(img) {
 	link.setAttribute("rel", "noopener noreferrer nofollow");
 	link.setAttribute("class", "md-remote-image");
 	const alt = img.getAttribute("alt");
-	link.textContent = `🖼 ${alt ? `${alt} — ` : ""}image on ${host || "another site"} (open)`;
+	link.innerHTML = vectorIconHtml("image", { size: 14 });
+	link.append(` ${alt ? `${alt} — ` : ""}image on ${host || "another site"} (open)`);
 	return link;
 }
 

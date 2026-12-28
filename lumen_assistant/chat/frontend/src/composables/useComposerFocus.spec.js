@@ -82,26 +82,26 @@ describe("phone layout while the composer has focus", () => {
 
 	it("hides the header", () => {
 		expect(phoneRules(read("../components/layout/TopBar.vue"))).toMatch(
-			/:global\(html\.ql-composer-focused \.top-bar\)\s*\{\s*display:\s*none/
+			/:global\(html\.lumen-composer-focused \.top-bar\)\s*\{\s*display:\s*none/
 		);
 	});
 
 	it("drops the home-indicator inset the keyboard covers", () => {
 		expect(phoneRules(read("../App.vue"))).toMatch(
-			/:global\(html\.ql-composer-focused \.app-root\)\s*\{\s*padding-bottom:\s*0/
+			/:global\(html\.lumen-composer-focused \.app-root\)\s*\{\s*padding-bottom:\s*0/
 		);
 	});
 
 	it("trims the composer and caps a long draft", () => {
 		const rules = phoneRules(read("../components/chat/InputArea.vue"));
-		expect(rules).toMatch(/:global\(html\.ql-composer-focused \.input-area-container\)/);
-		expect(rules).toMatch(/:global\(html\.ql-composer-focused \.input-textarea\)\s*\{\s*max-height/);
+		expect(rules).toMatch(/:global\(html\.lumen-composer-focused \.input-area-container\)/);
+		expect(rules).toMatch(/:global\(html\.lumen-composer-focused \.input-textarea\)\s*\{\s*max-height/);
 	});
 
 	// `:global(.a) .b` compiles to `.a` alone in Vue's scoped CSS, which would hide the page.
 	it("never scopes the class with the partial :global() form", () => {
 		for (const file of ["../components/layout/TopBar.vue", "../App.vue", "../components/chat/InputArea.vue"]) {
-			expect(read(file)).not.toMatch(/:global\(html\.ql-composer-focused\)\s/);
+			expect(read(file)).not.toMatch(/:global\(html\.lumen-composer-focused\)\s/);
 		}
 	});
 

@@ -1,4 +1,4 @@
-<!-- Callers: richBlocks/registry.js table entry, rendered by MessageBlockRenderer. Schema: columns[{key,label,type}] rows[]. No existing typed table block. User instruction: Implement the plan as specified. -->
+<!-- Callers: richBlocks/registry.js table entry, rendered by MessageBlockRenderer. Schema: columns[{key,label,type}] rows[]. No existing typed table block.  -->
 <template>
 	<div class="typed-table-wrap">
 		<table class="typed-table">
@@ -120,7 +120,7 @@ const handleKeyDown = (event, row) => {
 }
 .typed-table th,
 .typed-table td {
-	border-bottom: 1px solid var(--ql-border, #e5e7eb);
+	border-bottom: 1px solid var(--lumen-border, #e5e7eb);
 	padding: 6px 8px;
 	text-align: left;
 }

@@ -128,8 +128,8 @@ function onKeydown(e) {
 	max-height: calc(100vh - 32px);
 	overflow: hidden;
 	border-radius: 20px;
-	background: var(--ql-surface);
-	color: var(--ql-text);
+	background: var(--lumen-surface);
+	color: var(--lumen-text);
 	box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
 }
 .spot-card:focus { outline: none; }
@@ -148,33 +148,33 @@ function onKeydown(e) {
 	align-self: flex-start;
 	padding: 4px 10px;
 	border-radius: 999px;
-	background: var(--ql-accent-soft);
-	color: var(--ql-accent);
+	background: var(--lumen-accent-soft);
+	color: var(--lumen-accent);
 	font-size: 12px;
 	font-weight: 600;
 }
 .spot-title {
 	margin: 0;
-	font-family: var(--ql-font-display, inherit);
+	font-family: var(--lumen-font-display, inherit);
 	font-size: 32px;
 	line-height: 1.15;
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 .spot-body {
 	font-size: 16px;
 	line-height: 1.5;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 .spot-body :deep(p) { margin: 0 0 8px; }
 .spot-body :deep(p:last-child) { margin-bottom: 0; }
-.spot-body :deep(a) { color: var(--ql-accent); }
-.spot-body :deep(strong) { color: var(--ql-text); }
+.spot-body :deep(a) { color: var(--lumen-accent); }
+.spot-body :deep(strong) { color: var(--lumen-text); }
 .spot-highlights {
 	list-style: none;
 	margin: 0;
 	padding: 0;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 12px;
 	overflow: hidden;
 }
@@ -184,10 +184,10 @@ function onKeydown(e) {
 	align-items: flex-start;
 	padding: 12px 16px;
 	font-size: 15px;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
-.spot-highlights li + li { border-top: 1px solid var(--ql-border); }
-.spot-hl-icon { color: var(--ql-accent); }
+.spot-highlights li + li { border-top: 1px solid var(--lumen-border); }
+.spot-hl-icon { color: var(--lumen-accent); }
 .spot-actions {
 	display: flex;
 	flex-direction: column;
@@ -205,14 +205,14 @@ function onKeydown(e) {
 	font-weight: 600;
 	cursor: pointer;
 }
-.spot-primary { background: var(--ql-text); color: var(--ql-bg); }
+.spot-primary { background: var(--lumen-text); color: var(--lumen-bg); }
 .spot-primary:hover { opacity: 0.9; }
-.spot-secondary { background: var(--ql-subtle); color: var(--ql-text-secondary); }
-.spot-secondary:hover { color: var(--ql-text); }
+.spot-secondary { background: var(--lumen-subtle); color: var(--lumen-text-secondary); }
+.spot-secondary:hover { color: var(--lumen-text); }
 .spot-primary:focus-visible,
 .spot-secondary:focus-visible,
 .spot-close:focus-visible {
-	outline: 2px solid var(--ql-accent);
+	outline: 2px solid var(--lumen-accent);
 	outline-offset: 2px;
 }
 .spot-visual { min-height: 0; overflow: hidden; }
@@ -224,8 +224,8 @@ function onKeydown(e) {
 	height: 36px;
 	border: 0;
 	border-radius: 50%;
-	background: var(--ql-surface);
-	color: var(--ql-text);
+	background: var(--lumen-surface);
+	color: var(--lumen-text);
 	font-size: 16px;
 	cursor: pointer;
 	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);

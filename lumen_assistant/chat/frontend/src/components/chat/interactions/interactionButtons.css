@@ -1,11 +1,11 @@
 /* The decision buttons every interaction card shares. Unscoped on purpose: the buttons sit in each
    card's own template, and a scoped copy per card is how the build plan card lost its styles. */
-.ql-btn {
+.lumen-btn {
 	font-family: inherit;
 	font-size: 13px;
 	font-weight: 500;
 	line-height: 1.2;
-	border-radius: var(--ql-radius-md, 8px);
+	border-radius: var(--lumen-radius-md, 8px);
 	cursor: pointer;
 	transition:
 		background-color 0.15s ease,
@@ -14,41 +14,41 @@
 	white-space: nowrap;
 }
 
-.ql-btn:focus-visible {
-	outline: 2px solid var(--ql-accent);
+.lumen-btn:focus-visible {
+	outline: 2px solid var(--lumen-accent);
 	outline-offset: 2px;
 }
 
-.ql-btn:disabled {
+.lumen-btn:disabled {
 	opacity: 0.45;
 	cursor: not-allowed;
 }
 
-.ql-btn[aria-busy="true"] {
+.lumen-btn[aria-busy="true"] {
 	cursor: progress;
 }
 
-.ql-btn-approve {
+.lumen-btn-approve {
 	font-weight: 600;
 	padding: 8px 16px;
-	background: var(--ql-accent);
+	background: var(--lumen-accent);
 	color: #fff;
-	border: 1px solid var(--ql-accent);
+	border: 1px solid var(--lumen-accent);
 }
 
-.ql-btn-approve:hover:not(:disabled) {
-	background: var(--ql-accent-hover);
-	border-color: var(--ql-accent-hover);
+.lumen-btn-approve:hover:not(:disabled) {
+	background: var(--lumen-accent-hover);
+	border-color: var(--lumen-accent-hover);
 }
 
-.ql-btn-reject {
+.lumen-btn-reject {
 	padding: 8px 14px;
-	background: var(--ql-surface);
-	color: var(--ql-text-secondary);
-	border: 1px solid var(--ql-border-hover);
+	background: var(--lumen-surface);
+	color: var(--lumen-text-secondary);
+	border: 1px solid var(--lumen-border-hover);
 }
 
-.ql-btn-reject:hover:not(:disabled) {
-	color: var(--ql-danger);
-	border-color: var(--ql-danger);
+.lumen-btn-reject:hover:not(:disabled) {
+	color: var(--lumen-danger);
+	border-color: var(--lumen-danger);
 }

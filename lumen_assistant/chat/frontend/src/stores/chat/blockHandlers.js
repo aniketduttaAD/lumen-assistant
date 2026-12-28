@@ -184,7 +184,7 @@ export function createBlockHandlers({
 		}
 	}
 
-	// AR refused the stream because it is busy and Lumen is waiting to retry it. The flag
+	// Lumen Chat refused the stream because it is busy and Lumen is waiting to retry it. The flag
 	// lives on the bubble so the processing indicator can say so; stream_start clears it.
 	function handleStreamStatus(data) {
 		const lastMsg = findActiveMessage(messages.value);
@@ -287,7 +287,7 @@ export function createBlockHandlers({
 		// PDF in a dedicated footer block so the user can find it alongside
 		// RAG sources. We do this in the result handler rather than via a
 		// separate stream event so the existing tool plumbing stays the only
-		// contract between AR and the UI — one source of truth for the file.
+		// contract between Lumen Chat and the UI — one source of truth for the file.
 		_maybeAttachGeneratedDocument(data, lastMsg);
 	}
 
@@ -434,8 +434,8 @@ export function createBlockHandlers({
 	 * Strands' resume contract is "one resume call carries responses for all
 	 * pending interrupts in this turn". With parallel tool calls the agent
 	 * emits multiple approval cards; firing a separate `resume_interrupt` per
-	 * click races against Strands' per-agent threading lock (Bug AR-PA-01) and
-	 * also corrupts the saved tool_use/tool_result pairing in AR Message
+	 * click races against Strands' per-agent threading lock (Bug Lumen Chat-PA-01) and
+	 * also corrupts the saved tool_use/tool_result pairing in Lumen Chat Message
 	 * history. So we record decisions locally and let chatStore flush them as
 	 * a single batched call once every card has a decision.
 	 */
@@ -447,7 +447,7 @@ export function createBlockHandlers({
 		if (!block || block.decision) return null;
 
 		// Map the per-card decision onto each pending interrupt the card owns.
-		// AR emits one interrupt per parallel tool, but we keep the same shape
+		// Lumen Chat emits one interrupt per parallel tool, but we keep the same shape
 		// here so question-type interactions (which often have a single
 		// interrupt) flow through the same path.
 		const interrupts = block.interrupts || [];
@@ -562,7 +562,7 @@ export function createBlockHandlers({
 	}
 
 	/**
-	 * A pause is per session and ar_interrupt_event carries no interrupt id,
+	 * A pause is per session and lumen_interrupt_event carries no interrupt id,
 	 * so expiry and resolution apply to every card the pause produced, not
 	 * only the newest. Returns true if any block changed.
 	 */

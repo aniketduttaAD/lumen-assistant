@@ -65,7 +65,7 @@ const currentIndex = computed(() => {
 	gap: 0.35rem;
 	font-size: 0.75rem;
 	font-weight: 500;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .step:not(:last-child)::after {
@@ -74,31 +74,31 @@ const currentIndex = computed(() => {
 	width: 1.25rem;
 	height: 1px;
 	margin-left: 0.5rem;
-	background: var(--ql-border);
+	background: var(--lumen-border);
 }
 
 .dot {
 	width: 0.5rem;
 	height: 0.5rem;
 	border-radius: 50%;
-	background: var(--ql-border);
+	background: var(--lumen-border);
 }
 
 .step.active {
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .step.active .dot {
-	background: var(--ql-accent);
-	box-shadow: 0 0 0 3px color-mix(in srgb, var(--ql-accent) 25%, transparent);
+	background: var(--lumen-accent);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--lumen-accent) 25%, transparent);
 }
 
 .step.done {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .step.done .dot {
-	background: var(--ql-accent);
+	background: var(--lumen-accent);
 }
 
 .label {

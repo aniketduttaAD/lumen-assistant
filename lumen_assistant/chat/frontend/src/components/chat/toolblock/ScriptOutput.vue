@@ -44,30 +44,30 @@ const running = computed(() => props.block.status === "running");
 }
 .output-plain {
 	font-size: 12px;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 .output-title {
 	font-size: 10px;
 	font-weight: 600;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 .output-text {
 	max-height: 320px;
 	margin: 0;
 	padding: 8px 10px;
 	overflow: auto;
-	font-family: var(--ql-font-mono);
+	font-family: var(--lumen-font-mono);
 	font-size: 11.5px;
 	line-height: 1.55;
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
-	color: var(--ql-text);
-	background: var(--ql-subtle);
-	border-radius: var(--ql-radius-md, 8px);
+	color: var(--lumen-text);
+	background: var(--lumen-subtle);
+	border-radius: var(--lumen-radius-md, 8px);
 }
 .output-error {
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 }
 </style>

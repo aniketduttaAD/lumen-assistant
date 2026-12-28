@@ -17,6 +17,7 @@ import { resolveWidgetSession, startClaimResponder } from "./desk/session.js";
 import { startBrowserTools, stopBrowserTools } from "./desk/browserTools.js";
 import { getHost, setHost } from "./host/index.js";
 import { spaHost } from "./host/spaHost.js";
+import { applyBrandingAccent } from "@/utils/applyBranding";
 
 // The operator's privacy settings. While unloaded (or if the fetch failed) DOM extraction
 // stays off: browserTools only treats an explicit `false` as off, so an empty object would
@@ -31,11 +32,11 @@ async function loadWidgetSettings() {
 		// would read as "extraction on", so only a response carrying `privacy` counts.
 		const message = r.message;
 		widgetSettings = message && typeof message.privacy === "object" && message.privacy ? message : null;
-		// Callers: Desk widget boot. Applies branding from get_widget_settings. User instruction: Implement the plan as specified.
+		// Callers: Desk widget boot. Applies branding from get_widget_settings.
 		if (message?.branding) {
 			window.branding = message.branding;
 			if (message.branding.logo) window.app_logo = message.branding.logo;
-			if (message.branding.accent) document.documentElement.style.setProperty("--ql-accent", message.branding.accent);
+			applyBrandingAccent(message.branding);
 		}
 	} catch (err) {
 		logger.error("[Lumen widget] settings", err);

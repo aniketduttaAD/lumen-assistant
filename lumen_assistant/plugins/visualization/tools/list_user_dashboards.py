@@ -20,7 +20,7 @@ List User Dashboards Tool - List all dashboards accessible to current user
 List all dashboards accessible to the current user with filtering options.
 """
 
-from typing import Any, Dict, List
+from typing import Any
 
 import frappe
 from frappe import _
@@ -62,7 +62,7 @@ class ListUserDashboards(BaseTool):
             },
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """List accessible dashboards"""
         try:
             user = arguments.get("user") or frappe.session.user

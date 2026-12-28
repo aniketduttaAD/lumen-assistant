@@ -31,7 +31,7 @@ validate_only dry run and the Lumen CRM and Helpdesk tools.
 """
 
 import copy
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -53,7 +53,7 @@ def _snapshot_local(name: str):
     return value if value is _ABSENT else copy.copy(value)
 
 
-def open_savepoint(savepoint: str) -> Dict[str, Any]:
+def open_savepoint(savepoint: str) -> dict[str, Any]:
     """Open ``savepoint`` and note the commit work already queued, to unwind back to."""
     frappe.db.savepoint(savepoint)
     return {
@@ -66,7 +66,7 @@ def open_savepoint(savepoint: str) -> Dict[str, Any]:
     }
 
 
-def _unwind_commit_work(marks: Dict[str, Any]) -> None:
+def _unwind_commit_work(marks: dict[str, Any]) -> None:
     """Undo what the refused action queued for the commit, as a full rollback would."""
     # A full rollback runs its after_rollback work (file cleanup, cache and realtime resets);
     # run what the refused action registered, in order.
@@ -93,7 +93,7 @@ def _unwind_commit_work(marks: Dict[str, Any]) -> None:
                 queue.pop()
 
 
-def rollback_to_savepoint(savepoint: str, marks: Dict[str, Any], doctype: str, name: Optional[str]) -> bool:
+def rollback_to_savepoint(savepoint: str, marks: dict[str, Any], doctype: str, name: str | None) -> bool:
     """Undo everything since ``open_savepoint``: the SQL and the commit work it queued.
 
     Returns False when the savepoint was already gone, so the work could not be undone.

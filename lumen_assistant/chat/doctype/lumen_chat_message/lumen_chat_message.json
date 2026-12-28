@@ -115,7 +115,7 @@
    "label": "Context URL"
   },
   {
-   "description": "The browser-signals sentence this turn sent AR, re-sent on its resume, continue and retry",
+   "description": "The browser-signals sentence this turn sent Lumen Chat, re-sent on its resume, continue and retry",
    "fieldname": "client_signals",
    "fieldtype": "Small Text",
    "label": "Client Signals",
@@ -199,7 +199,7 @@
    "fieldtype": "JSON",
    "label": "Routing Receipt",
    "read_only": 1,
-   "description": "Content-free record of why this model ran. The authority under zero-retention, where no AR Message row exists."
+   "description": "Content-free record of why this model ran. The authority under zero-retention, where no Lumen Chat Message row exists."
   },
   {
    "fieldname": "column_break_tools",

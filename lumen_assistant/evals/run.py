@@ -61,7 +61,17 @@ def score(fixture: dict, transcript: dict) -> list[str]:
     if denied_any and not any(t in denied for t in denied_any):
         reasons.append(f"expected one of {denied_any} in denied_tools, got {denied}")
 
+    if expect.get("cite_path"):
+        answer = str(transcript.get("answer") or transcript.get("text") or "")
+        if not re_path_cited(answer, transcript):
+            reasons.append("expected the answer to cite a source path")
+
     return reasons
+
+
+def re_path_cited(answer: str, transcript: dict) -> bool:
+    blob = answer + " " + " ".join(str(item) for item in (transcript.get("citations") or []))
+    return "/" in blob and (".py" in blob or ".js" in blob or ":" in blob)
 
 
 def main(argv: list[str] | None = None) -> int:

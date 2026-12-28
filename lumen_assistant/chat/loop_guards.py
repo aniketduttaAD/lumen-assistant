@@ -5,7 +5,7 @@
 """Turn guards: repeat calls, leaked instructions, and plain failure lines.
 
 Callers: chat/engine/agent.py. No stored schema.
-User instruction: Implement the plan as specified.
+
 """
 
 from __future__ import annotations

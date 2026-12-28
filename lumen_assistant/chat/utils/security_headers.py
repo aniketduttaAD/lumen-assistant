@@ -3,7 +3,7 @@
 """
 Security headers for the Lumen SPA.
 
-Applies CSP, X-Frame-Options, and Referrer-Policy to the ``/copilot`` SPA
+Applies CSP, X-Frame-Options, and Referrer-Policy to the ``/lumen`` SPA
 routes only. Desk (``/app/*``) and API (``/api/method/*``) responses are
 NOT touched — those surfaces have their own policies managed by Frappe.
 
@@ -13,7 +13,7 @@ The policy is intentionally conservative:
     - ``Referrer-Policy: strict-origin-when-cross-origin`` prevents
       leaking query-string secrets (e.g. ``session_id``) to third parties.
     - ``script-src`` still allows ``'unsafe-inline'`` because the SPA
-      hydrates via an inline ``<script>`` in ``copilot.html``. A follow-up
+      hydrates via an inline ``<script>`` in ``lumen.html``. A follow-up
       must replace that with a nonce + tightened policy.
 
 Headers are written to ``frappe.local.response_headers`` (a werkzeug
@@ -68,7 +68,7 @@ _SPA_HEADERS = {
 def apply_spa_headers() -> None:
     """Attach SPA security headers to the current response.
 
-    Safe to call from any ``www/copilot/*.py::get_context``. Idempotent —
+    Safe to call from any ``www/lumen/*.py::get_context``. Idempotent —
     re-calling overwrites with the same values. Silently no-ops when
     ``frappe.local.response_headers`` isn't set (e.g. in non-request
     contexts like unit tests) rather than breaking page rendering.

@@ -1,14 +1,14 @@
 <template>
-	<div class="ql-turn group" :class="`ql-turn-${message.role}`" :data-turn-index="messageIndex">
+	<div class="lumen-turn group" :class="`lumen-turn-${message.role}`" :data-turn-index="messageIndex">
 		<!-- Avatar rail -->
-		<div class="ql-turn-avatar">
-			<div v-if="isUser" class="ql-user-avatar">{{ userInitial }}</div>
+		<div class="lumen-turn-avatar">
+			<div v-if="isUser" class="lumen-user-avatar">{{ userInitial }}</div>
 			<LumenMark v-else :size="28" />
 		</div>
 
 		<!-- Turn content -->
-		<div class="ql-turn-content">
-			<div class="ql-turn-label" :class="{ 'ql-turn-label-lumen': !isUser }">
+		<div class="lumen-turn-content">
+			<div class="lumen-turn-label" :class="{ 'lumen-turn-label-lumen': !isUser }">
 				{{ turnLabel(message) }}
 			</div>
 
@@ -199,46 +199,46 @@ function copyMessage() {
 <style scoped>
 .status-note {
 	font-size: 13px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	margin-top: 4px;
 }
 
-.ql-turn {
+.lumen-turn {
 	display: flex;
 	align-items: flex-start;
-	gap: var(--ql-turn-gap);
+	gap: var(--lumen-turn-gap);
 	/* Both speakers share this box, so avatars and text line up in one column. */
 	padding: 14px 16px;
 	border: 1px solid transparent;
 	border-radius: 14px;
 	margin-bottom: 10px;
-	font-family: var(--ql-font-ui);
+	font-family: var(--lumen-font-ui);
 	transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.ql-turn-user {
-	background: var(--ql-surface);
-	border-color: var(--ql-border);
+.lumen-turn-user {
+	background: var(--lumen-surface);
+	border-color: var(--lumen-border);
 	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
 }
 
-.ql-turn-avatar {
+.lumen-turn-avatar {
 	flex-shrink: 0;
-	width: var(--ql-avatar-size);
+	width: var(--lumen-avatar-size);
 	display: flex;
 	justify-content: center;
 }
 
-.ql-turn-avatar :deep(.lumen-mark) {
-	border-radius: 8px;
+.lumen-turn-avatar :deep(.lumen-mark) {
+	object-fit: contain;
 }
 
-.ql-user-avatar {
+.lumen-user-avatar {
 	width: 28px;
 	height: 28px;
 	border-radius: 8px;
-	background: var(--ql-accent-soft);
-	color: var(--ql-accent);
+	background: var(--lumen-accent-soft);
+	color: var(--lumen-accent);
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -246,60 +246,60 @@ function copyMessage() {
 	font-weight: 600;
 }
 
-.ql-turn-content {
+.lumen-turn-content {
 	flex: 1;
 	min-width: 0;
 }
 
 /* The name sits level with the top half of the 28px avatar. */
-.ql-turn-label {
+.lumen-turn-label {
 	font-size: 13px;
 	line-height: 18px;
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	margin-bottom: 5px;
 }
 
-.ql-turn-user .ql-turn-label {
+.lumen-turn-user .lumen-turn-label {
 	font-size: 11px;
 	letter-spacing: 0.05em;
 	text-transform: uppercase;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	margin-bottom: 4px;
 }
 
-.ql-turn-content :deep(p) {
+.lumen-turn-content :deep(p) {
 	text-wrap: pretty;
 }
 
-.ql-turn-content :deep(p:first-child) {
+.lumen-turn-content :deep(p:first-child) {
 	margin-top: 0;
 }
 
-.ql-turn-content :deep(p:last-child) {
+.lumen-turn-content :deep(p:last-child) {
 	margin-bottom: 0;
 }
 
 /* User prompt reads at 16px ink, assistant body 15px — applied to the
 	rendered block content via deep selectors. */
-.ql-turn-user .ql-turn-content :deep(p) {
-	font-size: var(--ql-prompt-size);
-	color: var(--ql-text);
+.lumen-turn-user .lumen-turn-content :deep(p) {
+	font-size: var(--lumen-prompt-size);
+	color: var(--lumen-text);
 	line-height: 1.5;
 	font-weight: 500;
 }
 
-.ql-turn-assistant .ql-turn-content :deep(p) {
-	font-size: var(--ql-body-size);
-	color: var(--ql-text);
-	line-height: var(--ql-body-leading);
+.lumen-turn-assistant .lumen-turn-content :deep(p) {
+	font-size: var(--lumen-body-size);
+	color: var(--lumen-text);
+	line-height: var(--lumen-body-leading);
 }
 
 /* ERP figures / money align on the decimal; other table cells read in the message font */
-.ql-turn-content :deep(td.md-num),
-.ql-turn-content :deep(.ql-num) {
+.lumen-turn-content :deep(td.md-num),
+.lumen-turn-content :deep(.lumen-num) {
 	font-variant-numeric: tabular-nums;
-	font-family: var(--ql-font-mono);
+	font-family: var(--lumen-font-mono);
 }
 
 .message-files {
@@ -314,10 +314,10 @@ function copyMessage() {
 	align-items: center;
 	gap: 0.375rem;
 	padding: 0.25rem 0.5rem;
-	background-color: var(--ql-subtle);
+	background-color: var(--lumen-subtle);
 	border-radius: 0.375rem;
 	font-size: 0.75rem;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 
 .queued-chip {
@@ -326,16 +326,16 @@ function copyMessage() {
 	gap: 0.375rem;
 	margin-top: 0.5rem;
 	padding: 0.25rem 0.5rem;
-	background-color: var(--ql-subtle);
+	background-color: var(--lumen-subtle);
 	border-radius: 1rem;
 	font-size: 0.75rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .queued-remove {
 	background: none;
 	border: none;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	cursor: pointer;
 	font-size: 0.75rem;
 	line-height: 1;
@@ -343,7 +343,7 @@ function copyMessage() {
 }
 
 .queued-remove:hover {
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 }
 
 .truncation-notice {
@@ -352,11 +352,11 @@ function copyMessage() {
 	gap: 0.5rem;
 	margin-top: 0.75rem;
 	padding: 0.5rem 0.75rem;
-	background-color: var(--ql-gold-soft);
-	border: 1px solid var(--ql-gold-soft);
+	background-color: var(--lumen-gold-soft);
+	border: 1px solid var(--lumen-gold-soft);
 	border-radius: 0.5rem;
 	font-size: 0.8125rem;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 	line-height: 1.4;
 }
 
@@ -364,25 +364,25 @@ function copyMessage() {
 	flex-shrink: 0;
 	width: 1rem;
 	height: 1rem;
-	color: var(--ql-warning);
+	color: var(--lumen-warning);
 }
 
 .continue-btn {
 	margin-left: auto;
 	padding: 0.3rem 0.75rem;
-	background-color: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	background-color: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.375rem;
 	font-size: 0.8125rem;
 	font-weight: 500;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	cursor: pointer;
 	transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .continue-btn:hover {
-	background-color: var(--ql-subtle);
-	border-color: var(--ql-text-muted);
+	background-color: var(--lumen-subtle);
+	border-color: var(--lumen-text-muted);
 }
 
 .message-actions {
@@ -393,13 +393,13 @@ function copyMessage() {
 	transition: opacity 0.15s ease;
 }
 
-.ql-turn:hover .message-actions {
+.lumen-turn:hover .message-actions {
 	opacity: 1;
 }
 
 .action-btn {
 	padding: 0.5rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	background: none;
 	border: none;
 	border-radius: 0.375rem;
@@ -408,7 +408,7 @@ function copyMessage() {
 }
 
 .action-btn:hover {
-	color: var(--ql-text);
-	background-color: var(--ql-subtle);
+	color: var(--lumen-text);
+	background-color: var(--lumen-subtle);
 }
 </style>

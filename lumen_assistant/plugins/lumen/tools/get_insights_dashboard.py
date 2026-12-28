@@ -15,7 +15,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import json
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 
@@ -40,7 +40,7 @@ from lumen_assistant.plugins.lumen.insights.tool import InsightsTool
 DASHBOARD = "Insights Dashboard v3"
 
 
-def overrides_from(arguments: Dict[str, Any]) -> list:
+def overrides_from(arguments: dict[str, Any]) -> list:
     raw = arguments.get("filters") or []
     return json.loads(raw) if isinstance(raw, str) else raw
 
@@ -88,7 +88,7 @@ class GetInsightsDashboard(InsightsTool):
             "required": ["name"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         denied = insights_access_error()
         if denied:
             return denied

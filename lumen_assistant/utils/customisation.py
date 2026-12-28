@@ -17,15 +17,16 @@
 """Shared helpers for customisation work: records that change how a site behaves.
 
 Covers which doctypes count (``CUSTOMISATION_DOCTYPES``, the canonical list, mirrored by the
-Chat SPA and by AR), the Server Script safety guard, the warning for a Script Report saved
+Chat SPA and by Lumen Chat), the Server Script safety guard, the warning for a Script Report saved
 while server scripts are off, links to a record and to the form a customisation changes
 (``applies_to``), where a new Custom Field shows on its form (``location``),
 ``customisation_result`` which puts those into a create or update tool result, and
 ``check_plan_changes`` which checks a build plan against the site before it is shown.
 """
 
+from collections.abc import Callable, Iterable
 from itertools import zip_longest
-from typing import Any, Callable, Dict, Iterable, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -76,7 +77,7 @@ CUSTOMISATION_DOCTYPES = frozenset(
 
 # Not customisations, but saving one adds custom fields, so it changes the database schema, which
 # commits the transaction: a list of documents (document_batch) can't hold one. Kept apart from
-# CUSTOMISATION_DOCTYPES, which the SPA and AR mirror. A list also stops any other schema change
+# CUSTOMISATION_DOCTYPES, which the SPA and Lumen Chat mirror. A list also stops any other schema change
 # while it is written; this list only refuses these before anything is written.
 SCHEMA_CHANGING_DOCTYPES = frozenset(
     {
@@ -116,7 +117,7 @@ def server_scripts_enabled() -> bool:
     return bool(is_safe_exec_enabled())
 
 
-def script_report_warning(doctype: str, data: Dict[str, Any], current: Optional[Any] = None) -> Optional[str]:
+def script_report_warning(doctype: str, data: dict[str, Any], current: Any | None = None) -> str | None:
     """Warn when a custom Script Report is saved while server scripts are off.
 
     The save is allowed: the report is harmless until someone runs it. `current` is the stored
@@ -142,11 +143,11 @@ def script_report_warning(doctype: str, data: Dict[str, Any], current: Optional[
 
 def server_script_guard(
     doctype: str,
-    data: Dict[str, Any],
-    current_disabled: Optional[int] = None,
-    current_reference_doctype: Optional[str] = None,
-    current_script_type: Optional[str] = None,
-) -> Optional[Dict[str, Any]]:
+    data: dict[str, Any],
+    current_disabled: int | None = None,
+    current_reference_doctype: str | None = None,
+    current_script_type: str | None = None,
+) -> dict[str, Any] | None:
     """Refuse an active Server Script when server scripts are switched off on the site.
 
     A DocType Event script would stop its document type from saving; other script types
@@ -187,10 +188,10 @@ def server_script_guard(
 
 def server_script_code_guard(
     doctype: str,
-    data: Dict[str, Any],
-    current_script: Optional[str] = None,
-    current_disabled: Optional[int] = None,
-) -> Optional[Dict[str, Any]]:
+    data: dict[str, Any],
+    current_script: str | None = None,
+    current_disabled: int | None = None,
+) -> dict[str, Any] | None:
     """Refuse a Server Script whose code would fail in Frappe's sandbox.
 
     Checked when the code changes or the script ends up switched on, so a broken script can
@@ -227,7 +228,7 @@ def _is_plain_name(value: Any) -> bool:
     return isinstance(value, str) and bool(value)
 
 
-def _stored_record(doctype: str, name: Optional[str]) -> Optional[Dict[str, Any]]:
+def _stored_record(doctype: str, name: str | None) -> dict[str, Any] | None:
     """The stored record's fields, or None when it does not exist."""
     if not _is_plain_name(name):
         return None
@@ -319,7 +320,7 @@ def _kind_is_overridden(name: str) -> bool:
     )
 
 
-def _stored_doctype(name: str) -> Optional[Dict[str, Any]]:
+def _stored_doctype(name: str) -> dict[str, Any] | None:
     """What decides whether a stored DocType is dormant, or None when it does not exist.
 
     A Single or virtual DocType has no table to count, so it is never reported custom (never
@@ -337,7 +338,7 @@ def _stored_doctype(name: str) -> Optional[Dict[str, Any]]:
     )
     if not kind:
         return None
-    facts: Dict[str, Any] = {"custom": 0, "roles": [], "custom_roles": [], "records": 0, "in_use": False}
+    facts: dict[str, Any] = {"custom": 0, "roles": [], "custom_roles": [], "records": 0, "in_use": False}
     if _kind_is_overridden(name):
         return {**facts, "in_use": True}
     if cint(kind.issingle) or cint(kind.is_virtual):
@@ -352,12 +353,12 @@ def _stored_doctype(name: str) -> Optional[Dict[str, Any]]:
     return facts
 
 
-def _doctype_is_dormant(custom: int, roles: Iterable[Optional[str]], records: int) -> bool:
+def _doctype_is_dormant(custom: int, roles: Iterable[str | None], records: int) -> bool:
     """A custom DocType nobody outside the system roles can reach, with no records yet."""
     return bool(custom) and not records and all(role in SYSTEM_ROLES for role in roles)
 
 
-def _stored_facts_are_dormant(facts: Optional[Dict[str, Any]]) -> bool:
+def _stored_facts_are_dormant(facts: dict[str, Any] | None) -> bool:
     """Whether a stored DocType is dormant: no other form uses it and nobody else can reach it."""
     return (
         bool(facts)
@@ -366,11 +367,11 @@ def _stored_facts_are_dormant(facts: Optional[Dict[str, Any]]) -> bool:
     )
 
 
-def _stored_doctype_is_dormant(name: Optional[str]) -> bool:
+def _stored_doctype_is_dormant(name: str | None) -> bool:
     return _stored_facts_are_dormant(_stored_doctype(name) if _is_plain_name(name) else None)
 
 
-def _doctype_write_is_dormant(creating: bool, data: Dict[str, Any], stored: Optional[Dict[str, Any]]) -> bool:
+def _doctype_write_is_dormant(creating: bool, data: dict[str, Any], stored: dict[str, Any] | None) -> bool:
     """Whether a DocType write is dormant before and after it (an error or a doubt is not).
 
     custom and the record count come from the stored DocType only, so data cannot turn a standard
@@ -409,8 +410,8 @@ _LIVE_PAGE = {"dormant": False, "reason": "Lumen Page opens for other people"}
 
 
 def _personal_page_impact(
-    creating: bool, data: Dict[str, Any], before: Callable[[str], Any], after: Callable[[str], Any]
-) -> Optional[Dict[str, Any]]:
+    creating: bool, data: dict[str, Any], before: Callable[[str], Any], after: Callable[[str], Any]
+) -> dict[str, Any] | None:
     """The impact of a write that touches a personal Lumen Page, or None for a shared one throughout.
 
     A personal page opens, published or not, for its owner only. So a write is dormant when the
@@ -436,7 +437,7 @@ def _personal_page_impact(
     return {**_LIVE_PAGE, "switches_on": visibility == SHARED and bool(cint(after("published")))}
 
 
-def customisation_impact(tool_name: str, tool_input: Any) -> Dict[str, Any]:
+def customisation_impact(tool_name: str, tool_input: Any) -> dict[str, Any]:
     """Whether a customisation write changes nothing anyone but its builder can feel yet.
 
     Dormant: a switched-off script or notification, an unpublished shared Lumen Page, a personal Lumen
@@ -468,7 +469,7 @@ def customisation_impact(tool_name: str, tool_input: Any) -> Dict[str, Any]:
     return result
 
 
-def _row_values(rows: Any, column: str) -> Optional[frozenset]:
+def _row_values(rows: Any, column: str) -> frozenset | None:
     """The set of ``column`` values in sent child rows (dicts or bare values); None if not a list."""
     if not isinstance(rows, list):
         return None
@@ -485,11 +486,11 @@ def _non_empty(value: Any) -> bool:
     return bool(value.strip()) if isinstance(value, str) else bool(value)
 
 
-def _row_code(row: Dict[str, Any], columns: tuple) -> tuple:
+def _row_code(row: dict[str, Any], columns: tuple) -> tuple:
     return tuple(row.get(column) or "" for column in columns)
 
 
-def _row_has_code(row: Dict[str, Any], columns: tuple) -> bool:
+def _row_has_code(row: dict[str, Any], columns: tuple) -> bool:
     return any(_non_empty(value) for value in _row_code(row, columns))
 
 
@@ -500,7 +501,7 @@ def _rows_carry_code(rows: Any, columns: tuple) -> bool:
     return any(not isinstance(row, dict) or _row_has_code(row, columns) for row in rows)
 
 
-def _carries_live_fields(doctype: str, data: Dict[str, Any]) -> bool:
+def _carries_live_fields(doctype: str, data: dict[str, Any]) -> bool:
     """Whether a create sets any live field of ``doctype``, or code in any of its child rows."""
     return any(_non_empty(data.get(field)) for field in _live_fields(doctype)) or any(
         _rows_carry_code(data.get(field), columns)
@@ -535,7 +536,7 @@ def _stored_rows(child_doctype: str, doctype: str, parent: Any, field: str, colu
 
 
 def _code_row_changed(
-    row: Dict[str, Any], stored_row: Dict[str, Any], columns: tuple, context: tuple
+    row: dict[str, Any], stored_row: dict[str, Any], columns: tuple, context: tuple
 ) -> bool:
     """Whether a sent named row changes a row that holds code, before or after: its code or where it applies."""
     if not (_row_has_code(row, columns) or _row_has_code(stored_row, columns)):
@@ -577,7 +578,7 @@ def _rows_change_code(rows: Any, stored_rows: list, columns: tuple, context: tup
     return False
 
 
-def _changes_live_fields(doctype: str, data: Dict[str, Any], stored: Dict[str, Any]) -> bool:
+def _changes_live_fields(doctype: str, data: dict[str, Any], stored: dict[str, Any]) -> bool:
     """Whether ``data`` gives a code or go-live field of ``doctype`` a value other than the stored one.
 
     An audience table (``TABLE_COLUMNS``) is compared as the set of its rows' values, so reordering
@@ -649,7 +650,7 @@ _FIELD_ROW_COLUMNS = ("fieldname", "fieldtype", "options", *DEPENDS_ON_KEYS)
 
 
 def _doctype_changes_field_code(
-    creating: bool, data: Dict[str, Any], name: Any, stored_facts: Optional[Dict[str, Any]]
+    creating: bool, data: dict[str, Any], name: Any, stored_facts: dict[str, Any] | None
 ) -> bool:
     """Whether a DocType write that is not dormant leaves its fields with code nobody has seen live.
 
@@ -691,7 +692,7 @@ def _permission_opens_code(doctype: Any, role: Any) -> bool:
 _EDITS_DO_NOT_APPLY = "The edits do not apply to the stored record"
 
 
-def _dormancy(tool_name: str, tool_input: Any) -> Dict[str, Any]:
+def _dormancy(tool_name: str, tool_input: Any) -> dict[str, Any]:
     if tool_name not in _WRITE_TOOLS or not isinstance(tool_input, dict):
         return {"dormant": False, "reason": "Not a customisation write"}
     doctype = tool_input.get("doctype")
@@ -805,7 +806,7 @@ def _dormancy(tool_name: str, tool_input: Any) -> Dict[str, Any]:
 _PLAN_ACTION_TOOLS = {"update": "update_document", "delete": "delete_document"}
 
 
-def _plan_change_problem(doctype: Any, planned_doctypes: set) -> Optional[str]:
+def _plan_change_problem(doctype: Any, planned_doctypes: set) -> str | None:
     """Why a plan entry cannot be written as listed: an unknown doctype or a child table."""
     if _is_plain_name(doctype) and doctype in planned_doctypes:
         return None
@@ -824,13 +825,13 @@ def _plan_change_problem(doctype: Any, planned_doctypes: set) -> Optional[str]:
     return problem
 
 
-def _plan_entry_shares(change: Dict[str, Any]) -> bool:
+def _plan_entry_shares(change: dict[str, Any]) -> bool:
     """Whether a plan entry says it sets the page to Shared, on the entry or in its data."""
     data = change.get("data") if isinstance(change.get("data"), dict) else {}
     return SHARED in (change.get("visibility"), data.get("visibility"))
 
 
-def _plan_change_goes_live(change: Dict[str, Any]) -> bool:
+def _plan_change_goes_live(change: dict[str, Any]) -> bool:
     """Whether a plan entry goes live, correcting a dormant claim the stored state contradicts.
 
     A customisation doctype without a switch can never be dormant. An update or delete of a stored
@@ -888,7 +889,7 @@ def lumen_page_url(name: str) -> str:
     return get_url(f"/app/lumen-pages/{name}")
 
 
-def applies_to(doctype: str, values: Any) -> Optional[Dict[str, str]]:
+def applies_to(doctype: str, values: Any) -> dict[str, str] | None:
     """The doctype a customisation changes, with a link to where to see it in Desk."""
     field = APPLIES_TO_FIELDS.get(doctype)
     target = values.get(field) if field else None
@@ -897,13 +898,13 @@ def applies_to(doctype: str, values: Any) -> Optional[Dict[str, str]]:
     return {"doctype": target, "url": get_url_to_form(target, "new")}
 
 
-def customisation_result(doctype: str, doc: Any, warning: Optional[str] = None) -> Dict[str, Any]:
+def customisation_result(doctype: str, doc: Any, warning: str | None = None) -> dict[str, Any]:
     """The customisation details a create or update result adds.
 
     applies_to, location and warning, plus placement_warning when a Custom Field landed
     collapsed or off the first tab, and page_url for a Lumen Page (``url`` stays its form).
     """
-    details: Dict[str, Any] = {}
+    details: dict[str, Any] = {}
     customised = applies_to(doctype, doc)
     if customised:
         details["applies_to"] = customised
@@ -921,7 +922,7 @@ def customisation_result(doctype: str, doc: Any, warning: Optional[str] = None) 
     return details
 
 
-def locate_field(fields: Iterable[Any], fieldname: str) -> Optional[Dict[str, Any]]:
+def locate_field(fields: Iterable[Any], fieldname: str) -> dict[str, Any] | None:
     """Where a field shows on its form, from the form's fields in layout (idx) order.
 
     Mirrors how Desk lays a form out: fields before the first Tab Break sit on a default
@@ -931,8 +932,8 @@ def locate_field(fields: Iterable[Any], fieldname: str) -> Optional[Dict[str, An
     fields = list(fields)
     tabbed = any(f.fieldtype == "Tab Break" for f in fields)
     first_tab = True
-    tab: Optional[str] = _("Details") if tabbed and fields and fields[0].fieldtype != "Tab Break" else None
-    section: Optional[str] = None
+    tab: str | None = _("Details") if tabbed and fields and fields[0].fieldtype != "Tab Break" else None
+    section: str | None = None
     collapsed = False
     seen_tabs = 1 if tab else 0
 
@@ -950,7 +951,7 @@ def locate_field(fields: Iterable[Any], fieldname: str) -> Optional[Dict[str, An
     return None
 
 
-def custom_field_location(doc: Any) -> Optional[Dict[str, Any]]:
+def custom_field_location(doc: Any) -> dict[str, Any] | None:
     """Where a saved Custom Field shows, read from the target form's meta after the save."""
     if not doc.get("dt") or not doc.get("fieldname"):
         return None
@@ -963,7 +964,7 @@ PROBE_FIELDNAME = "lumen_placement_probe"
 class _ProbeMeta(Meta):
     """A doctype's meta with one extra Custom Field, ordered by Frappe's own sort_fields."""
 
-    def __init__(self, doctype: str, probe: Dict[str, Any]):
+    def __init__(self, doctype: str, probe: dict[str, Any]):
         self._probe = probe
         super().__init__(doctype)
 
@@ -983,13 +984,13 @@ class _ProbeMeta(Meta):
         self.fields.insert(position, probe)
 
 
-def _new_field_idx(dt: str, insert_after: Optional[str]) -> Optional[int]:
+def _new_field_idx(dt: str, insert_after: str | None) -> int | None:
     """The idx Frappe gives a new Custom Field: just after insert_after in the form's order."""
     fieldnames = [f.fieldname for f in frappe.get_meta(dt, cached=False).fields]
     return fieldnames.index(insert_after) + 1 if insert_after in fieldnames else None
 
 
-def placement_is_ambiguous(dt: str, insert_after: Optional[str]) -> bool:
+def placement_is_ambiguous(dt: str, insert_after: str | None) -> bool:
     """Whether another Custom Field after the same field already holds the idx a new one would get.
 
     Frappe orders custom fields by idx alone, so on a tie the database decides which comes first
@@ -1004,8 +1005,8 @@ def placement_is_ambiguous(dt: str, insert_after: Optional[str]) -> bool:
 
 
 def predict_field_location(
-    dt: str, insert_after: Optional[str], fieldtype: Optional[str] = None
-) -> Optional[Dict[str, Any]]:
+    dt: str, insert_after: str | None, fieldtype: str | None = None
+) -> dict[str, Any] | None:
     """Where a Custom Field would show if saved now, before it exists.
 
     The field gets the idx Frappe gives a new Custom Field (just after `insert_after`), is added
@@ -1033,12 +1034,12 @@ def predict_field_location(
     return locate_field(_ProbeMeta(dt, probe).fields, PROBE_FIELDNAME)
 
 
-def is_hidden(location: Dict[str, Any]) -> bool:
+def is_hidden(location: dict[str, Any]) -> bool:
     """Whether a field is easy to miss: in a collapsed section, or not on the first tab."""
     return bool(location.get("collapsed")) or not location.get("first_tab", True)
 
 
-def placement_sentence(location: Dict[str, Any]) -> str:
+def placement_sentence(location: dict[str, Any]) -> str:
     """Plain-language description of where a field shows, labels translated as Desk does."""
     tab = _(location["tab"]) if location.get("tab") else None
     section = _(location["section"]) if location.get("section") else None
@@ -1055,7 +1056,7 @@ def placement_sentence(location: Dict[str, Any]) -> str:
     return sentence
 
 
-def placement_warning(location: Dict[str, Any]) -> Optional[str]:
+def placement_warning(location: dict[str, Any]) -> str | None:
     """A sentence to show when the field is hidden away: collapsed, or not on the first tab."""
     if not is_hidden(location):
         return None

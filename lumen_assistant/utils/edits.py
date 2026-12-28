@@ -16,7 +16,7 @@
 
 """Exact-match find/replace edits to long text and code fields, shared by the tools that patch them."""
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -41,13 +41,13 @@ def _to_crlf(text: str) -> str:
     return text.replace("\r\n", "\n").replace("\n", "\r\n")
 
 
-def apply_edits(current: Dict[str, Any], edits: List[Dict[str, str]]) -> Dict[str, str]:
+def apply_edits(current: dict[str, Any], edits: list[dict[str, str]]) -> dict[str, str]:
     """Apply ``edits`` in order and return ``{field: new_value}`` for each field they touch.
 
     Each ``find`` is literal text and must match its field exactly once. A field stored with
     ``\\r\\n`` line endings keeps them: a bare ``\\n`` in ``find`` and ``replace`` is read as ``\\r\\n``.
     """
-    values: Dict[str, str] = {}
+    values: dict[str, str] = {}
     for edit in edits:
         field, find, replace = edit["field"], edit["find"], edit["replace"]
         value = values[field] if field in values else current.get(field)
@@ -70,7 +70,7 @@ def apply_edits(current: Dict[str, Any], edits: List[Dict[str, str]]) -> Dict[st
     return values
 
 
-def edit_target_problem(doctype: str, edits: Any, data: Dict[str, Any]) -> Optional[str]:
+def edit_target_problem(doctype: str, edits: Any, data: dict[str, Any]) -> str | None:
     """Why ``edits`` cannot be applied to ``doctype`` alongside ``data``, or None."""
     if not (
         isinstance(edits, list)
@@ -95,7 +95,7 @@ def edit_target_problem(doctype: str, edits: Any, data: Dict[str, Any]) -> Optio
 
 
 def effective_data(
-    current: Dict[str, Any], data: Dict[str, Any], edits: List[Dict[str, str]]
-) -> Dict[str, Any]:
+    current: dict[str, Any], data: dict[str, Any], edits: list[dict[str, str]]
+) -> dict[str, Any]:
     """``data`` with each edited field set to its edited value."""
     return {**data, **apply_edits(current, edits)}

@@ -16,7 +16,7 @@
 
 """Lumen Chat Session State — durable chat-side state for a session.
 
-**Hosted AR wire blob (legacy).** Remote AR used opaque ``state_blob`` / ``state_sig``
+**Hosted Lumen Chat wire blob (legacy).** Remote Lumen Chat used opaque ``state_blob`` / ``state_sig``
 wire; ``relay._persist_session_blob`` is a no-op with the local engine.
 
 **HITL pause.** ``agent.save_pause`` writes JSON pause state with
@@ -39,10 +39,10 @@ class LumenChatSessionState(Document):
     def upsert(session_id, user, wire, has_pending_interrupt=False):
         """Persist the latest signed session blob for ``session_id``.
 
-        ``wire`` is the opaque AR wire form ``{blob, sig, format_version}``.
+        ``wire`` is the opaque Lumen Chat wire form ``{blob, sig, format_version}``.
         The signed envelope carries an inner ``turn_seq``, but Lumen must not
         parse the blob to read it — so we only trust a top-level ``turn_seq``
-        when AR surfaces one, and otherwise fall back to a Lumen-side monotonic
+        when Lumen Chat surfaces one, and otherwise fall back to a Lumen-side monotonic
         counter (relay writes for a session are serialized, so stored + 1 is a
         correct last-writer-wins ordering). A stale write (turn_seq <= stored)
         is dropped so an out-of-order relay cannot regress state.

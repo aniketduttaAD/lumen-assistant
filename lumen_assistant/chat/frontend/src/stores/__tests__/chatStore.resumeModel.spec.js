@@ -11,11 +11,11 @@ vi.mock("frappe-ui", () => ({ call: vi.fn().mockResolvedValue({}) }));
 
 /**
  * The model is turn state exactly like the composer toggles: a resume that
- * forwards nothing reaches AR as absence and the approved half of the turn
+ * forwards nothing reaches Lumen Chat as absence and the approved half of the turn
  * finishes on the tenant default instead of the model the user picked.
  *
  * The one thing that must never travel is the literal "auto" — a resume skips
- * classification, so "auto" would reach AR as a model id that doesn't exist.
+ * classification, so "auto" would reach Lumen Chat as a model id that doesn't exist.
  */
 describe("chatStore.submitInterruptDecision — model", () => {
 	let store;

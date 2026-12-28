@@ -5,7 +5,7 @@
 """Read a source file of an installed app, a page of lines at a time. System Manager only."""
 
 import os
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -68,7 +68,7 @@ class ReadAppSource(BaseTool):
             "required": ["app", "path"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         from lumen_assistant.chat.engine.constants import INDEX_MAX_FILE_BYTES
 
         frappe.only_for("System Manager")

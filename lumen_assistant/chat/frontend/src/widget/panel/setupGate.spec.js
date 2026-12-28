@@ -50,7 +50,7 @@ describe("widget setup screen", () => {
 	it("offers the site owner the way in", () => {
 		const w = render({ status: "not_registered", isAdmin: true });
 
-		expect(w.find("button").text()).toContain("Get Started Free");
+		expect(w.find("button").text()).toContain("Open Lumen Chat");
 	});
 
 	it("shows only a loading status while access is still being checked", () => {

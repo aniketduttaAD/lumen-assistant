@@ -1,6 +1,6 @@
 """What the Helpdesk tools share: they load only on a site that has Helpdesk installed."""
 
-from typing import Optional, Tuple
+from typing import Optional
 
 import frappe
 from frappe import _
@@ -26,7 +26,7 @@ def reply_emails_customer() -> bool:
 class HelpdeskTool(BaseTool):
     """Base for the Helpdesk tools. Abstract, so the plugin loader never registers it as a tool."""
 
-    def validate_dependencies(self) -> Tuple[bool, Optional[str]]:
+    def validate_dependencies(self) -> tuple[bool, str | None]:
         if not helpdesk_installed():
             return False, _("Helpdesk is not installed")
         return super().validate_dependencies()

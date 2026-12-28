@@ -93,9 +93,9 @@
 							class="template-card"
 						>
 							<div class="template-header">
-								<span class="template-icon">{{
-									getCategoryIcon(template.category)
-								}}</span>
+								<span class="template-icon">
+									<VectorIcon :name="getCategoryIcon(template.category)" :size="22" motion="pulse" />
+								</span>
 								<div class="template-info">
 									<h3 class="template-title">{{ template.title }}</h3>
 									<span class="template-category">{{
@@ -172,6 +172,8 @@
 
 <script setup>
 import { ref, computed, watch } from "vue";
+import VectorIcon from "@/components/common/VectorIcon.vue";
+import { categoryIconName } from "@/utils/vectorIcons";
 import { useTemplateStore } from "@/stores/templateStore";
 import { storeToRefs } from "pinia";
 import { useTeleportTarget } from "@/composables/useTeleportTarget";
@@ -225,17 +227,8 @@ const filteredTemplates = computed(() => {
 	return result;
 });
 
-const categoryIcons = {
-	"data-quality": "🔍",
-	documentation: "📄",
-	"sales-crm": "📊",
-	"hr-payroll": "👥",
-	purchasing: "📦",
-	manufacturing: "🏭",
-};
-
 function getCategoryIcon(category) {
-	return categoryIcons[category] || "📋";
+	return categoryIconName(category);
 }
 
 function formatCategory(category) {
@@ -293,7 +286,7 @@ watch(
 }
 
 .modal-container {
-	background-color: var(--ql-bg);
+	background-color: var(--lumen-bg);
 	border-radius: 0.75rem;
 	box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
 	width: 100%;
@@ -309,20 +302,20 @@ watch(
 	align-items: center;
 	justify-content: space-between;
 	padding: 1rem 1.5rem;
-	border-bottom: 1px solid var(--ql-border);
+	border-bottom: 1px solid var(--lumen-border);
 }
 
 .modal-title {
 	font-size: 1.25rem;
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	margin: 0;
 }
 
 .close-btn {
 	padding: 0.5rem;
 	border-radius: 0.375rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	background: transparent;
 	border: none;
 	cursor: pointer;
@@ -330,8 +323,8 @@ watch(
 }
 
 .close-btn:hover {
-	background-color: var(--ql-surface);
-	color: var(--ql-text);
+	background-color: var(--lumen-surface);
+	color: var(--lumen-text);
 }
 
 .close-btn svg {
@@ -341,7 +334,7 @@ watch(
 
 .modal-filters {
 	padding: 1rem 1.5rem;
-	border-bottom: 1px solid var(--ql-border);
+	border-bottom: 1px solid var(--lumen-border);
 	display: flex;
 	flex-direction: column;
 	gap: 0.75rem;
@@ -358,27 +351,27 @@ watch(
 	transform: translateY(-50%);
 	width: 1.25rem;
 	height: 1.25rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .search-input {
 	width: 100%;
 	padding: 0.625rem 0.75rem 0.625rem 2.5rem;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
-	background-color: var(--ql-surface);
-	color: var(--ql-text);
+	background-color: var(--lumen-surface);
+	color: var(--lumen-text);
 	font-size: 0.875rem;
 	transition: border-color 0.15s ease;
 }
 
 .search-input:focus {
 	outline: none;
-	border-color: var(--ql-accent);
+	border-color: var(--lumen-accent);
 }
 
 .search-input::placeholder {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .category-filter {
@@ -389,23 +382,23 @@ watch(
 
 .category-btn {
 	padding: 0.375rem 0.75rem;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 9999px;
 	background-color: transparent;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	font-size: 0.8125rem;
 	cursor: pointer;
 	transition: all 0.15s ease;
 }
 
 .category-btn:hover {
-	border-color: var(--ql-accent);
-	color: var(--ql-accent);
+	border-color: var(--lumen-accent);
+	color: var(--lumen-accent);
 }
 
 .category-btn.active {
-	background-color: var(--ql-accent);
-	border-color: var(--ql-accent);
+	background-color: var(--lumen-accent);
+	border-color: var(--lumen-accent);
 	color: white;
 }
 
@@ -428,8 +421,8 @@ watch(
 .spinner {
 	width: 2rem;
 	height: 2rem;
-	border: 2px solid var(--ql-border);
-	border-top-color: var(--ql-accent);
+	border: 2px solid var(--lumen-border);
+	border-top-color: var(--lumen-accent);
 	border-radius: 50%;
 	animation: spin 0.8s linear infinite;
 	margin-bottom: 1rem;
@@ -444,20 +437,20 @@ watch(
 .empty-icon {
 	width: 4rem;
 	height: 4rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	margin-bottom: 1rem;
 }
 
 .empty-title {
 	font-size: 1rem;
 	font-weight: 500;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	margin: 0 0 0.5rem 0;
 }
 
 .empty-description {
 	font-size: 0.875rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	margin: 0;
 }
 
@@ -468,8 +461,8 @@ watch(
 }
 
 .template-card {
-	background-color: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	background-color: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
 	padding: 1rem;
 	display: flex;
@@ -478,7 +471,7 @@ watch(
 }
 
 .template-card:hover {
-	border-color: var(--ql-accent);
+	border-color: var(--lumen-accent);
 }
 
 .template-header {
@@ -489,9 +482,9 @@ watch(
 }
 
 .template-icon {
-	font-size: 1.5rem;
-	line-height: 1;
+	display: inline-flex;
 	flex-shrink: 0;
+	color: var(--lumen-accent);
 }
 
 .template-info {
@@ -502,7 +495,7 @@ watch(
 .template-title {
 	font-size: 0.9375rem;
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	margin: 0 0 0.25rem 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -511,7 +504,7 @@ watch(
 
 .template-category {
 	font-size: 0.75rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .pin-btn {
@@ -519,15 +512,15 @@ watch(
 	border: none;
 	border-radius: 0.375rem;
 	background: transparent;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	cursor: pointer;
 	transition: all 0.15s ease;
 	flex-shrink: 0;
 }
 
 .pin-btn:hover {
-	background-color: var(--ql-bg);
-	color: var(--ql-accent);
+	background-color: var(--lumen-bg);
+	color: var(--lumen-accent);
 }
 
 .pin-btn.pinned {
@@ -541,7 +534,7 @@ watch(
 
 .template-description {
 	font-size: 0.8125rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	line-height: 1.5;
 	margin: 0 0 1rem 0;
 	flex: 1;
@@ -563,9 +556,9 @@ watch(
 	align-items: center;
 	gap: 0.25rem;
 	font-size: 0.75rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	padding: 0.25rem 0.5rem;
-	background-color: var(--ql-bg);
+	background-color: var(--lumen-bg);
 	border-radius: 0.25rem;
 }
 
@@ -576,7 +569,7 @@ watch(
 
 .use-btn {
 	padding: 0.5rem 1rem;
-	background-color: var(--ql-accent);
+	background-color: var(--lumen-accent);
 	color: white;
 	border: none;
 	border-radius: 0.375rem;
@@ -588,7 +581,7 @@ watch(
 }
 
 .use-btn:hover {
-	background-color: var(--ql-accent-hover);
+	background-color: var(--lumen-accent-hover);
 }
 
 /* Responsive */

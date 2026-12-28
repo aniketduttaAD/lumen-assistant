@@ -8,7 +8,7 @@
 
 """Set Opening Stock Tool: an import session's file becomes opening stock (#33996)."""
 
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -61,7 +61,7 @@ class SetOpeningStock(BaseTool):
             "required": ["session", "company", "posting_date", "columns"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         name = arguments.get("session")
         try:
             session = load_session(name)

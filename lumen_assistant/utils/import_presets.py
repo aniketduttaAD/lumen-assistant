@@ -24,9 +24,10 @@ import itertools
 import json
 import os
 import re
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
-from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -83,7 +84,7 @@ _STRPTIME = {"yyyy": "%Y", "yy": "%y", "MMM": "%b", "MM": "%m", "M": "%m", "dd":
 _NUMBERED = re.compile(r"^\s*(\S+)\s+·\s+(.+)$")
 
 
-def _number(text: str) -> Optional[Decimal]:
+def _number(text: str) -> Decimal | None:
     try:
         return Decimal(str(text).replace(",", "").strip())
     except (InvalidOperation, ValueError):
@@ -101,7 +102,7 @@ def _typed(value: Any) -> bool:
     return isinstance(value, Typed)
 
 
-def _decimal(text: str, typed: bool = False) -> Optional[Decimal]:
+def _decimal(text: str, typed: bool = False) -> Decimal | None:
     """``text`` read by the opening imports' number(): commas and points as the site's number
     format says, so '1500,50' where the site writes 1.500,50 is 1500.5, not 150050. None for
     what it refuses ('12,5' where the site writes 12.5): the cell is then kept for the dry run."""
@@ -116,7 +117,7 @@ def _decimal(text: str, typed: bool = False) -> Optional[Decimal]:
     return None if value is None else Decimal(repr(value))
 
 
-def _signed(text: str, typed: bool = False) -> Optional[Decimal]:
+def _signed(text: str, typed: bool = False) -> Decimal | None:
     """`₹ 1,23,456.00`, `-$175,804.25`, `(1,250)`, `(-)1,250`, `8,45,000 Dr`: the number, Dr positive."""
     s = text.strip()
     sign = 1
@@ -148,7 +149,7 @@ def _date(text: str, formats) -> str:
     return text
 
 
-def _parse_one(text: str, kind: str, spec: Dict[str, Any], typed: bool = False) -> str:
+def _parse_one(text: str, kind: str, spec: dict[str, Any], typed: bool = False) -> str:
     if kind in ("amount", "debit", "credit"):
         number = _signed(text, typed)
         if number is None:
@@ -194,7 +195,7 @@ def _parse_one(text: str, kind: str, spec: Dict[str, Any], typed: bool = False) 
     return text
 
 
-def parse(value: str, spec: Dict[str, Any]) -> str:
+def parse(value: str, spec: dict[str, Any]) -> str:
     """One cell, read the way a preset column says. A value no parser understands is kept as it
     was, so the dry run reports it; it never becomes 0."""
     typed = _typed(value)  # a CSV's text: '1.500' is the user's own format, not Python's 1.5
@@ -236,14 +237,14 @@ def _engine_fields(engine: str):
     }[engine]
 
 
-def engine_doctype(target: Dict[str, Any]) -> str:
+def engine_doctype(target: dict[str, Any]) -> str:
     """The record an engine target ends up creating, for the permission check."""
     if target["engine"] == "opening_invoices":
         return f"{target.get('invoice_type')} Invoice"
     return {"opening_stock": "Stock Reconciliation", "opening_balances": "Journal Entry"}[target["engine"]]
 
 
-def target_mapping(target: Dict[str, Any]) -> Dict[str, Any]:
+def target_mapping(target: dict[str, Any]) -> dict[str, Any]:
     """Output column -> field (or candidate fields, or an engine's field), constants and inputs included."""
     mapping = dict(target.get("mapping") or target.get("columns") or {})
     for extra in (target.get("constants") or []) + (target.get("inputs") or []):
@@ -275,7 +276,7 @@ def _field_spec(value: Any) -> bool:
     return isinstance(value, list) and bool(value) and _string_list(value)
 
 
-def validate_preset(preset: Any) -> Optional[str]:
+def validate_preset(preset: Any) -> str | None:
     """Why ``preset`` can't be used, or None."""
     if not isinstance(preset, dict):
         return "a preset must be a JSON object"
@@ -405,7 +406,7 @@ def validate_preset(preset: Any) -> Optional[str]:
         for item in target.get("inputs") or []:
             if not all(isinstance(item.get(k), str) and item[k] for k in ("name", "column", "field", "ask")):
                 return f"target '{name}': an input needs name, column, field and ask"
-        extra_columns: List[str] = []
+        extra_columns: list[str] = []
         for entry in (target.get("constants") or []) + (target.get("inputs") or []):
             if entry["column"] in columns or entry["column"] in extra_columns:
                 return f"target '{name}': column '{entry['column']}' appears twice"
@@ -431,13 +432,13 @@ def validate_preset(preset: Any) -> Optional[str]:
             if engine == "opening_invoices" and target.get("invoice_type") not in ("Sales", "Purchase"):
                 return f"target '{name}': invoice_type must be Sales or Purchase"
             allowed = _engine_fields(engine)
-            for field in target_mapping(target).values():
-                if field not in allowed:
-                    return f"target '{name}': '{field}' is not a field of {engine}"
+            for mapped_field in target_mapping(target).values():
+                if mapped_field not in allowed:
+                    return f"target '{name}': '{mapped_field}' is not a field of {engine}"
     return None
 
 
-def _preset_files() -> List[str]:
+def _preset_files() -> list[str]:
     """Lumen's preset files, then each hooked app's, in hook order."""
     files = sorted(glob.glob(os.path.join(PRESET_DIR, "*.json")))
     for entry in frappe.get_hooks(HOOK) or []:
@@ -450,7 +451,7 @@ def _preset_files() -> List[str]:
     return files
 
 
-def _read_file(path: str) -> List[Any]:
+def _read_file(path: str) -> list[Any]:
     try:
         # nosemgrep: frappe-security-file-traversal — Lumen's preset folder or a path a hooked app declares, not user input
         with open(path, encoding="utf-8") as f:
@@ -461,13 +462,13 @@ def _read_file(path: str) -> List[Any]:
     return content if isinstance(content, list) else [content]
 
 
-def load_presets() -> List[Dict[str, Any]]:
+def load_presets() -> list[dict[str, Any]]:
     """Every valid preset, Lumen's first; a later preset with the same id replaces the earlier one.
     Read once per request."""
     cached = getattr(frappe.local, "lumen_import_presets", None)
     if cached is not None:
         return cached
-    by_id: Dict[str, Dict[str, Any]] = {}
+    by_id: dict[str, dict[str, Any]] = {}
     for path in _preset_files():
         for preset in _read_file(path):
             try:
@@ -498,9 +499,9 @@ DROP_REASONS = ("title", "blank", "repeated_header", "totals", "footer", "groups
 
 @dataclass
 class Sheet:
-    name: Optional[str]
-    rows: List[List[str]]
-    indents: Optional[List[List[int]]] = None  # xlsx cell indent per cell, when a preset needs it
+    name: str | None
+    rows: list[list[str]]
+    indents: list[list[int]] | None = None  # xlsx cell indent per cell, when a preset needs it
 
 
 def _extension(file_doc) -> str:
@@ -514,7 +515,7 @@ def _content(file_doc) -> bytes:
     return file_bytes(file_doc)
 
 
-def _csv_rows(content: bytes) -> Iterator[List[str]]:
+def _csv_rows(content: bytes) -> Iterator[list[str]]:
     """A CSV's rows with cells as written, one at a time. Frappe's reader strips every cell, which
     loses the leading spaces that mark groups by indent. QuickBooks Desktop writes cp1252, Excel's
     "Unicode Text" UTF-16 (#34404)."""
@@ -522,7 +523,7 @@ def _csv_rows(content: bytes) -> Iterator[List[str]]:
     return (list(row) for row in csv.reader(io.StringIO(text), delimiter=csv_delimiter(text)))
 
 
-def _sheet_rows(file_doc) -> Iterator[Tuple[Optional[str], Iterator[List[str]]]]:
+def _sheet_rows(file_doc) -> Iterator[tuple[str | None, Iterator[list[str]]]]:
     """(sheet name, rows as text) for each sheet, lazily: a sheet is read only as far as it is
     consumed, and the next one only after it. A CSV is one sheet named None."""
     content = _content(file_doc)
@@ -545,7 +546,7 @@ def _reading(read):
         raise FileProblem(_("Could not read the file: {0}").format(_describe_read_error(e)))
 
 
-def head_rows(preset_list: Optional[List[Dict[str, Any]]] = None) -> int:
+def head_rows(preset_list: list[dict[str, Any]] | None = None) -> int:
     """How many rows matching needs from the top of a sheet: the largest header search, plus two
     for a two-row header, and never fewer than 22."""
     loaded = load_presets() if preset_list is None else preset_list
@@ -555,7 +556,7 @@ def head_rows(preset_list: Optional[List[Dict[str, Any]]] = None) -> int:
     return max(deepest + 2, MIN_HEAD_ROWS)
 
 
-def read_heads(file_doc, rows: Optional[int] = None) -> List[Sheet]:
+def read_heads(file_doc, rows: int | None = None) -> list[Sheet]:
     """The first ``rows`` rows (default: head_rows()) of every sheet, as text. Enough to match a
     preset; the rest of each sheet is never read."""
     limit = head_rows() if rows is None else rows
@@ -564,7 +565,7 @@ def read_heads(file_doc, rows: Optional[int] = None) -> List[Sheet]:
     )
 
 
-def read_sheet(file_doc, sheet_name: Optional[str]) -> Sheet:
+def read_sheet(file_doc, sheet_name: str | None) -> Sheet:
     """One sheet in full (for a CSV, sheet_name is None), up to MAX_PRESET_ROWS rows."""
 
     def read():
@@ -585,13 +586,13 @@ def read_sheet(file_doc, sheet_name: Optional[str]) -> Sheet:
     return _reading(read)
 
 
-def read_sheets(file_doc) -> List[Sheet]:
+def read_sheets(file_doc) -> list[Sheet]:
     """Every sheet of the file, every row as text, title rows and all. The tool does not use it:
     it reads read_heads, then read_sheet for the matched sheet only."""
     return _reading(lambda: [Sheet(name, list(cells)) for name, cells in _sheet_rows(file_doc)])
 
 
-def read_indents(file_doc, sheet_name: Optional[str]) -> Optional[List[List[int]]]:
+def read_indents(file_doc, sheet_name: str | None) -> list[list[int]] | None:
     """Each cell's indent in an .xlsx sheet. Read-only mode doesn't load cell styles, so the
     workbook is opened in full; only done when a matched preset finds groups by indent."""
     if _extension(file_doc) != "xlsx":
@@ -605,7 +606,7 @@ def read_indents(file_doc, sheet_name: Optional[str]) -> Optional[List[List[int]
         workbook.close()
 
 
-def uses_indent(preset: Dict[str, Any]) -> bool:
+def uses_indent(preset: dict[str, Any]) -> bool:
     methods = (preset.get("groups") or {}).get("method") or []
     return "indent" in (methods if isinstance(methods, list) else [methods])
 
@@ -615,18 +616,18 @@ def uses_indent(preset: Dict[str, Any]) -> bool:
 
 @dataclass
 class Match:
-    preset: Dict[str, Any]
+    preset: dict[str, Any]
     header_row: int  # 0-based index of the (first) header row
-    headers: List[str]
+    headers: list[str]
     score: float
     hits: int
 
 
-def _cell(row: List[str], index: Optional[int]) -> str:
+def _cell(row: list[str], index: int | None) -> str:
     return row[index] if index is not None and index < len(row) else ""
 
 
-def _header_cells(rows: List[List[str]], index: int, depth: int) -> List[str]:
+def _header_cells(rows: list[list[str]], index: int, depth: int) -> list[str]:
     upper = rows[index]
     if depth == 1:
         return [c.strip() for c in upper]
@@ -640,7 +641,7 @@ def _header_cells(rows: List[List[str]], index: int, depth: int) -> List[str]:
     return out
 
 
-def _found(group: List[str], names) -> bool:
+def _found(group: list[str], names) -> bool:
     return any(normalise(alias) in names for alias in group)
 
 
@@ -649,16 +650,16 @@ def _like(text: str, patterns: Iterable[str]) -> bool:
     return any(fnmatch.fnmatchcase(value, normalise(p)) for p in patterns)
 
 
-def _title_ok(signature: Dict[str, Any], rows: List[List[str]], index: int) -> bool:
+def _title_ok(signature: dict[str, Any], rows: list[list[str]], index: int) -> bool:
     patterns = signature.get("title")
     if not patterns:
         return True
     return any(_like(c, patterns) for row in rows[:index] for c in row if c.strip())
 
 
-def match_sheet(rows: List[List[str]], presets: List[Dict[str, Any]]) -> List[Match]:
+def match_sheet(rows: list[list[str]], presets: list[dict[str, Any]]) -> list[Match]:
     """Every preset whose signature this sheet has, best first; load order breaks ties."""
-    found: List[Match] = []
+    found: list[Match] = []
     for preset in presets:
         header = preset.get("header") or {}
         depth = header.get("rows", 1)
@@ -666,7 +667,7 @@ def match_sheet(rows: List[List[str]], presets: List[Dict[str, Any]]) -> List[Ma
         optional = signature.get("optional") or []
         min_optional = signature.get("min_optional") or 0
         has_title = 1 if signature.get("title") else 0
-        best: Optional[Match] = None
+        best: Match | None = None
         for index in range(min(header.get("search_rows", SEARCH_ROWS), len(rows))):
             headers = _header_cells(rows, index, depth)
             names = {normalise(h) for h in headers if h.strip()}
@@ -692,7 +693,7 @@ def match_sheet(rows: List[List[str]], presets: List[Dict[str, Any]]) -> List[Ma
     return found
 
 
-def missing_groups(rows: List[List[str]], preset: Dict[str, Any]) -> List[List[str]]:
+def missing_groups(rows: list[list[str]], preset: dict[str, Any]) -> list[list[str]]:
     """The required header groups no row in the search window has, for a preset the user named."""
     header = preset.get("header") or {}
     limit = min(header.get("search_rows", SEARCH_ROWS), len(rows))
@@ -705,11 +706,11 @@ def missing_groups(rows: List[List[str]], preset: Dict[str, Any]) -> List[List[s
     return [g for g in preset["signature"]["required"] if not _found(g, names)]
 
 
-def why_not(rows: List[List[str]], preset: Dict[str, Any]) -> Dict[str, Any]:
+def why_not(rows: list[list[str]], preset: dict[str, Any]) -> dict[str, Any]:
     """Why a preset the user named does not match: ``missing_headers`` (the required groups not
     found), and ``missing_title`` (the title patterns, when none is above any row that has the
     required groups) or ``needs_optional`` (when no such row has min_optional optional groups)."""
-    out: Dict[str, Any] = {"missing_headers": missing_groups(rows, preset)}
+    out: dict[str, Any] = {"missing_headers": missing_groups(rows, preset)}
     header = preset.get("header") or {}
     signature = preset["signature"]
     optional = signature.get("optional") or []
@@ -736,24 +737,24 @@ def why_not(rows: List[List[str]], preset: Dict[str, Any]) -> Dict[str, Any]:
 
 @dataclass
 class TargetRows:
-    target: Dict[str, Any]
-    header: List[str]
-    rows: List[List[str]] = field(default_factory=list)
+    target: dict[str, Any]
+    header: list[str]
+    rows: list[list[str]] = field(default_factory=list)
 
 
 @dataclass
 class Cleaned:
-    targets: List[TargetRows]
-    dropped: Dict[str, int]
-    no_target_values: Dict[str, List[str]]
+    targets: list[TargetRows]
+    dropped: dict[str, int]
+    no_target_values: dict[str, list[str]]
     rows_read: int
     #: The file's columns the preset doesn't read, kept as they are at the end of each target
-    carried: List[str] = field(default_factory=list)
+    carried: list[str] = field(default_factory=list)
 
 
 def _carried(
-    preset: Dict[str, Any], headers: List[str], positions: Dict[str, List[int]]
-) -> List[Tuple[int, str]]:
+    preset: dict[str, Any], headers: list[str], positions: dict[str, list[int]]
+) -> list[tuple[int, str]]:
     """(position, header) of the file's columns the preset reads nothing from. Live, 2026-11-06: a
     Zoho customers file's Customer Group and Territory were dropped without a word, so every row
     took the default group, a group node, and failed."""
@@ -769,7 +770,7 @@ def _carried(
         for name in group
     ]
     taken = {normalise(column) for column in known}
-    carried: List[Tuple[int, str]] = []
+    carried: list[tuple[int, str]] = []
     for i, header in enumerate(headers):
         name = str(header or "").strip()
         if i in read or not name or normalise(name) in taken:
@@ -779,10 +780,10 @@ def _carried(
     return carried
 
 
-def _positions(preset: Dict[str, Any], headers: List[str]) -> Dict[str, List[int]]:
+def _positions(preset: dict[str, Any], headers: list[str]) -> dict[str, list[int]]:
     """Output column -> the source positions to read it from (the first filled one wins)."""
     names = [normalise(h) for h in headers]
-    out: Dict[str, List[int]] = {}
+    out: dict[str, list[int]] = {}
     for column, spec in preset["columns"].items():
         # A file column named as the output column itself is read too, after the export's own
         # names: _carried counts that name as the preset's, so it isn't carried, and a file whose
@@ -799,14 +800,14 @@ def _positions(preset: Dict[str, Any], headers: List[str]) -> Dict[str, List[int
     return out
 
 
-def _read(row: List[str], positions: List[int]) -> str:
+def _read(row: list[str], positions: list[int]) -> str:
     for i in positions:
         if _cell(row, i).strip():
             return _cell(row, i)
     return ""
 
 
-def _level(sheet: Sheet, r: int, positions: List[int]) -> int:
+def _level(sheet: Sheet, r: int, positions: list[int]) -> int:
     col = next((i for i in positions if _cell(sheet.rows[r], i).strip()), positions[0] if positions else 0)
     text = _cell(sheet.rows[r], col)
     indent = 0
@@ -815,7 +816,7 @@ def _level(sheet: Sheet, r: int, positions: List[int]) -> int:
     return indent * 100 + len(text) - len(text.lstrip(" "))
 
 
-def _group_rows(sheet: Sheet, kept: List[int], preset: Dict[str, Any], positions) -> set:
+def _group_rows(sheet: Sheet, kept: list[int], preset: dict[str, Any], positions) -> set:
     spec = preset.get("groups")
     if not spec:
         return set()
@@ -848,7 +849,7 @@ def _group_rows(sheet: Sheet, kept: List[int], preset: Dict[str, Any], positions
     return out
 
 
-def _when(when: Optional[Dict[str, Any]], values: Dict[str, str]) -> bool:
+def _when(when: dict[str, Any] | None, values: dict[str, str]) -> bool:
     if not when:
         return True
     value = values.get(when["column"], "")
@@ -876,7 +877,7 @@ def clean(sheet: Sheet, match: Match) -> Cleaned:
     dropped = dict.fromkeys(DROP_REASONS, 0)
     dropped["title"] = match.header_row
 
-    kept: List[int] = []
+    kept: list[int] = []
     totals: set = set()
     first_data = match.header_row + depth
     for r in range(first_data, len(sheet.rows)):
@@ -900,7 +901,7 @@ def clean(sheet: Sheet, match: Match) -> Cleaned:
     group_spec = preset.get("groups") or {}
     carry = group_spec.get("carry_to")
     current_group = ""
-    built: List[Dict[str, str]] = []
+    built: list[dict[str, str]] = []
     for r in sorted(totals.union(kept)):
         row = sheet.rows[r]
         if r in totals:
@@ -950,7 +951,7 @@ def clean(sheet: Sheet, match: Match) -> Cleaned:
     own = {id(t): list(columns) if t.get("doctype") else list(preset["columns"]) for t in preset["targets"]}
     targets = [TargetRows(t, own[id(t)]) for t in preset["targets"]]
     split_on = list(dict.fromkeys(t["when"]["column"] for t in preset["targets"] if t.get("when")))
-    no_target: Dict[str, List[str]] = {}
+    no_target: dict[str, list[str]] = {}
     for values in built:
         for target in targets:
             if _when(target.target.get("when"), values):
@@ -973,14 +974,14 @@ def clean(sheet: Sheet, match: Match) -> Cleaned:
     )
 
 
-def missing_inputs(target: Dict[str, Any], values: Dict[str, Any]) -> List[Dict[str, Any]]:
+def missing_inputs(target: dict[str, Any], values: dict[str, Any]) -> list[dict[str, Any]]:
     """The inputs a target needs that the user hasn't given yet."""
     return [i for i in target.get("inputs") or [] if not str((values or {}).get(i["name"]) or "").strip()]
 
 
-def finish(rows: TargetRows, values: Dict[str, Any]) -> TargetRows:
+def finish(rows: TargetRows, values: dict[str, Any]) -> TargetRows:
     """The target's rows with its constant and input columns added."""
-    extra: List[Tuple[str, str]] = [(c["column"], c["value"]) for c in rows.target.get("constants") or []]
+    extra: list[tuple[str, str]] = [(c["column"], c["value"]) for c in rows.target.get("constants") or []]
     extra += [(i["column"], str(values[i["name"]]).strip()) for i in rows.target.get("inputs") or []]
     # A column the file has itself (carried, as a Zoho file's Customer Type): its values win, the
     # preset's fill only its blank cells. Added again, it was a second column of the same name.

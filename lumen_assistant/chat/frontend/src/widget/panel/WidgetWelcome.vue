@@ -136,7 +136,7 @@ watch(() => items.value.length, (n) => n && (hadItems.value = true), { immediate
 
 // The widget has no pages of its own: signal links open Lumen Chat.
 function openInChat(href) {
-	window.open("/copilot" + href, "_blank", "noopener");
+	window.open("/lumen" + href, "_blank", "noopener");
 }
 
 // The endpoint ranks templates by the page's type and doctype; the name never goes to the server.

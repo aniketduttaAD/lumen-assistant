@@ -1,4 +1,4 @@
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -41,7 +41,7 @@ class GetCrmActivity(CrmTool):
             "required": ["doctype", "name"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         from crm.api.activities import get_activities
 
         doc, error = resolve_record(arguments.get("doctype"), arguments.get("name"))

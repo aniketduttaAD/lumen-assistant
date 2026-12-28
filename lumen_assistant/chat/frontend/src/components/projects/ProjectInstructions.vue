@@ -19,7 +19,7 @@
 				class="instructions-input"
 				rows="6"
 				:aria-label="__('Project instructions')"
-				:placeholder="__('How should the assistant work in this project?')"
+				:placeholder="__('How should Lumen Chat work in this project?')"
 				@keydown.esc.stop.prevent="cancel"
 			></textarea>
 			<div class="instructions-footer">
@@ -48,7 +48,7 @@
 			</button>
 		</template>
 		<p v-else class="instructions-empty">
-			{{ __("No instructions yet. Add how the assistant should work in this project.") }}
+			{{ __("No instructions yet. Add how Lumen Chat should work in this project.") }}
 		</p>
 	</section>
 </template>
@@ -110,9 +110,9 @@ function cancel() {
 
 <style scoped>
 .instructions {
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.75rem;
-	background: var(--ql-surface);
+	background: var(--lumen-surface);
 	padding: 0.875rem 1rem;
 }
 
@@ -126,14 +126,14 @@ function cancel() {
 .instructions-title {
 	font-size: 0.75rem;
 	font-weight: 600;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
 }
 
 .link-btn {
 	font-size: 0.8125rem;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	background: none;
 	border: none;
 	cursor: pointer;
@@ -141,7 +141,7 @@ function cancel() {
 
 .instructions-text {
 	font-size: 0.875rem;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
 }
@@ -159,16 +159,16 @@ function cancel() {
 
 .instructions-empty {
 	font-size: 0.875rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .instructions-input {
 	width: 100%;
 	font: inherit;
 	font-size: 0.875rem;
-	color: var(--ql-text);
-	background: var(--ql-bg);
-	border: 1px solid var(--ql-border);
+	color: var(--lumen-text);
+	background: var(--lumen-bg);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
 	padding: 0.5rem 0.625rem;
 	resize: vertical;
@@ -176,7 +176,7 @@ function cancel() {
 }
 
 .instructions-input:focus {
-	border-color: var(--ql-accent);
+	border-color: var(--lumen-accent);
 }
 
 .instructions-footer {
@@ -188,11 +188,11 @@ function cancel() {
 
 .counter {
 	font-size: 0.75rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .counter.over {
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 }
 
 .actions {
@@ -212,7 +212,7 @@ function cancel() {
 
 .btn-primary {
 	color: white;
-	background: var(--ql-accent);
+	background: var(--lumen-accent);
 }
 
 .btn-primary:disabled {
@@ -221,7 +221,7 @@ function cancel() {
 }
 
 .btn-secondary {
-	color: var(--ql-text);
-	background: var(--ql-subtle);
+	color: var(--lumen-text);
+	background: var(--lumen-subtle);
 }
 </style>

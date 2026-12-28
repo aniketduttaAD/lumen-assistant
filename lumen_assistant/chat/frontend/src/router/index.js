@@ -40,7 +40,7 @@ const routes = [
 ];
 
 const router = createRouter({
-	history: createWebHistory("/copilot/"),
+	history: createWebHistory("/lumen/"),
 	routes,
 });
 

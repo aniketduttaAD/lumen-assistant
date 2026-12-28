@@ -164,7 +164,7 @@ const stream = computed(() => {
 	for (const block of props.blocks || []) {
 		if (block.type === "tool_call") {
 			const row = toolRowFrom(block);
-			// Internal tools (get_skill, delegate, workspace_*) stay invisible.
+			// Internal tools (load_skill, delegate, workspace_*) stay invisible.
 			if (row) entries.push({ kind: "tool", key: block.id, row });
 		} else if (RENDERED_TYPES.has(block.type)) {
 			entries.push({ kind: block.type, key: block.id, block });
@@ -201,15 +201,15 @@ const summaryText = computed(() =>
 .processing-card {
 	margin: 0.5rem 0;
 	padding: 0.125rem 0.625rem;
-	border: 1px solid var(--ql-border);
-	background: var(--ql-surface);
+	border: 1px solid var(--lumen-border);
+	background: var(--lumen-surface);
 	border-radius: 0.625rem;
 	overflow: hidden;
 	transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .processing-card.processing-active {
-	background-color: var(--ql-accent-soft);
+	background-color: var(--lumen-accent-soft);
 	border-color: transparent;
 }
 
@@ -224,7 +224,7 @@ const summaryText = computed(() =>
 	align-items: center;
 	gap: 0.5rem;
 	padding: 0.4375rem 0.125rem;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 	font-size: 0.8125rem;
 	font-weight: 500;
 	transition: color 0.15s ease;
@@ -235,7 +235,7 @@ const summaryText = computed(() =>
 }
 
 .processing-card-header:is(button):hover {
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 
 /* Status Icon */
@@ -251,28 +251,28 @@ const summaryText = computed(() =>
 }
 
 .processing-status-icon.status-active {
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	animation: processing-spin 1s linear infinite;
 }
 
 .processing-status-icon.status-complete {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .processing-status-icon.status-error {
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 }
 
 .processing-status-icon.status-stopped {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .processing-status-icon.status-neutral {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .processing-status-icon.status-waiting {
-	color: var(--ql-gold, #c9a227);
+	color: var(--lumen-gold, #0891B2);
 }
 
 @keyframes processing-spin {
@@ -293,7 +293,7 @@ const summaryText = computed(() =>
 }
 
 .processing-active .processing-summary {
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 
 /* Chevron */
@@ -301,7 +301,7 @@ const summaryText = computed(() =>
 	flex-shrink: 0;
 	width: 0.75rem;
 	height: 0.75rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 	opacity: 0.6;
 }
@@ -332,7 +332,7 @@ const summaryText = computed(() =>
 /* The run itself — one rail down the left ties the thinking blocks, tool rows
    and resolved approvals of a step into a single continuous sequence. */
 .processing-stream {
-	border-left: 1.5px solid var(--ql-border);
+	border-left: 1.5px solid var(--lumen-border);
 	padding-left: 12px;
 	margin: 2px 0 8px;
 	display: flex;

@@ -23,7 +23,7 @@
 				/>
 				<h1 v-else class="project-title">
 					<button class="title-btn" data-test="project-title" @click="start">
-						📁 {{ project.title }}
+						<VectorIcon name="folder" :size="18" /> {{ project.title }}
 					</button>
 				</h1>
 
@@ -36,7 +36,7 @@
 						:aria-label="__('Project options')"
 						@click="menuOpen = !menuOpen"
 					>
-						⋯
+						<VectorIcon name="more-horizontal" :size="18" />
 					</button>
 					<div v-if="menuOpen" class="menu" role="menu">
 						<button
@@ -82,6 +82,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { storeToRefs } from "pinia";
 import ConfirmModal from "@/components/common/ConfirmModal.vue";
+import VectorIcon from "@/components/common/VectorIcon.vue";
 import ProjectChats from "@/components/projects/ProjectChats.vue";
 import ProjectContext from "@/components/projects/ProjectContext.vue";
 import { useProjectsStore } from "@/stores/projectsStore";
@@ -232,11 +233,11 @@ onBeforeUnmount(detachListeners);
 .state {
 	text-align: center;
 	padding: 3rem 1rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .back-link {
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 }
 
 .project-header {
@@ -250,10 +251,13 @@ onBeforeUnmount(detachListeners);
 	min-width: 0;
 	font-size: 1.375rem;
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .title-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
 	font: inherit;
 	color: inherit;
 	background: none;
@@ -273,9 +277,9 @@ onBeforeUnmount(detachListeners);
 	font: inherit;
 	font-size: 1.375rem;
 	font-weight: 600;
-	color: var(--ql-text);
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-accent);
+	color: var(--lumen-text);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-accent);
 	border-radius: 0.375rem;
 	padding: 0 0.375rem;
 	outline: none;
@@ -289,7 +293,7 @@ onBeforeUnmount(detachListeners);
 .menu-btn {
 	padding: 0.25rem 0.625rem;
 	font-size: 1.125rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	background: none;
 	border: none;
 	border-radius: 0.375rem;
@@ -298,8 +302,8 @@ onBeforeUnmount(detachListeners);
 
 .menu-btn:hover,
 .menu-btn[aria-expanded="true"] {
-	color: var(--ql-text);
-	background-color: var(--ql-subtle);
+	color: var(--lumen-text);
+	background-color: var(--lumen-subtle);
 }
 
 .menu {
@@ -309,8 +313,8 @@ onBeforeUnmount(detachListeners);
 	z-index: 30;
 	min-width: 10rem;
 	padding: 0.25rem;
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
 	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
 }
@@ -321,7 +325,7 @@ onBeforeUnmount(detachListeners);
 	text-align: left;
 	padding: 0.375rem 0.625rem;
 	font-size: 0.875rem;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	background: none;
 	border: none;
 	border-radius: 0.375rem;
@@ -329,10 +333,10 @@ onBeforeUnmount(detachListeners);
 }
 
 .menu-item:hover {
-	background-color: var(--ql-subtle);
+	background-color: var(--lumen-subtle);
 }
 
 .menu-item.danger {
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 }
 </style>

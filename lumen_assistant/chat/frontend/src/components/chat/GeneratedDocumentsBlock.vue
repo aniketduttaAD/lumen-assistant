@@ -92,9 +92,9 @@ function toPreviewPayload(item) {
 .generated-docs-block {
 	margin-top: 0.75rem;
 	padding: 0.5rem 0.75rem;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
-	background-color: var(--ql-subtle, rgba(0, 0, 0, 0.02));
+	background-color: var(--lumen-subtle, rgba(0, 0, 0, 0.02));
 }
 
 .generated-docs-header {
@@ -106,14 +106,14 @@ function toPreviewPayload(item) {
 	background: transparent;
 	border: none;
 	cursor: pointer;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	font-size: 0.8125rem;
 	font-weight: 500;
 	text-align: left;
 }
 
 .generated-docs-header:hover {
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .generated-docs-chevron {
@@ -133,11 +133,11 @@ function toPreviewPayload(item) {
 
 .generated-docs-count {
 	padding: 0.0625rem 0.375rem;
-	background-color: var(--ql-subtle);
+	background-color: var(--lumen-subtle);
 	border-radius: 999px;
 	font-size: 0.75rem;
 	font-weight: 600;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .generated-docs-list {
@@ -156,19 +156,19 @@ function toPreviewPayload(item) {
 	padding: 0.375rem 0.5rem;
 	border-radius: 0.375rem;
 	font-size: 0.8125rem;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	transition: background-color 120ms ease;
 }
 
 .generated-docs-item:hover {
-	background-color: var(--ql-subtle);
+	background-color: var(--lumen-subtle);
 }
 
 .generated-docs-icon {
 	width: 0.9375rem;
 	height: 0.9375rem;
 	flex-shrink: 0;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 }
 
 .generated-docs-name {
@@ -180,13 +180,13 @@ function toPreviewPayload(item) {
 
 .generated-docs-type {
 	font-size: 0.6875rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	font-weight: 400;
 }
 
 .generated-docs-size {
 	font-size: 0.6875rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	font-variant-numeric: tabular-nums;
 }
 
@@ -196,9 +196,9 @@ function toPreviewPayload(item) {
 	gap: 0.25rem;
 	padding: 0.1875rem 0.5rem;
 	background: transparent;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.3125rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	font-size: 0.75rem;
 	font-weight: 500;
 	cursor: pointer;
@@ -206,9 +206,9 @@ function toPreviewPayload(item) {
 }
 
 .generated-docs-open:hover {
-	color: var(--ql-accent);
-	border-color: var(--ql-accent);
-	background-color: var(--ql-subtle);
+	color: var(--lumen-accent);
+	border-color: var(--lumen-accent);
+	background-color: var(--lumen-subtle);
 }
 
 .generated-docs-open svg {

@@ -22,7 +22,7 @@ Executes Python code safely in a restricted environment.
 import ast
 import os
 import sys
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -165,7 +165,7 @@ class ExecutePythonCode(BaseTool):
             "required": ["code"],
         }
 
-    def _check_library_availability(self) -> Dict[str, bool]:
+    def _check_library_availability(self) -> dict[str, bool]:
         """Check which data science libraries are available at initialization"""
         libraries = {}
 
@@ -226,7 +226,7 @@ PRE-LOADED: pd, np, frappe, math, datetime, json, re, statistics, random"""
 
         return base_description
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Execute Python code safely with secure user context and read-only database"""
         code = arguments.get("code", "")
         data_query = arguments.get("data_query")
@@ -323,8 +323,8 @@ PRE-LOADED: pd, np, frappe, math, datetime, json, re, statistics, random"""
         capture_output: bool,
         return_variables: list,
         current_user: str,
-        audit_info: Dict[str, Any],
-    ) -> Dict[str, Any]:
+        audit_info: dict[str, Any],
+    ) -> dict[str, Any]:
         """Execute code in an isolated subprocess with resource limits.
 
         Spawns a child process so that RLIMIT_CPU, RLIMIT_AS, and SIGALRM
@@ -518,7 +518,7 @@ PRE-LOADED: pd, np, frappe, math, datetime, json, re, statistics, random"""
 
         return result
 
-    def _preprocess_code_for_common_errors(self, code: str) -> Dict[str, Any]:
+    def _preprocess_code_for_common_errors(self, code: str) -> dict[str, Any]:
         """Auto-fix common pandas/numpy errors before execution"""
         import re
 
@@ -581,7 +581,7 @@ PRE-LOADED: pd, np, frappe, math, datetime, json, re, statistics, random"""
 
         return {"success": True, "code": code, "fixes_applied": fixes_applied}
 
-    def _check_and_handle_imports(self, code: str) -> Dict[str, Any]:
+    def _check_and_handle_imports(self, code: str) -> dict[str, Any]:
         """Rewrite imports of pre-loaded modules; report any other import.
 
         The sandbox has no import statement, but the modules in PRELOADED_MODULES
@@ -744,7 +744,7 @@ PRE-LOADED: pd, np, frappe, math, datetime, json, re, statistics, random"""
 
         return "\n".join(cleaned_lines)
 
-    def _scan_for_dangerous_operations(self, code: str) -> Dict[str, Any]:
+    def _scan_for_dangerous_operations(self, code: str) -> dict[str, Any]:
         """
         Scan code for potentially dangerous operations before execution
 
@@ -835,7 +835,7 @@ PRE-LOADED: pd, np, frappe, math, datetime, json, re, statistics, random"""
 
         return {"success": True}
 
-    def _sanitize_unicode(self, code: str) -> Dict[str, Any]:
+    def _sanitize_unicode(self, code: str) -> dict[str, Any]:
         """
         Sanitize Unicode characters in code to prevent encoding errors
 

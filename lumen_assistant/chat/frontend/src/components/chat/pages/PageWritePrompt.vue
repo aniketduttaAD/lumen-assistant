@@ -19,13 +19,13 @@
 		</dl>
 		<p v-if="request.note" class="pwp-note">{{ request.note }}</p>
 		<div class="pwp-buttons">
-			<button type="button" class="ql-btn ql-btn-reject" data-test="page-write-deny" @click="emit('decide', false)">
+			<button type="button" class="lumen-btn lumen-btn-reject" data-test="page-write-deny" @click="emit('decide', false)">
 				{{ __("Don't allow") }}
 			</button>
 			<button
 				v-if="request.trustable"
 				type="button"
-				class="ql-btn ql-btn-reject"
+				class="lumen-btn lumen-btn-reject"
 				data-test="page-write-trust"
 				:disabled="!armed"
 				@click="emit('decide', 'page')"
@@ -34,7 +34,7 @@
 			</button>
 			<button
 				type="button"
-				class="ql-btn ql-btn-approve"
+				class="lumen-btn lumen-btn-approve"
 				data-test="page-write-allow"
 				:disabled="!armed"
 				@click="emit('decide', 'once')"
@@ -95,9 +95,9 @@ onBeforeUnmount(() => clearTimeout(timer));
 	gap: 8px;
 	max-height: min(70%, 520px);
 	padding: 12px 14px;
-	border: 1px solid color-mix(in srgb, var(--ql-gold) 45%, var(--ql-border));
-	border-radius: var(--ql-radius-lg);
-	background: var(--ql-surface);
+	border: 1px solid color-mix(in srgb, var(--lumen-gold) 45%, var(--lumen-border));
+	border-radius: var(--lumen-radius-lg);
+	background: var(--lumen-surface);
 	box-shadow: 0 8px 24px rgba(26, 26, 23, 0.16);
 }
 .pwp-head {
@@ -111,7 +111,7 @@ onBeforeUnmount(() => clearTimeout(timer));
 	height: 16px;
 	margin-top: 2px;
 	fill: none;
-	stroke: var(--ql-gold);
+	stroke: var(--lumen-gold);
 	stroke-width: 1.8;
 	stroke-linecap: round;
 	stroke-linejoin: round;
@@ -122,19 +122,19 @@ onBeforeUnmount(() => clearTimeout(timer));
 	margin: 0;
 	font-size: 13px;
 	line-height: 1.45;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	overflow-wrap: anywhere;
 }
 .pwp-count {
 	flex: none;
 	font-size: 12px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 .pwp-warning {
 	margin: 0;
 	font-size: 12px;
 	font-weight: 600;
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 }
 .pwp-fields {
 	display: grid;
@@ -144,15 +144,15 @@ onBeforeUnmount(() => clearTimeout(timer));
 	margin: 0;
 	padding: 8px 10px;
 	overflow: auto;
-	border-radius: var(--ql-radius-md);
-	background: var(--ql-subtle);
+	border-radius: var(--lumen-radius-md);
+	background: var(--lumen-subtle);
 	font-size: 12px;
 	line-height: 1.45;
 }
 .pwp-note {
 	margin: 0;
 	font-size: 12px;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 .pwp-buttons {
 	display: flex;

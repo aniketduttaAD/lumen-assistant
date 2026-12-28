@@ -17,7 +17,7 @@
 """
 Lumen Chat User Preferences - Per-user UI settings.
 
-Note: Quota management is handled by AR, not locally.
+Note: Quota management is handled by Lumen Chat, not locally.
 """
 
 import json

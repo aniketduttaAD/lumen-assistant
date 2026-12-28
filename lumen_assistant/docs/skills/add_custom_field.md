@@ -2,7 +2,7 @@
 
 ## Overview
 
-Adds a field to an existing form, such as "add a vehicle number to Delivery Note" or "we need a PO reference on every invoice". This creates a `Custom Field` document, and Frappe adds the database column when it's saved. Follow `get_skill("setup-change-protocol")` for the plan, the confirmation and the change log. This skill covers what goes into the record.
+Adds a field to an existing form, such as "add a vehicle number to Delivery Note" or "we need a PO reference on every invoice". This creates a `Custom Field` document, and Frappe adds the database column when it's saved. Follow `load_skill("setup-change-protocol")` for the plan, the confirmation and the change log. This skill covers what goes into the record.
 
 **Only a System Manager can do this.** `Custom Field` is write-protected for every other role.
 
@@ -18,7 +18,7 @@ after). Never in `records` or `documents`: they refuse a customisation.
 - "Add a field for X on Y", "we need to capture X on every Y", "can Y have a place to enter X?"
 
 **Not for** changing a standard field's label, default, mandatory flag or visibility. Load `property-setter` and write a Property Setter. Not for a whole new document type.
-<!-- Loaded by load_skill. Points label/default/reqd/hidden changes at property-setter. User instruction: Implement the plan as specified. -->
+<!-- Loaded by load_skill. Points label/default/reqd/hidden changes at property-setter.  -->
 
 ## Workflow
 

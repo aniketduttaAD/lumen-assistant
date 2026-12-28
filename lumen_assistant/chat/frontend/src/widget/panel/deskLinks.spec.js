@@ -13,7 +13,7 @@ describe("deskRouteFor", () => {
 
 	it("leaves other origins, other paths and bare prefixes to the browser", () => {
 		expect(deskRouteFor("https://evil.example/app/todo")).toBeNull();
-		expect(deskRouteFor("/copilot/chat")).toBeNull();
+		expect(deskRouteFor("/lumen/chat")).toBeNull();
 		expect(deskRouteFor("/app/")).toBeNull();
 		expect(deskRouteFor("/application/x")).toBeNull();
 		expect(deskRouteFor("")).toBeNull();

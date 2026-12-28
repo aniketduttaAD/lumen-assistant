@@ -327,7 +327,7 @@ def archive_session(session_id: str) -> dict:
 
     The local Lumen Chat Messages are preserved (marked is_archived=1) so the
     user retains their data on their own instance. Under the stateless default
-    AR holds no conversation to delete, so cleanup is purely local: archive the
+    Lumen Chat holds no conversation to delete, so cleanup is purely local: archive the
     rows and drop the session-state blob.
 
     Args:
@@ -377,7 +377,7 @@ def delete_session(session_id: str) -> dict:
     Archive a session (backward compatibility wrapper for mobile).
 
     Calls archive_session() internally — local data is preserved,
-    AR-side data is hard-deleted.
+    Lumen Chat-side data is hard-deleted.
     """
     return archive_session(session_id)
 
@@ -388,7 +388,7 @@ def archive_all_conversations() -> dict:
     Archive all conversations for the current user.
 
     Marks all local Lumen Chat Messages as archived and drops each session's
-    zero-retention state blob. Under the stateless default AR holds no
+    zero-retention state blob. Under the stateless default Lumen Chat holds no
     conversation to delete, so cleanup is purely local.
 
     Returns:

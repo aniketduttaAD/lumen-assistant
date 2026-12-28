@@ -49,12 +49,12 @@
 	width: 56px;
 	height: 56px;
 	border-radius: 50%;
-	background: var(--ql-accent);
+	background: var(--lumen-accent);
 	color: #ffffff;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	box-shadow: 0 8px 24px -8px var(--ql-accent-soft);
+	box-shadow: 0 8px 24px -8px var(--lumen-accent-soft);
 	flex-shrink: 0;
 }
 .mic svg { width: 24px; height: 24px; }
@@ -63,7 +63,7 @@
 	position: absolute;
 	inset: -6px;
 	border-radius: 50%;
-	border: 2px solid var(--ql-accent);
+	border: 2px solid var(--lumen-accent);
 	opacity: 0.5;
 	animation: mic-pulse 1.6s ease-out infinite;
 }
@@ -77,7 +77,7 @@
 .wave span {
 	width: 3px;
 	border-radius: 2px;
-	background: var(--ql-accent);
+	background: var(--lumen-accent);
 	animation: wave 1.1s ease-in-out infinite;
 }
 .wave span:nth-child(1) { height: 40%; animation-delay: 0.0s; }
@@ -96,16 +96,16 @@
 .chip {
 	padding: 5px 11px;
 	border-radius: 999px;
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	font-size: 12px;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 .chip-active {
-	background: var(--ql-accent-soft);
-	border-color: var(--ql-accent);
-	color: var(--ql-accent-hover);
-	box-shadow: 0 0 10px var(--ql-accent-soft);
+	background: var(--lumen-accent-soft);
+	border-color: var(--lumen-accent);
+	color: var(--lumen-accent-hover);
+	box-shadow: 0 0 10px var(--lumen-accent-soft);
 }
 
 @keyframes mic-pulse {

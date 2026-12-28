@@ -24,7 +24,8 @@ assigned raw and the save failed on ``.is_new()`` (issue #291). Deciding it here
 once, keeps the two tools from disagreeing about what a child table is.
 """
 
-from typing import Any, Dict, Iterable, List, Optional, Set
+from collections.abc import Iterable
+from typing import Any, Optional
 
 import frappe
 
@@ -36,7 +37,7 @@ class ChildRowError(ValueError):
         super().__init__(message)
         self.field = field
 
-    def as_result(self) -> Dict[str, Any]:
+    def as_result(self) -> dict[str, Any]:
         return {
             "success": False,
             "error": str(self),
@@ -45,12 +46,12 @@ class ChildRowError(ValueError):
         }
 
 
-def child_table_fields(meta) -> Dict[str, Any]:
+def child_table_fields(meta) -> dict[str, Any]:
     """Every child-table field on ``meta`` by fieldname: Table and Table MultiSelect alike."""
     return {df.fieldname: df for df in meta.get_table_fields()}
 
 
-def multiselect_link_field(child_doctype: str) -> Optional[str]:
+def multiselect_link_field(child_doctype: str) -> str | None:
     """The field a Table MultiSelect row keeps its value in.
 
     Desk uses the child doctype's first Link field (``get_link_field`` in
@@ -63,7 +64,7 @@ def multiselect_link_field(child_doctype: str) -> Optional[str]:
     )
 
 
-def normalize_child_rows(df, value: Any) -> List[Dict[str, Any]]:
+def normalize_child_rows(df, value: Any) -> list[dict[str, Any]]:
     """Turn a tool's value for child-table field ``df`` into row dicts for ``doc.append``.
 
     Rows are copied, because ``doc.append`` writes ``doctype`` into the dict it is
@@ -101,6 +102,6 @@ def normalize_child_rows(df, value: Any) -> List[Dict[str, Any]]:
     return rows
 
 
-def restricted_row_keys(rows: Iterable[Dict[str, Any]], restricted: Set[str]) -> List[str]:
+def restricted_row_keys(rows: Iterable[dict[str, Any]], restricted: set[str]) -> list[str]:
     """The restricted keys any of ``rows`` tries to set, sorted and without repeats."""
     return sorted({key for row in rows for key in row if key in restricted})

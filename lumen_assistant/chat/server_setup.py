@@ -5,7 +5,7 @@
 """Check that the web server can carry Lumen.
 
 The browser's chat request returns at once and a relay thread holds the stream, but a turn
-still brings a stream of short requests: the chat's own polling, AR's MCP callbacks into the
+still brings a stream of short requests: the chat's own polling, Lumen Chat's MCP callbacks into the
 site, and the person's page loads. Gunicorn's default sync workers serve one request at a time,
 so those queue behind each other. This reads the flags the running gunicorn master was started
 with (GUNICORN_CMD_ARGS included) and compares the request slots they give against the number of
@@ -25,7 +25,7 @@ RECOMMENDED_FIX = "--worker-class gthread --threads 8"
 RELAY_WORKER_FIX = "bench worker --queue lumen_relay"
 DEFAULT_EXPECTED_CHATTERS = 10
 
-# Each chat needs one slot for AR's MCP callbacks and one for the rest of that person's requests.
+# Each chat needs one slot for Lumen Chat's MCP callbacks and one for the rest of that person's requests.
 SLOTS_PER_CHATTER = 2
 
 _GUNICORN_DEFAULTS = {"worker_class": "sync", "workers": 1, "threads": 1, "timeout": 30}

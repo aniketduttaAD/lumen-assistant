@@ -22,7 +22,7 @@ not standalone visualizations.
 """
 
 import json
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -113,7 +113,7 @@ class CreateDashboardChart(BaseTool):
             "Use this for visual representations of business data on dashboards."
         )
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Create dashboard chart"""
         try:
             chart_name = arguments.get("chart_name")
@@ -237,7 +237,7 @@ class CreateDashboardChart(BaseTool):
             return {"success": False, "error": error_msg}
 
     @staticmethod
-    def _unreadable_chart_fields(meta, arguments: Dict) -> List[str]:
+    def _unreadable_chart_fields(meta, arguments: dict) -> list[str]:
         """The chart's fields and filter fields the user may not read (#390).
 
         A Dashboard Chart counts, sums and groups through frappe.get_all, which skips field
@@ -264,8 +264,8 @@ class CreateDashboardChart(BaseTool):
         return list(dict.fromkeys(hidden))
 
     def _validate_required_fields(
-        self, arguments: Dict, available_fields: Dict, chart_type: str, aggregate_function: str
-    ) -> Dict[str, Any]:
+        self, arguments: dict, available_fields: dict, chart_type: str, aggregate_function: str
+    ) -> dict[str, Any]:
         """Validate required fields based on chart type and aggregation function"""
         errors = []
         warnings = []
@@ -357,9 +357,9 @@ class CreateDashboardChart(BaseTool):
         chart_name: str,
         chart_type: str,
         doctype: str,
-        arguments: Dict,
+        arguments: dict,
         aggregate_function: str,
-        available_fields: Dict,
+        available_fields: dict,
     ):
         """Create Dashboard Chart document with correct field mappings"""
 
@@ -449,7 +449,7 @@ class CreateDashboardChart(BaseTool):
 
         return frappe.get_doc(chart_data)
 
-    def _convert_filters_to_frappe_format(self, filters: Dict, doctype: str) -> List:
+    def _convert_filters_to_frappe_format(self, filters: dict, doctype: str) -> list:
         """Convert filters from dict format to Frappe's list format"""
         # Return empty list for no filters (Frappe handles this correctly)
         if not filters:
@@ -470,7 +470,7 @@ class CreateDashboardChart(BaseTool):
 
         return frappe_filters
 
-    def _validate_chart_before_creation(self, chart_data: Dict) -> Dict[str, Any]:
+    def _validate_chart_before_creation(self, chart_data: dict) -> dict[str, Any]:
         """Validate chart configuration by testing data retrieval"""
         try:
             # Test chart data retrieval using Frappe's dashboard chart logic
@@ -517,7 +517,7 @@ class CreateDashboardChart(BaseTool):
                     "suggestion": "Check chart configuration: field names, filters, and DocType access",
                 }
 
-    def _detect_date_field(self, available_fields: Dict) -> Optional[str]:
+    def _detect_date_field(self, available_fields: dict) -> str | None:
         """Auto-detect suitable date field for time series"""
         # Priority order for date fields (only check if they actually exist)
         priority_fields = ["posting_date", "transaction_date", "date", "creation", "modified"]
@@ -540,7 +540,7 @@ class CreateDashboardChart(BaseTool):
         # If no date fields found, use creation as fallback
         return "creation"
 
-    def _detect_grouping_field(self, available_fields: Dict) -> Optional[str]:
+    def _detect_grouping_field(self, available_fields: dict) -> str | None:
         """Auto-detect suitable grouping field based on DocType and available fields"""
         # Priority order for grouping fields (only check existing fields)
         priority_fields = [
@@ -578,7 +578,7 @@ class CreateDashboardChart(BaseTool):
 
         return "name"  # Default to name field
 
-    def _validate_chart_fields_for_doctype(self, chart_data: Dict, available_fields: Dict) -> Dict[str, Any]:
+    def _validate_chart_fields_for_doctype(self, chart_data: dict, available_fields: dict) -> dict[str, Any]:
         """Validate that chart fields are appropriate for the target DocType"""
         warnings = []
         errors = []

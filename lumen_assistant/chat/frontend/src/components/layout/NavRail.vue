@@ -127,11 +127,11 @@ function onChatClick(event, navigate) {
 	flex-direction: column;
 	align-items: center;
 	gap: 0.75rem;
-	width: var(--ql-rail-width, 52px);
+	width: var(--lumen-rail-width, 52px);
 	flex-shrink: 0;
 	padding: 0.75rem 0;
-	background-color: var(--ql-surface);
-	border-right: 1px solid var(--ql-border);
+	background-color: var(--lumen-surface);
+	border-right: 1px solid var(--lumen-border);
 	height: 100%;
 	box-sizing: border-box;
 }
@@ -156,7 +156,7 @@ function onChatClick(event, navigate) {
 	width: 2.25rem;
 	height: 2.25rem;
 	border-radius: 0.5rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	background: none;
 	border: none;
 	cursor: pointer;
@@ -165,13 +165,13 @@ function onChatClick(event, navigate) {
 }
 
 .rail-item:hover {
-	background-color: var(--ql-subtle);
-	color: var(--ql-text);
+	background-color: var(--lumen-subtle);
+	color: var(--lumen-text);
 }
 
 .rail-item.active {
-	background-color: var(--ql-accent-soft);
-	color: var(--ql-accent);
+	background-color: var(--lumen-accent-soft);
+	color: var(--lumen-accent);
 }
 
 .rail-icon {

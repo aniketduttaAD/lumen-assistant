@@ -162,9 +162,9 @@ async function clearAll() {
 	flex-direction: column;
 	gap: 0.625rem;
 	padding: 0.875rem;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
-	background: var(--ql-surface);
+	background: var(--lumen-surface);
 }
 
 .memory-header {
@@ -177,7 +177,7 @@ async function clearAll() {
 .memory-title {
 	font-size: 0.75rem;
 	font-weight: 600;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
 }
@@ -185,16 +185,16 @@ async function clearAll() {
 .clear-btn {
 	font-size: 0.875rem;
 	font-weight: 500;
-	color: var(--ql-text);
-	background: var(--ql-subtle);
-	border: 1px solid var(--ql-border);
+	color: var(--lumen-text);
+	background: var(--lumen-subtle);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
 	padding: 0.375rem 0.75rem;
 	cursor: pointer;
 }
 
 .empty {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	font-size: 0.875rem;
 }
 
@@ -219,6 +219,6 @@ async function clearAll() {
 	justify-content: space-between;
 	gap: 0.75rem;
 	font-size: 0.875rem;
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 }
 </style>

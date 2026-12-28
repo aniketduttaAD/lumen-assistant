@@ -11,24 +11,24 @@
 					/>
 				</svg>
 			</div>
-			<template v-if="reasonCode === 'assistant_disabled'">
-				<h2 class="access-title">Assistant Access Is Off</h2>
+			<template v-if="reasonCode === 'lumen_disabled'">
+				<h2 class="access-title">Lumen Chat is off for this user</h2>
 				<p class="access-description">
-					You're on the Lumen team, but assistant access is turned off for your user, so
-					Lumen can't work with this site for you. Please contact your system administrator.
+					Lumen Chat is turned off on your user record, so Lumen cannot work with this
+					site for you. Ask a system administrator to turn it back on.
 				</p>
 				<div class="access-hint">
-					Your admin can tick <strong>Enable Assistant Access</strong> on your User record
+					An admin can tick <strong>Enable Lumen Chat</strong> on your User record
 				</div>
 			</template>
 			<template v-else>
-				<h2 class="access-title">Lumen Access Required</h2>
+				<h2 class="access-title">Lumen Chat is unavailable</h2>
 				<p class="access-description">
-					Your administrator hasn't added you to Lumen yet. Please contact your system
-					administrator to get access.
+					You are signed in, but Lumen Chat is not available for this account. Ask a
+					system administrator to enable Lumen Chat for you.
 				</p>
 				<div class="access-hint">
-					Your admin can add you from <strong>Settings &rarr; Users</strong>
+					An admin can enable it from <strong>Lumen Settings</strong>
 				</div>
 			</template>
 		</div>
@@ -37,8 +37,8 @@
 
 <script setup>
 defineProps({
-	// "assistant_disabled" when seated but Enable Assistant Access is off;
-	// null when the user has no seat.
+	// "lumen_disabled" when Enable Lumen Chat is off for this user;
+	// null when Lumen Chat is otherwise unavailable.
 	reasonCode: { type: String, default: null },
 });
 </script>
@@ -62,35 +62,35 @@ defineProps({
 }
 
 .access-icon {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	opacity: 0.6;
 }
 
 .access-title {
 	font-size: 1.5rem;
 	font-weight: 700;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	margin: 0;
 }
 
 .access-description {
 	font-size: 0.9375rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	line-height: 1.6;
 	margin: 0;
 }
 
 .access-hint {
 	font-size: 0.8125rem;
-	color: var(--ql-text-muted);
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	color: var(--lumen-text-muted);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
 	padding: 0.75rem 1.25rem;
 }
 
 .access-hint strong {
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 /* Responsive */

@@ -68,7 +68,7 @@ class TestRelayDispatch(BaseAssistantTest):
     def _enqueue(self, turn):
         job_id = relay_dispatch.relay_job_id(turn)
         relay_dispatch.enqueue_relay(
-            relay._relay_ar_stream,
+            relay._relay_lumen_stream,
             ("s-" + turn, "hi", "hi", None, None, "a@x.com", frappe.local.site),
             {"live_turn_token": turn},
             job_id=job_id,
@@ -164,7 +164,7 @@ class TestRelayDispatch(BaseAssistantTest):
         job_id = relay_dispatch.relay_job_id("tok2")
         for _attempt in range(2):
             relay_dispatch.enqueue_relay(
-                relay._relay_ar_stream,
+                relay._relay_lumen_stream,
                 ("s2", "hi", "hi", None, None, "a@x.com", frappe.local.site),
                 {},
                 job_id=job_id,
@@ -181,7 +181,7 @@ class TestRelayDispatch(BaseAssistantTest):
         with patch("frappe.utils.background_jobs._check_queue_size", side_effect=frappe.QueueOverloaded):
             with self.assertRaises(relay_dispatch.RelayQueueUnavailable):
                 relay_dispatch.enqueue_relay(
-                    relay._relay_ar_stream,
+                    relay._relay_lumen_stream,
                     ("s3",) + ("x",) * 6,
                     {},
                     job_id=relay_dispatch.relay_job_id(None),
@@ -215,7 +215,7 @@ class TestRelayDispatch(BaseAssistantTest):
     def _enqueue_secret(self, turn):
         job_id = relay_dispatch.relay_job_id(turn)
         relay_dispatch.enqueue_relay(
-            relay._relay_ar_stream,
+            relay._relay_lumen_stream,
             ("s-" + turn, SECRET, SECRET, None, None, "a@x.com", frappe.local.site),
             {"live_turn_token": turn},
             job_id=job_id,

@@ -2,7 +2,7 @@
 # Copyright (C) 2025-2026 Aniket Dutta
 # AGPL-3.0 License
 
-"""Per-user "Load tools as needed" choice, sent to AR in the tools/list ``_meta``.
+"""Per-user "Load tools as needed" choice, sent to Lumen Chat in the tools/list ``_meta``.
 
 On by default: a user with no preferences row, an unset field, or a site where the column has not
 been migrated yet reads as dynamic. Only an explicit 0 means every tool on every message.

@@ -1,9 +1,9 @@
 // Lumen Chat service worker: makes the SPA installable, opens it fast, and shows
 // an offline page when there is no connection. It never caches anything
-// user-specific: the rendered /copilot page carries the user's boot data and
+// user-specific: the rendered /lumen page carries the user's boot data and
 // CSRF token, so navigations always go to the network.
 //
-// Served at /copilot/sw.js by chat/service_worker.py, not from /assets/: a
+// Served at /lumen/sw.js by chat/service_worker.py, not from /assets/: a
 // worker can only control pages under the path its script is served from.
 
 import { cleanupOutdatedCaches, matchPrecache, precacheAndRoute } from "workbox-precaching";
@@ -40,7 +40,7 @@ registerRoute(
 			}
 		},
 		// Only the SPA's own pages; Desk, /api and the rest of the site are untouched.
-		{ allowlist: [/^\/copilot(\/|$)/] }
+		{ allowlist: [/^\/lumen(\/|$)/] }
 	)
 );
 

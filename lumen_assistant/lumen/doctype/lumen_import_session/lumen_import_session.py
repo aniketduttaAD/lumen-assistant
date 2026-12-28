@@ -16,7 +16,7 @@ log records what was done, by whom, and what failed.
 """
 
 import copy
-from typing import Any, List, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -111,7 +111,7 @@ class LumenImportSession(Document):
                 frappe.PermissionError,
             )
 
-    def _changed_by_hand(self) -> List[str]:
+    def _changed_by_hand(self) -> list[str]:
         """The engine-owned fields this save would change. A new session may set only its user,
         so it joins no plan and carries no verdict (#34429); the plan's fields of a saved one are
         put back by before_save, so they are left to it."""
@@ -159,8 +159,8 @@ class LumenImportSession(Document):
         step: str,
         outcome: str,
         message: str,
-        rows_ok: Optional[int] = None,
-        rows_failed: Optional[int] = None,
+        rows_ok: int | None = None,
+        rows_failed: int | None = None,
     ) -> None:
         """Append a row to the step log. The caller saves the session."""
         self.append(
@@ -201,7 +201,7 @@ def _comparable(df, value) -> Any:
     return value
 
 
-def _rows(doc, table_df) -> List[tuple]:
+def _rows(doc, table_df) -> list[tuple]:
     """A child table's rows, in order, by their own fields' values."""
     fields = [df for df in frappe.get_meta(table_df.options).fields if df.fieldtype not in no_value_fields]
     return [

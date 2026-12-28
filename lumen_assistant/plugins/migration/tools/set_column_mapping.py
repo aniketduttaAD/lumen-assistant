@@ -19,7 +19,7 @@ Set Column Mapping Tool for Core Plugin.
 Saves which file column goes to which field on an import session.
 """
 
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -91,7 +91,7 @@ def _never_from_a_file(doctype: str, import_fixes) -> bool:
     return not import_fixes._name_field(meta)
 
 
-def _tidy(doc, target: str, headers, merged: Dict[str, str]):
+def _tidy(doc, target: str, headers, merged: dict[str, str]):
     """The mapping with what the user should never have to correct: a party linked by its name column, a
     link whose values aren't records and can't be created left for the card's new-field question, and the
     file's own IDs as the record's ID. Returns (mapping, what was changed, said in plain words)."""
@@ -317,7 +317,7 @@ class SetColumnMapping(BaseTool):
             "required": ["session", "mapping"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         session_name = arguments.get("session")
         mapping = arguments.get("mapping")
         try:
@@ -647,7 +647,7 @@ def _only_old_ids(doc, arguments) -> bool:
     )
 
 
-def _set_opening_old_ids(doc, old_id_columns) -> Dict[str, Any]:
+def _set_opening_old_ids(doc, old_id_columns) -> dict[str, Any]:
     """Translate the old ID columns of the opening session ``doc`` and nothing else: its column map
     stays as its set_opening_* tool saved it. Its engine creates and submits its records itself,
     not Data Import, so create and submit is what the user needs, not Import, which no ERPNext role

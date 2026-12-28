@@ -102,7 +102,7 @@ function onReport() {
 	position: absolute;
 	top: 6px;
 	right: 18px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 /* Subtle connection dot — shows after 3s of sustained disconnect */

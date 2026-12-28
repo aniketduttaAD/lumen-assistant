@@ -50,7 +50,7 @@ ARCHIVE_ALL_USER = "lumen-archive-all-test@example.com"
 
 
 def _wire(blob="YmxvYg==", sig="deadbeef", format_version=1, turn_seq=None):
-    """Build an AR-shaped wire form. The real wire is {blob, sig,
+    """Build an Lumen Chat-shaped wire form. The real wire is {blob, sig,
     format_version}; turn_seq is optional (Lumen computes one when absent)."""
     w = {"blob": blob, "sig": sig, "format_version": format_version}
     if turn_seq is not None:

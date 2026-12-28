@@ -109,7 +109,7 @@ export function approvalHeadline(block) {
 	return formatToolName(tool);
 }
 
-// What "don't ask again" covers: AR remembers it per tool, for every doctype.
+// What "don't ask again" covers: Lumen Chat remembers it per tool, for every doctype.
 const TRUST_SCOPES = {
 	create_document: () => __("Don't ask again when Lumen creates records"),
 	update_document: () => __("Don't ask again when Lumen updates records"),

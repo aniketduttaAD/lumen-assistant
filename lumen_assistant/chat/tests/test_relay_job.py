@@ -41,10 +41,10 @@ class TestRelayJob(BaseAssistantTest):
         turn = live_turn.start(self.sid)
         common = {"user": user, "site": site, "live_turn_token": turn}
         if relay_name == "resume":
-            fn = relay._relay_ar_interrupt_resume
+            fn = relay._relay_lumen_interrupt_resume
             args, kwargs = (self.sid, interrupt_response), {**common, "message_id": "m1"}
         else:
-            fn = relay._relay_ar_stream
+            fn = relay._relay_lumen_stream
             args = (self.sid,)
             kwargs = {
                 **common,
@@ -122,8 +122,8 @@ class TestRelayJob(BaseAssistantTest):
         self.assertEqual(events[-1]["event"], "stream_aborted")
 
     def test_busy_refusal_retries_inside_the_job(self):
-        # Production: AR answers 503 and SDK 1.14.0 yields this lone AR_BUSY stream_error.
-        busy = [{"event": "stream_error", "data": {"error_code": "AR_BUSY", "retry_after": 0.01}}]
+        # Production: Lumen Chat answers 503 and SDK 1.14.0 yields this lone LUMEN_BUSY stream_error.
+        busy = [{"event": "stream_error", "data": {"error_code": "LUMEN_BUSY", "retry_after": 0.01}}]
         streams = iter([iter(busy), iter(STREAM)])
         events = self._run_job(lambda *a, **kw: next(streams))
 

@@ -10,7 +10,13 @@
 				:aria-label="`${t.title} — ${t.displayStatus}${t.displayNote ? ': ' + t.displayNote : ''}`"
 			>
 				<div class="task-line">
-					<span class="glyph" aria-hidden="true">{{ glyph(t.displayStatus) }}</span>
+					<span class="glyph" aria-hidden="true">
+						<VectorIcon
+							:name="taskIconName(t.displayStatus)"
+							:size="13"
+							:motion="t.displayStatus === 'running' ? 'spin' : ''"
+						/>
+					</span>
 					<span class="title">{{ t.title }}</span>
 					<span
 						v-if="t.helper && t.status !== 'running' && t.status !== 'pending'"
@@ -34,39 +40,27 @@
 
 <script setup>
 import { computed } from "vue";
+import VectorIcon from "@/components/common/VectorIcon.vue";
+import { taskIconName } from "@/utils/vectorIcons";
 
 const props = defineProps({
 	tasks: { type: Array, default: () => [] },
 	// False once the turn is over. The model closes each task as it works, but
 	// the final task is usually the answer itself — it goes `running`, the answer
-	// streams, and nothing closes it. AR deliberately never fakes it to `done`,
+	// streams, and nothing closes it. Lumen Chat deliberately never fakes it to `done`,
 	// so the client must stop presenting it as work still in flight.
 	live: { type: Boolean, default: true },
 	// Latest live label per running task id (the `task_activity` stream event).
 	activity: { type: Object, default: () => ({}) },
 	// The host draws its own heading and tally (the Desk widget's plan strip).
 	bare: { type: Boolean, default: false },
-	// The user pressed Stop (the message's `aborted` flag). AR closes the rows it
+	// The user pressed Stop (the message's `aborted` flag). Lumen Chat closes the rows it
 	// was still working on only after the stream has ended, so Lumen never receives
 	// them: every row still running or pending is presented as stopped.
 	stopped: { type: Boolean, default: false },
 });
 
 const OPEN_STATUSES = new Set(["running", "pending"]);
-
-const GLYPHS = {
-	pending: "☐",
-	running: "⠿",
-	unfinished: "⠿",
-	done: "✓",
-	failed: "✗",
-	skipped: "⊘",
-	stopped: "⊘",
-};
-
-function glyph(status) {
-	return GLYPHS[status] || GLYPHS.pending;
-}
 
 function helperMeta(t) {
 	const parts = ["↳ helper"];
@@ -117,7 +111,7 @@ const summary = computed(() => {
 	font-size: 10px;
 	text-transform: uppercase;
 	letter-spacing: 0.08em;
-	color: var(--ql-text-muted, #8a857c);
+	color: var(--lumen-text-muted, #6B7289);
 }
 .task-list {
 	display: flex;
@@ -133,7 +127,7 @@ const summary = computed(() => {
 	gap: 3px;
 	font-size: 11.5px;
 	line-height: 1.4;
-	color: var(--ql-text, #1a1a17);
+	color: var(--lumen-text, #12141C);
 }
 .task-row.is-child {
 	padding-left: 18px;
@@ -146,8 +140,10 @@ const summary = computed(() => {
 .glyph {
 	flex-shrink: 0;
 	width: 13px;
-	text-align: center;
-	color: var(--ql-text-muted, #8a857c);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--lumen-text-muted, #6B7289);
 }
 .title {
 	flex: 1;
@@ -155,40 +151,38 @@ const summary = computed(() => {
 }
 
 .task-row.is-running .glyph {
-	color: var(--ql-accent, #0f6e5c);
-	display: inline-block;
-	animation: task-spin 1.1s linear infinite;
+	color: var(--lumen-accent, #4F46E5);
 }
 /* Left open when the turn ended — it was in flight, it never got closed, and
    it is not running now. Static and muted, never animated. */
 .task-row.is-unfinished .glyph {
-	color: var(--ql-text-muted, #8a857c);
+	color: var(--lumen-text-muted, #6B7289);
 	opacity: 0.55;
 }
 .task-row.is-unfinished .title {
-	color: var(--ql-text-muted, #8a857c);
+	color: var(--lumen-text-muted, #6B7289);
 }
 .task-summary {
 	margin: 2px 0 0;
 	font-size: 10.5px;
-	color: var(--ql-text-muted, #8a857c);
+	color: var(--lumen-text-muted, #6B7289);
 }
 .task-row.is-done .glyph {
-	color: var(--ql-accent, #0f6e5c);
+	color: var(--lumen-accent, #4F46E5);
 }
 .task-row.is-done .title {
 	text-decoration: line-through;
-	color: var(--ql-text-muted, #8a857c);
+	color: var(--lumen-text-muted, #6B7289);
 }
 .task-row.is-failed .glyph,
 .task-row.is-failed .title {
-	color: var(--ql-danger, #b4453a);
+	color: var(--lumen-danger, #DC2626);
 }
 .task-row.is-skipped .glyph,
 .task-row.is-skipped .title,
 .task-row.is-stopped .glyph,
 .task-row.is-stopped .title {
-	color: var(--ql-text-muted, #8a857c);
+	color: var(--lumen-text-muted, #6B7289);
 	opacity: 0.65;
 }
 
@@ -196,7 +190,7 @@ const summary = computed(() => {
 .helper-meta {
 	flex-shrink: 0;
 	font-size: 10px;
-	color: var(--ql-gold, #c9a227);
+	color: var(--lumen-gold, #0891B2);
 }
 
 .note {
@@ -204,7 +198,7 @@ const summary = computed(() => {
 	margin-left: 20px;
 	font-size: 10.5px;
 	line-height: 1.45;
-	color: var(--ql-text-muted, #8a857c);
+	color: var(--lumen-text-muted, #6B7289);
 	overflow-wrap: anywhere;
 }
 .activity {
@@ -213,27 +207,17 @@ const summary = computed(() => {
 	font-size: 10.5px;
 	font-style: italic;
 	line-height: 1.45;
-	color: var(--ql-text-muted, #8a857c);
+	color: var(--lumen-text-muted, #6B7289);
 	opacity: 0.85;
 	overflow-wrap: anywhere;
 }
 .note.is-reason {
 	padding: 5px 8px;
 	border-radius: 6px;
-	border-left: 2px solid var(--ql-danger, #b4453a);
-	background: color-mix(in srgb, var(--ql-danger, #b4453a) 9%, transparent);
-	color: var(--ql-danger, #b4453a);
+	border-left: 2px solid var(--lumen-danger, #DC2626);
+	background: color-mix(in srgb, var(--lumen-danger, #DC2626) 9%, transparent);
+	color: var(--lumen-danger, #DC2626);
 	font-style: normal;
 }
 
-@keyframes task-spin {
-	to {
-		transform: rotate(360deg);
-	}
-}
-@media (prefers-reduced-motion: reduce) {
-	.task-row.is-running .glyph {
-		animation: none;
-	}
-}
 </style>

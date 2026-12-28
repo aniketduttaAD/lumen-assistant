@@ -32,9 +32,9 @@ defineProps({
 .markdown-preview {
 	margin-bottom: 0.625rem;
 	padding: 0.75rem 1rem;
-	background: var(--ql-subtle);
+	background: var(--lumen-subtle);
 	border-radius: 0.75rem;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	max-height: 200px;
 	overflow-y: auto;
 }
@@ -44,10 +44,10 @@ defineProps({
 	align-items: center;
 	gap: 0.375rem;
 	font-size: 0.75rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	margin-bottom: 0.5rem;
 	padding-bottom: 0.5rem;
-	border-bottom: 1px solid var(--ql-border);
+	border-bottom: 1px solid var(--lumen-border);
 }
 
 .preview-icon {
@@ -58,7 +58,7 @@ defineProps({
 .preview-content {
 	font-size: 0.875rem;
 	line-height: 1.6;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .preview-content :deep(p) {
@@ -117,15 +117,15 @@ defineProps({
 }
 
 .preview-content :deep(a) {
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	text-decoration: underline;
 }
 
 .preview-content :deep(blockquote) {
 	margin: 0.5rem 0;
 	padding-left: 0.75rem;
-	border-left: 3px solid var(--ql-accent);
-	color: var(--ql-text-muted);
+	border-left: 3px solid var(--lumen-accent);
+	color: var(--lumen-text-muted);
 }
 
 .preview-content :deep(h1),
@@ -160,12 +160,12 @@ defineProps({
 .preview-content :deep(th),
 .preview-content :deep(td) {
 	padding: 0.375rem 0.5rem;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	text-align: left;
 }
 
 .preview-content :deep(th) {
-	background-color: var(--ql-subtle);
+	background-color: var(--lumen-subtle);
 	font-weight: 600;
 }
 

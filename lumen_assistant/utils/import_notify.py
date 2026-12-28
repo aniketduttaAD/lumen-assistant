@@ -24,7 +24,7 @@ def post(chat: str, text: str) -> None:
     """Post ``text`` in the Lumen Chat conversation ``chat``, once the job commits."""
     if not chat or not text or not getattr(frappe.local, "job", None):
         return
-    # The id came from the caller's X-AR-Session-Id header: post only in a conversation of the job's user
+    # The id came from the caller's X-Lumen-Session-Id header: post only in a conversation of the job's user
     if frappe.db.get_value("Lumen Chat Conversation", chat, "user") != frappe.session.user:
         return
     if awaiting_answer(chat):

@@ -1,6 +1,6 @@
-/* Self-hosted brand fonts for Quiet Ledger.
+/* Self-hosted brand fonts for Lumen.
    UI/body: Inter. Display (headlines only): Source Serif 4 (default; Fraunces is the documented alt).
-   Numerals/mono: ui-monospace system stack (see --ql-font-mono in quiet-ledger.css). */
+   Numerals/mono: ui-monospace system stack (see --lumen-font-mono in lumen-tokens.css). */
 
 @font-face {
   font-family: "Inter";

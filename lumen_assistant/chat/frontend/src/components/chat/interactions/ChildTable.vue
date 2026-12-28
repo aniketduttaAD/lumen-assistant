@@ -67,13 +67,13 @@ const columns = computed(() => {
 }
 
 .child-table-label {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	margin-bottom: 4px;
 }
 
 .child-table-scroll {
 	overflow-x: auto;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 8px;
 }
 
@@ -87,11 +87,11 @@ const columns = computed(() => {
 .child-table td {
 	padding: 4px 8px;
 	text-align: left;
-	border-bottom: 1px solid var(--ql-border);
+	border-bottom: 1px solid var(--lumen-border);
 }
 
 .child-table th {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	font-weight: 500;
 }
 
@@ -105,11 +105,11 @@ const columns = computed(() => {
 	border: none;
 	padding: 0;
 	font-size: 11.5px;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	cursor: pointer;
 }
 
 .child-rows-toggle:hover {
-	color: var(--ql-accent-hover);
+	color: var(--lumen-accent-hover);
 }
 </style>

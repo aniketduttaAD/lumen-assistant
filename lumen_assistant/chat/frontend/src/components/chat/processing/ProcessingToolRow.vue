@@ -70,11 +70,11 @@ const meta = computed(() => (status.value === "success" ? stepMeta(props.row.blo
 	cursor: pointer;
 	text-align: left;
 	font-size: 11.5px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .timeline-line:hover {
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 
 .timeline-label {
@@ -85,7 +85,7 @@ const meta = computed(() => (status.value === "success" ? stepMeta(props.row.blo
 /* The record the tool touched is the scannable part of the row (spec §3.2). */
 .timeline-label strong {
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .timeline-meta {
@@ -93,13 +93,13 @@ const meta = computed(() => (status.value === "success" ? stepMeta(props.row.blo
 	font-size: 11px;
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 .timeline-open {
 	display: inline-block;
 	margin: 2px 0 0 21px;
 	font-size: 11px;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	text-decoration: none;
 }
 
@@ -111,14 +111,14 @@ const meta = computed(() => (status.value === "success" ? stepMeta(props.row.blo
 	margin: 2px 0 0 21px;
 	font-size: 11px;
 	line-height: 1.4;
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 }
 
 .timeline-chevron {
 	flex-shrink: 0;
 	width: 11px;
 	height: 11px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	opacity: 0.6;
 	transition: transform 0.2s ease;
 }
@@ -129,7 +129,7 @@ const meta = computed(() => (status.value === "success" ? stepMeta(props.row.blo
 
 .timeline-drawer {
 	margin: 4px 0 2px 21px;
-	border-left: 1px solid var(--ql-border);
+	border-left: 1px solid var(--lumen-border);
 	padding-left: 10px;
 }
 </style>

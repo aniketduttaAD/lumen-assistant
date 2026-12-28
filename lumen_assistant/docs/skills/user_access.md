@@ -1,6 +1,6 @@
 # User Access
 
-Loaded by Lumen load_skill before changing User roles. Roles child table is replaced, not merged; refuse locking out the last System Manager. No existing skill covers this. User instruction: Implement the plan as specified.
+Loaded by Lumen load_skill before changing User roles. Roles child table is replaced, not merged; refuse locking out the last System Manager. No existing skill covers this.
 
 The roles child table is replaced, not merged. Read the current roles first, then write the full list the user asked for.
 

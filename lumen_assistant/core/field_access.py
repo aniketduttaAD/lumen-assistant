@@ -25,7 +25,8 @@ tool passes to frappe.get_list on the caller's behalf is checked here first.
 
 import json
 import re
-from typing import Any, Iterator, Optional, Set, Tuple
+from collections.abc import Iterator
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -48,11 +49,11 @@ class FieldAccessError(ValueError):
     """A field the caller may not query; the message is shown to them."""
 
 
-def query_restricted_fields(doctype: str, user_role: str) -> Set[str]:
+def query_restricted_fields(doctype: str, user_role: str) -> set[str]:
     """Fields of `doctype` whose values Lumen withholds from `user_role`, so none may be queried either.
 
     ADMIN_ONLY_FIELDS["all_doctypes"] is left out: owner, creation, docstatus, _assign and the rest
-    are write-protected for an Assistant User, not secret. Every Desk list view filters on them,
+    are write-protected for an Lumen User, not secret. Every Desk list view filters on them,
     and list_documents itself adds a docstatus filter.
     """
     if user_role == UNRESTRICTED_ROLE:
@@ -60,7 +61,7 @@ def query_restricted_fields(doctype: str, user_role: str) -> Set[str]:
 
     restricted = set(SENSITIVE_FIELDS.get("all_doctypes", []))
     restricted.update(SENSITIVE_FIELDS.get(doctype, []))
-    if user_role == "Assistant User":
+    if user_role == "Lumen User":
         admin_only = ADMIN_ONLY_FIELDS.get(doctype, [])
         if admin_only != "*":
             restricted.update(admin_only)
@@ -73,7 +74,7 @@ def withheld_from_assistant(user_role: str) -> dict:
     `fields` are hidden on every DocType, `doctypes` maps a DocType to its further hidden fields,
     and `hidden_doctypes` are DocTypes hidden whole. All three are empty for a System Manager.
     Like query_restricted_fields, it leaves out owner, modified_by, docstatus and the rest of
-    ADMIN_ONLY_FIELDS["all_doctypes"]: they are write-protected for an Assistant User, not secret,
+    ADMIN_ONLY_FIELDS["all_doctypes"]: they are write-protected for an Lumen User, not secret,
     and Desk shows them on every record.
     """
     everywhere = query_restricted_fields("", user_role)
@@ -84,12 +85,12 @@ def withheld_from_assistant(user_role: str) -> dict:
         if extra:
             doctypes[doctype] = sorted(extra)
     hidden = []
-    if user_role == "Assistant User":
+    if user_role == "Lumen User":
         hidden = sorted(doctype for doctype, fields in ADMIN_ONLY_FIELDS.items() if fields == "*")
     return {"fields": sorted(everywhere), "doctypes": doctypes, "hidden_doctypes": hidden}
 
 
-def is_field_readable(meta, fieldname: str, user_role: str, parenttype: Optional[str] = None) -> bool:
+def is_field_readable(meta, fieldname: str, user_role: str, parenttype: str | None = None) -> bool:
     """Whether `user_role`'s user may read `fieldname` of `meta`, by Lumen's lists and by permlevel.
 
     The same rule every Lumen tool uses: utils.permissions.field_reader.
@@ -103,7 +104,7 @@ def is_column(doctype: str, fieldname: str) -> bool:
     return fieldname in STANDARD_COLUMNS or frappe.get_meta(doctype).get_field(fieldname) is not None
 
 
-def resolve_field(doctype: str, reference: str) -> Tuple[str, str]:
+def resolve_field(doctype: str, reference: str) -> tuple[str, str]:
     """(DocType, fieldname) a filter or column reference points at, or FieldAccessError.
 
     Accepts `field`, `` `tabChild DocType`.`field` ``, `Child DocType.field`, the Frappe v16 form
@@ -139,8 +140,8 @@ def check_field(
     doctype: str,
     reference: str,
     user_role: str,
-    target_doctype: Optional[str] = None,
-    parent_doctype: Optional[str] = None,
+    target_doctype: str | None = None,
+    parent_doctype: str | None = None,
 ) -> None:
     """Raise FieldAccessError unless the user may query `reference` on a `doctype` query.
 
@@ -172,7 +173,7 @@ def check_field(
         raise FieldAccessError(_("You do not have permission to query the field {0}.").format(reference))
 
 
-def filter_references(filters: Any) -> Iterator[Tuple[Optional[str], str]]:
+def filter_references(filters: Any) -> Iterator[tuple[str | None, str]]:
     """(explicit DocType or None, field reference) for every condition in `filters`."""
     if isinstance(filters, str):
         try:
@@ -236,15 +237,15 @@ def check_query_fields(
     user_role: str,
     filters: Any = None,
     fields: Any = None,
-    order_by: Optional[str] = None,
+    order_by: str | None = None,
 ) -> None:
     """Raise FieldAccessError if a filter, sort key or `fields` expression names an unreadable field.
 
     A bare field name in `fields` is left to the caller, which strips or masks it in the result;
     an expression or alias would carry the value out under another name, so it is checked here.
     """
-    if user_role == "Assistant User" and ADMIN_ONLY_FIELDS.get(doctype) == "*":
-        # Every field of such a DocType is withheld from an Assistant User's results.
+    if user_role == "Lumen User" and ADMIN_ONLY_FIELDS.get(doctype) == "*":
+        # Every field of such a DocType is withheld from an Lumen User's results.
         raise FieldAccessError(_("Access to {0} is restricted for your role.").format(doctype))
 
     for target_doctype, reference in filter_references(filters):

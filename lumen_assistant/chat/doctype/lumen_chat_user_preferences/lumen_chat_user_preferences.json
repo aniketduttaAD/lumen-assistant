@@ -82,7 +82,7 @@
   },
   {
    "default": "0",
-   "description": "Hide the floating widget launcher on Desk pages. The full SPA at /copilot remains accessible.",
+   "description": "Hide the floating widget launcher on Desk pages. The full SPA at /lumen remains accessible.",
    "fieldname": "hide_widget",
    "fieldtype": "Check",
    "label": "Hide Widget"

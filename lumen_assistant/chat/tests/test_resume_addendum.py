@@ -1,6 +1,6 @@
-"""A resumed, continued or retried turn sends AR the system-prompt addendum its turn first sent.
+"""A resumed, continued or retried turn sends Lumen Chat the system-prompt addendum its turn first sent.
 
-AR puts the addendum in the cached system-prompt prefix. A resume that rebuilds the agent (a
+Lumen Chat puts the addendum in the cached system-prompt prefix. A resume that rebuilds the agent (a
 zero-retention tenant, or another worker) misses the whole cache when its addendum differs
 from the paused turn's, so every path must send the same parts in the same order.
 """
@@ -127,7 +127,7 @@ class _ResumeAddendumCases:
         LumenChatSessionState.upsert(self.sid, frappe.session.user, PRE_TURN)
         sent = self._send()
         user_row = messages._latest_user_row(self.sid)
-        # An errored partial is what the relay persists when AR's stream fails mid-answer.
+        # An errored partial is what the relay persists when Lumen Chat's stream fails mid-answer.
         partial = self._assistant_row("m-failed")
         frappe.db.set_value("Lumen Chat Message", partial.name, "errored", 1)
 
@@ -152,7 +152,7 @@ class TestResumeAddendumWithSignals(_ResumeAddendumCases, BaseAssistantTest):
 
 
 class TestRelaysHandTheAddendumToTheSdk(BaseAssistantTest):
-    """The endpoints are compared at the relay; these prove each relay sends it to AR unchanged."""
+    """The endpoints are compared at the relay; these prove each relay sends it to Lumen Chat unchanged."""
 
     ADDENDUM = "\n\n## Page Context\n\nThe user is on a Helpdesk page."
 
@@ -178,7 +178,7 @@ class TestRelaysHandTheAddendumToTheSdk(BaseAssistantTest):
 
     def test_the_resume_relay_sends_the_addendum(self):
         sent = self._sdk_addendum(
-            lambda: relay_module._relay_ar_interrupt_resume(
+            lambda: relay_module._relay_lumen_interrupt_resume(
                 "s1", json.loads(APPROVE), "u@x.com", "site", system_prompt_addendum=self.ADDENDUM
             )
         )
@@ -186,7 +186,7 @@ class TestRelaysHandTheAddendumToTheSdk(BaseAssistantTest):
 
     def test_the_stream_relay_sends_the_addendum(self):
         sent = self._sdk_addendum(
-            lambda: relay_module._relay_ar_stream(
+            lambda: relay_module._relay_lumen_stream(
                 session_id="s1",
                 full_prompt="hi",
                 original_message="hi",

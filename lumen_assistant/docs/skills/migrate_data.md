@@ -59,20 +59,20 @@ Ask **company** and **cut-off date** once (never guess). In a plan: `plan_migrat
 
 ## Cross-file order (no plan)
 
-1. Client COA (dedicated flow)  
-2. Setup masters (terms, groups, territories, warehouses, UOMs, price lists)  
-3. Customers, Suppliers, Items  
-4. Item Prices, Addresses, Contacts  
-5–7. Opening stock, opening invoices, opening balances (any order among 5–7)  
-8. Sign-off  
+1. Client COA (dedicated flow)
+2. Setup masters (terms, groups, territories, warehouses, UOMs, price lists)
+3. Customers, Suppliers, Items
+4. Item Prices, Addresses, Contacts
+5–7. Opening stock, opening invoices, opening balances (any order among 5–7)
+8. Sign-off
 
 **Named company in the request = that company** — map old "entity" codes with a map fix; else fill Company.
 
 ## Hard rules
 
-- **Tool fails** → report error in tool's words; stop. Never bulk `create_document` / `update_document` except step-5 missing masters.  
-- **No helper/delegate** for import steps — user's approvals stay in this chat.  
-- **No full-file reads** — use import tool summaries only.  
-- **Opening stock** = Stock Reconciliation (Opening Stock), not Stock Entry.  
-- **Emails muted** on dry run / `start_import` only — not on per-record `create_document`.  
+- **Tool fails** → report error in tool's words; stop. Never bulk `create_document` / `update_document` except step-5 missing masters.
+- **No helper/delegate** for import steps — user's approvals stay in this chat.
+- **No full-file reads** — use import tool summaries only.
+- **Opening stock** = Stock Reconciliation (Opening Stock), not Stock Entry.
+- **Emails muted** on dry run / `start_import` only — not on per-record `create_document`.
 - **Don't guess** mappings/values; use `ask_user` and listed `closest` names.

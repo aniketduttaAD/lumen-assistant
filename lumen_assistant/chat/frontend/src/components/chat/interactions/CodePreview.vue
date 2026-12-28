@@ -102,9 +102,9 @@ const meta = computed(() => {
 .code-preview {
 	grid-column: 1 / -1;
 	min-width: 0;
-	border: 1px solid var(--ql-border);
-	border-radius: var(--ql-radius-md, 8px);
-	background: var(--ql-subtle);
+	border: 1px solid var(--lumen-border);
+	border-radius: var(--lumen-radius-md, 8px);
+	background: var(--lumen-subtle);
 	overflow: hidden;
 }
 
@@ -115,19 +115,19 @@ const meta = computed(() => {
 	gap: 12px;
 	padding: 6px 10px;
 	font-size: 12px;
-	background: var(--ql-surface);
-	border-bottom: 1px solid var(--ql-border);
+	background: var(--lumen-surface);
+	border-bottom: 1px solid var(--lumen-border);
 }
 
 .code-label {
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .code-meta {
 	margin-left: 6px;
 	font-weight: 400;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .code-actions {
@@ -141,17 +141,17 @@ const meta = computed(() => {
 	border: none;
 	padding: 0;
 	font: inherit;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	cursor: pointer;
 }
 
 .code-toggle:hover {
-	color: var(--ql-accent-hover);
+	color: var(--lumen-accent-hover);
 }
 
 .code-toggle:focus-visible,
 .code-scroll:focus-visible {
-	outline: 2px solid var(--ql-accent);
+	outline: 2px solid var(--lumen-accent);
 	outline-offset: -2px;
 }
 
@@ -167,10 +167,10 @@ const meta = computed(() => {
 pre {
 	margin: 0;
 	padding: 8px 10px;
-	font-family: var(--ql-font-mono);
+	font-family: var(--lumen-font-mono);
 	font-size: 11.5px;
 	line-height: 1.55;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	/* Long lines wrap so nothing is cut off at the card's edge. */
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
@@ -192,7 +192,7 @@ pre {
 	left: 0;
 	width: 3.5ch;
 	text-align: right;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	user-select: none;
 }
 .diff-line {
@@ -206,15 +206,15 @@ pre {
 	display: inline-block;
 	width: 1.5ch;
 	text-indent: 0;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	user-select: none;
 }
 
 .diff-add {
-	background: color-mix(in srgb, var(--ql-success) 14%, transparent);
+	background: color-mix(in srgb, var(--lumen-success) 14%, transparent);
 }
 
 .diff-del {
-	background: color-mix(in srgb, var(--ql-danger) 12%, transparent);
+	background: color-mix(in srgb, var(--lumen-danger) 12%, transparent);
 }
 </style>

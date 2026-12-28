@@ -141,8 +141,8 @@ onBeforeUnmount(() => {
 	flex-direction: column;
 	width: 92vw;
 	height: 88vh;
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.75rem;
 	overflow: hidden;
 	box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
@@ -153,8 +153,8 @@ onBeforeUnmount(() => {
 	align-items: center;
 	justify-content: space-between;
 	padding: 0.5rem 0.75rem;
-	border-bottom: 1px solid var(--ql-border);
-	background: var(--ql-surface);
+	border-bottom: 1px solid var(--lumen-border);
+	background: var(--lumen-surface);
 }
 
 .zoom-controls,
@@ -168,7 +168,7 @@ onBeforeUnmount(() => {
 	min-width: 3rem;
 	text-align: center;
 	font-size: 0.8125rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	font-variant-numeric: tabular-nums;
 }
 
@@ -177,8 +177,8 @@ onBeforeUnmount(() => {
 	height: 2rem;
 	padding: 0 0.625rem;
 	font-size: 0.8125rem;
-	color: var(--ql-text);
-	background: var(--ql-subtle);
+	color: var(--lumen-text);
+	background: var(--lumen-subtle);
 	border: none;
 	border-radius: 0.375rem;
 	cursor: pointer;
@@ -186,16 +186,16 @@ onBeforeUnmount(() => {
 }
 
 .tool-btn:hover {
-	background: var(--ql-border);
+	background: var(--lumen-border);
 }
 
 .tool-btn.primary {
 	color: #fff;
-	background: var(--ql-accent);
+	background: var(--lumen-accent);
 }
 
 .tool-btn.primary:hover {
-	background: var(--ql-accent-hover);
+	background: var(--lumen-accent-hover);
 }
 
 .modal-viewport {
@@ -203,7 +203,7 @@ onBeforeUnmount(() => {
 	overflow: hidden;
 	position: relative;
 	cursor: grab;
-	background: var(--ql-bg);
+	background: var(--lumen-bg);
 	touch-action: none;
 }
 

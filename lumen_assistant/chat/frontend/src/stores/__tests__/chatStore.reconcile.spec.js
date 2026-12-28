@@ -448,7 +448,7 @@ describe("reconcileFromServer", () => {
 			expect(store.isStreaming).toBe(true);
 		});
 
-		it("adopts the id-less errored row AR never named (relay tier-3 shape)", async () => {
+		it("adopts the id-less errored row Lumen Chat never named (relay tier-3 shape)", async () => {
 			// relay._persist_partial_assistant_turn persists an errored/aborted assistant row with
 			// no message_id when a turn fails or is stopped before stream_start named it.
 			store.messages = [{ role: "user", content: "hi" }, liveBubble()];

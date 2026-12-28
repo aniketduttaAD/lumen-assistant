@@ -5,6 +5,7 @@ import { useApprovalModeStore } from "@/stores/approvalModeStore";
 import { useProjectsStore } from "@/stores/projectsStore";
 import { logger } from "@/utils/logger";
 import { setUploadLimit } from "@/utils/uploadLimit";
+import { applyBrandingAccent } from "@/utils/applyBranding";
 
 export const useUserStore = defineStore("user", () => {
 	// State
@@ -14,17 +15,17 @@ export const useUserStore = defineStore("user", () => {
 	const quotaInfo = ref(null);
 	// The caller's own credit cap, when their admin set one. A capped member is
 	// blocked by this — not by the team pool in `quotaInfo` — so the meter has
-	// to track it separately. Null until loaded, or when AR is unreachable.
+	// to track it separately. Null until loaded, or when Lumen Chat is unreachable.
 	const registrationStatus = ref("checking"); // checking | ready | not_registered | no_role | disabled | error
-	// Why no_role was answered: null for want of a seat, "assistant_disabled"
-	// when the user is seated but their Enable Assistant Access is off.
+	// Why no_role was answered: null when Lumen Chat is unavailable,
+	// "lumen_disabled" when Enable Lumen Chat is off for this user.
 	const accessReasonCode = ref(null);
 	// The Lumen Connect endpoint URL, for pointing Claude Desktop/Cursor/other MCP
 	// clients at this ERP. Sourced from initialize_spa's access payload.
 	const mcpEndpointUrl = ref("");
 
 	// Per-user authentication state
-	const userAuthStatus = ref(null); // Full auth status from AR
+	const userAuthStatus = ref(null); // Full auth status from Lumen Chat
 	const isUserSetupComplete = ref(false); // true when user can use streaming
 
 	// Backend capabilities
@@ -34,10 +35,10 @@ export const useUserStore = defineStore("user", () => {
 	// Settings → Home switch for progress, plus the stored discovery state.
 	const discoveryPrefs = ref(null);
 
-	// AR's terms gate. Blocks stream_chat AND list_available_models, so this is
+	// Lumen Chat's terms gate. Blocks stream_chat AND list_available_models, so this is
 	// app-level rather than a model-picker concern. Defaults to "not blocked":
-	// the backend already fails soft on an unreachable AR, and walling off a
-	// working site over a lookup blip is worse than the clear error AR returns
+	// the backend already fails soft on an unreachable Lumen Chat, and walling off a
+	// working site over a lookup blip is worse than the clear error Lumen Chat returns
 	// on the next real request.
 	const termsState = ref({ acceptance_required: false, can_accept: false });
 
@@ -84,13 +85,13 @@ export const useUserStore = defineStore("user", () => {
 		return userAuthStatus.value?.needs_reconnect || false;
 	});
 
-	// AR withdrew memory consent that came from a pre-ticked onboarding switch and
+	// Lumen Chat withdrew memory consent that came from a pre-ticked onboarding switch and
 	// waits for the user to confirm it (MemoryConsentPrompt).
 	const memoryConsentPending = computed(
 		() => userAuthStatus.value?.memory_consent_pending === true,
 	);
 
-	// AR is refusing gated features until the tenant re-accepts terms. Only
+	// Lumen Chat is refusing gated features until the tenant re-accepts terms. Only
 	// meaningful once the site itself is registered — an unregistered site has
 	// no tenant to accept for, and must finish onboarding first.
 	const termsAcceptanceRequired = computed(() => {
@@ -174,7 +175,7 @@ export const useUserStore = defineStore("user", () => {
 	/**
 	 * Clear the terms gate locally after a successful acceptance.
 	 *
-	 * AR is authoritative and re-validates the version on accept, so a local
+	 * Lumen Chat is authoritative and re-validates the version on accept, so a local
 	 * clear is safe: if acceptance did not really land, the next gated request
 	 * fails and the next boot re-raises the gate.
 	 */
@@ -215,7 +216,7 @@ export const useUserStore = defineStore("user", () => {
 	}
 
 	/**
-	 * Check user's per-user authentication status with AR.
+	 * Check user's per-user authentication status with Lumen Chat.
 	 * This determines if the user can use Lumen streaming.
 	 */
 	async function checkUserAuth() {
@@ -256,7 +257,7 @@ export const useUserStore = defineStore("user", () => {
 
 	async function init() {
 		// Single combined endpoint — replaces 4 sequential calls with 1 request.
-		// The backend parallelizes AR calls via ThreadPoolExecutor.
+		// The backend parallelizes Lumen Chat calls via ThreadPoolExecutor.
 		try {
 			isLoading.value = true;
 			registrationStatus.value = "checking";
@@ -287,11 +288,11 @@ export const useUserStore = defineStore("user", () => {
 			outstanding.value = data.outstanding || null;
 			setUploadLimit(data.upload_limit);
 			useApprovalModeStore().apply(data.approval_mode);
-			// Callers: App.vue userStore.init. Applies branding from initialize_spa. User instruction: Implement the plan as specified.
+			// Callers: App.vue userStore.init. Applies branding from initialize_spa.
 			if (data.branding) {
 				window.branding = data.branding;
 				if (data.branding.logo) window.app_logo = data.branding.logo;
-				if (data.branding.accent) document.documentElement.style.setProperty("--ql-accent", data.branding.accent);
+				applyBrandingAccent(data.branding);
 				if (data.branding.name) document.title = data.branding.name;
 			}
 
@@ -314,7 +315,7 @@ export const useUserStore = defineStore("user", () => {
 				isUserSetupComplete.value = data.user_auth.ready || false;
 			}
 
-			// Hydrate AR terms gate
+			// Hydrate Lumen Chat terms gate
 			if (data.terms) {
 				termsState.value = data.terms;
 			}

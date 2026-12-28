@@ -119,10 +119,10 @@ onBeforeUnmount(() => clearTimeout(timer));
 }
 .search-toggle,
 .search-panel {
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	border-radius: 8px;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 .search-toggle {
 	display: flex;
@@ -151,9 +151,9 @@ onBeforeUnmount(() => clearTimeout(timer));
 	flex: 1;
 	min-width: 0;
 	font-size: 13px;
-	color: var(--ql-text);
-	background: var(--ql-bg);
-	border: 1px solid var(--ql-border);
+	color: var(--lumen-text);
+	background: var(--lumen-bg);
+	border: 1px solid var(--lumen-border);
 	border-radius: 6px;
 	padding: 5px 8px;
 }
@@ -161,12 +161,12 @@ onBeforeUnmount(() => clearTimeout(timer));
 	font-size: 18px;
 	background: none;
 	border: none;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	cursor: pointer;
 }
 .search-note {
 	font-size: 12px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	padding: 8px 4px 2px;
 }
 .search-hit {
@@ -174,7 +174,7 @@ onBeforeUnmount(() => clearTimeout(timer));
 	width: 100%;
 	text-align: left;
 	font-size: 12px;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	background: none;
 	border: none;
 	border-radius: 6px;
@@ -182,11 +182,11 @@ onBeforeUnmount(() => clearTimeout(timer));
 	cursor: pointer;
 }
 .search-hit:hover {
-	background: var(--ql-subtle);
+	background: var(--lumen-subtle);
 }
 .hit-role {
 	display: block;
 	font-size: 11px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 </style>

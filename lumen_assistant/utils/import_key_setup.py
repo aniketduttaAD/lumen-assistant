@@ -23,7 +23,7 @@ customisation warning, never a batch) when the user wants to see the IDs on the 
 writes a customisation: this module only reports, verifies and records the choice.
 """
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -39,7 +39,7 @@ class StorageProblem(Exception):
     """The choice can't be made. The message is shown to the user."""
 
 
-def key_column(session) -> Dict[str, Any]:
+def key_column(session) -> dict[str, Any]:
     """The session's old ID column: ``{"position", "system", "header"}``. Raises StorageProblem when the
     session has none yet."""
     kept = import_keys.source_key(session)
@@ -59,7 +59,7 @@ def key_column(session) -> Dict[str, Any]:
     }
 
 
-def key_values(session) -> List[str]:
+def key_values(session) -> list[str]:
     """The distinct old IDs of the session's file, from its key column."""
     position = key_column(session)["position"]
     try:
@@ -69,7 +69,7 @@ def key_values(session) -> List[str]:
     return import_keys.distinct_keys(row[position] for row in rows[1:] if position < len(row))
 
 
-def keys_by_row(session) -> Dict[int, str]:
+def keys_by_row(session) -> dict[int, str]:
     """``{file row number: old ID}`` for the session's file (the header is row 1), empty cells left out.
     Empty when the session has no old ID column or its file can't be read."""
     try:
@@ -85,7 +85,7 @@ def keys_by_row(session) -> Dict[int, str]:
     return found
 
 
-def first_section_end(doctype: str) -> Optional[str]:
+def first_section_end(doctype: str) -> str | None:
     """The last field of the form's first section: where a field Lumen adds sits, in view. None when
     the form has no field to put it after."""
     fields = [df for df in frappe.get_meta(doctype).fields if df.fieldname]
@@ -97,7 +97,7 @@ def first_section_end(doctype: str) -> Optional[str]:
     return previous
 
 
-def field_record(doctype: str) -> Dict[str, Any]:
+def field_record(doctype: str) -> dict[str, Any]:
     """The ``create_document`` input that adds the Old System ID field to ``doctype``: a read-only,
     indexed Data field that a copy of the record doesn't carry."""
     data = {
@@ -116,12 +116,12 @@ def field_record(doctype: str) -> Dict[str, Any]:
     return {"doctype": "Custom Field", "data": data}
 
 
-def report(session) -> Dict[str, Any]:
+def report(session) -> dict[str, Any]:
     """What to ask the consultant about where to keep the session's old IDs, and the choice made so
     far. Reads the file; changes nothing."""
     column = key_column(session)
     doctype, system = session.target_doctype, column["system"]
-    out: Dict[str, Any] = {
+    out: dict[str, Any] = {
         "doctype": doctype,
         "system": system,
         "column": column["header"],
@@ -168,7 +168,7 @@ def report(session) -> Dict[str, Any]:
     return out
 
 
-def use_field(session, fieldname: str) -> Dict[str, Any]:
+def use_field(session, fieldname: str) -> dict[str, Any]:
     """Keep the session's old IDs in ``fieldname`` of its DocType. Only a field that holds the file's IDs
     (as ``find_fields`` finds), or the one Lumen adds, can be chosen: nothing is taken on trust."""
     column = key_column(session)
@@ -188,7 +188,7 @@ def use_field(session, fieldname: str) -> Dict[str, Any]:
     return _recorded(session, doctype, system, _("in {0} > {1}").format(_(doctype), fieldname))
 
 
-def use_key_map(session) -> Dict[str, Any]:
+def use_key_map(session) -> dict[str, Any]:
     """Keep the session's old IDs in Lumen's key map: nothing is added to the DocType."""
     column = key_column(session)
     doctype, system = session.target_doctype, column["system"]
@@ -218,7 +218,7 @@ def _only_a_system_manager() -> None:
         )
 
 
-def _recorded(session, doctype: str, system: str, where: str) -> Dict[str, Any]:
+def _recorded(session, doctype: str, system: str, where: str) -> dict[str, Any]:
     message = _("The old IDs of {0} for {1} are kept {2}.").format(system, _(doctype), where)
     session.log_step("Old IDs", "Success", message)
     session.save()

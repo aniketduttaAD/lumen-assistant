@@ -19,7 +19,7 @@ Document Action Tool for Core Plugin.
 Submits draft documents, cancels submitted documents and amends cancelled ones.
 """
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _, _lt
@@ -123,7 +123,7 @@ class DocumentAction(BaseTool):
             "required": ["doctype", "name"],
         }
 
-    def confirmation(self, arguments: Dict[str, Any]) -> Optional[str]:
+    def confirmation(self, arguments: dict[str, Any]) -> str | None:
         """Asks only for a cancel; submit and amend run at once.
 
         A DocType with an active Workflow is not asked: execute refuses the cancel and points to
@@ -145,7 +145,7 @@ class DocumentAction(BaseTool):
             return None
         return cancel_question(doctype, name)
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Submit, cancel or amend a document"""
         doctype = arguments.get("doctype")
         name = arguments.get("name")
@@ -164,7 +164,7 @@ class DocumentAction(BaseTool):
             "valid_actions": list(VALID_ACTIONS),
         }
 
-    def _submit(self, doctype: str, name: str) -> Dict[str, Any]:
+    def _submit(self, doctype: str, name: str) -> dict[str, Any]:
         """Submit a draft document"""
         # Import security validation
         from lumen_assistant.core.security_config import validate_document_access
@@ -310,7 +310,7 @@ class DocumentAction(BaseTool):
             # Log failed submission
             return result
 
-    def _cancel(self, doctype: str, name: str, reason: Any) -> Dict[str, Any]:
+    def _cancel(self, doctype: str, name: str, reason: Any) -> dict[str, Any]:
         """Cancel a submitted document and record the user's reason on its timeline"""
         from frappe.model.workflow import get_workflow_name
 
@@ -440,7 +440,7 @@ class DocumentAction(BaseTool):
             ],
         }
 
-    def _workflow_refusal(self, doc, workflow_name: str, action: str) -> Dict[str, Any]:
+    def _workflow_refusal(self, doc, workflow_name: str, action: str) -> dict[str, Any]:
         """Refuse a direct submit or cancel, naming the workflow action that does it from here, if any"""
         target_docstatus, done = {"submit": (1, "submitted"), "cancel": (2, "cancelled")}[action]
         workflow = frappe.get_doc("Workflow", workflow_name)
@@ -484,7 +484,7 @@ class DocumentAction(BaseTool):
         return result
 
     @staticmethod
-    def _not_submittable(doctype: str, action: str) -> Dict[str, Any]:
+    def _not_submittable(doctype: str, action: str) -> dict[str, Any]:
         """Refuse cancel or amend on a DocType that has no submitted state"""
         done = {"cancel": "cancelled", "amend": "amended"}[action]
         suggestion = {
@@ -501,7 +501,7 @@ class DocumentAction(BaseTool):
             "suggestion": suggestion,
         }
 
-    def _get_submitted_linked_docs(self, doc) -> List[Dict[str, str]]:
+    def _get_submitted_linked_docs(self, doc) -> list[dict[str, str]]:
         """Submitted documents linked to `doc`, as Desk's "Cancel All" dialog lists them"""
         from frappe.desk.form.linked_with import get_submitted_linked_docs
 
@@ -521,7 +521,7 @@ class DocumentAction(BaseTool):
 
         return [{"doctype": d["doctype"], "name": d["name"]} for d in (linked or {}).get("docs", [])]
 
-    def _amend(self, doctype: str, name: str) -> Dict[str, Any]:
+    def _amend(self, doctype: str, name: str) -> dict[str, Any]:
         """Create a new draft from a cancelled document, the way Desk's Amend button does"""
         from lumen_assistant.core.security_config import validate_document_access
 

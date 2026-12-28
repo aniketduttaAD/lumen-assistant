@@ -33,7 +33,7 @@ describe("chatStore approval resume during a restart", () => {
 
 	afterEach(() => vi.useRealTimers());
 
-	// The shape a paused turn has: AR announced the gated tool, then the
+	// The shape a paused turn has: Lumen Chat announced the gated tool, then the
 	// approval hook interrupted it and the stream completed as interrupted.
 	function pauseOnAnApproval() {
 		const blocks = [

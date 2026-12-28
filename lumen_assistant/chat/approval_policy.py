@@ -70,12 +70,12 @@ SENSITIVE_DOCTYPES = frozenset(
         "Stock Entry",
     }
 )
-# Callers: approval_reason via chat/engine/tools.py and agent.py. Reads tool args and DocType names. No other always-ask union exists. User instruction: Implement the plan as specified.
+# Callers: approval_reason via chat/engine/tools.py and agent.py. Reads tool args and DocType names. No other always-ask union exists.
 SENSITIVE_KINDS = frozenset({"user_admin", "customisation"})
 
 # Tools that send a message out of the site. They always ask, so text in a file, an email or a web
 # page cannot get something sent through an earlier "always allow".
-OUTBOUND_TOOLS = frozenset({"send_email", "reply_to_helpdesk_ticket"})
+OUTBOUND_TOOLS = frozenset({"send_email", "reply_to_helpdesk_ticket", "send_crm_email"})
 
 _BATCH_KEYS = ("documents", "records")
 
@@ -91,9 +91,17 @@ def approval_reason(tool, args: dict, *, read_only: bool, preference: str | None
     facts, risk = ({}, None) if read_only else _assess(tool.name, args)
     if not risk and tool.name in OUTBOUND_TOOLS:
         risk = "outbound_message"
-    from lumen_assistant.chat.write_policy import chat_mode, session_auto_approve_allowed
+    from lumen_assistant.chat.write_policy import (
+        chat_mode,
+        mutating_tools,
+        session_auto_approve_allowed,
+        target_doctype,
+    )
 
     auto_all = chat_mode() == "Auto-approve all changes"
+    # A write that names no DocType cannot be classified. Ask unless the site explicitly allows every change.
+    if not risk and tool.name in mutating_tools() and not target_doctype(args) and not (auto_all and auto):
+        risk = "unscoped_write"
     hard = bool(risk or (question and not (auto_all and auto)))
 
     if not hard:

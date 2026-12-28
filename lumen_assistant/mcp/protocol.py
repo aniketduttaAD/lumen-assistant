@@ -39,7 +39,7 @@ META_CAPABILITIES = "io.modelcontextprotocol/clientCapabilities"
 META_SERVER_INFO = "io.modelcontextprotocol/serverInfo"
 META_CLIENT_INFO = "io.modelcontextprotocol/clientInfo"
 
-SERVER_VERSION = "2.0.0"
+SERVER_VERSION = "1.0.0"
 
 LIST_TTL_MS = 300_000
 READ_TTL_MS = 60_000
@@ -188,17 +188,17 @@ def resolve_request(headers: Mapping[str, str], body: dict) -> tuple[str, Client
 def session_id(headers: Mapping[str, str], era: str) -> str | None:
     """The caller's own session id, or None. Nothing is minted: a random id groups nothing.
 
-    The modern era has no Mcp-Session-Id; Lumen Chat names its conversation in X-AR-Session-Id.
+    The modern era has no Mcp-Session-Id; Lumen Chat names its conversation in X-Lumen-Session-Id.
     """
-    names = ["X-Assistant-Session-Id"]
-    names = ["X-AR-Session-Id"] + names if era == "modern" else ["Mcp-Session-Id"] + names
+    names = ["X-Lumen-Session-Id"]
+    names = ["X-Lumen-Session-Id"] + names if era == "modern" else ["Mcp-Session-Id"] + names
     return next((value for value in (_header(headers, name) for name in names) if value), None)
 
 
 def declared_client_name(headers: Mapping[str, str], body: dict) -> str | None:
     """The client's name: the explicit header, else ``clientInfo`` from initialize params or, in the
     modern era, from every request's ``_meta``."""
-    explicit = _header(headers, "X-Assistant-Client-Id")
+    explicit = _header(headers, "X-Lumen-Client-Id")
     if explicit:
         return explicit
     params = body.get("params")

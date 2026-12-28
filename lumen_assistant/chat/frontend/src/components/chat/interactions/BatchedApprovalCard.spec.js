@@ -20,7 +20,7 @@ import BatchedApprovalCard from "./BatchedApprovalCard.vue";
 import { useChatStore } from "@/stores/chatStore";
 import { resolutionFor } from "@/stores/chat/interactionRegime";
 
-// Two parallel create_document calls AR gated at R2, as the stream delivers them: one card each.
+// Two parallel create_document calls Lumen Chat gated at R2, as the stream delivers them: one card each.
 const r2Card = (id, title) => ({
 	type: "interaction",
 	id,

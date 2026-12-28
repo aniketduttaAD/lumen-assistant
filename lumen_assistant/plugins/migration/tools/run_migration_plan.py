@@ -13,7 +13,7 @@ The one approval of a migration plan: creates its masters and imports every file
 background, with no questions after it. Called again, it reports how far the plan got.
 """
 
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -81,7 +81,7 @@ class RunMigrationPlan(BaseTool):
             "required": ["plan", "files", "rows", "masters", "cut_off", "decisions"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         plan_name = arguments.get("plan")
         try:
             plan = import_plan.load_plan(plan_name)
@@ -141,7 +141,7 @@ class RunMigrationPlan(BaseTool):
         return reply
 
 
-def plan_result(plan) -> Dict[str, Any]:
+def plan_result(plan) -> dict[str, Any]:
     """run_migration_plan's reply for the plan, as its task also ends with it."""
     return {"success": True, **import_plan.result(plan)}
 

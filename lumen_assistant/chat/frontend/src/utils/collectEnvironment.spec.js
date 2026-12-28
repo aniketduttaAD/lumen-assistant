@@ -19,8 +19,8 @@ describe("collectEnvironment", () => {
 		expect(env.bench_version).toBe("5.24.1");
 	});
 
-	it("never invents an ar_version — AR is server-side", () => {
-		expect(collectEnvironment({ lumen_version: "3.0.0" })).not.toHaveProperty("ar_version");
+	it("never invents a lumen_version when the server payload has none", () => {
+		expect(collectEnvironment({})).not.toHaveProperty("lumen_version");
 	});
 
 	it("adds the browser half the server can't know", () => {

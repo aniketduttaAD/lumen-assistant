@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -315,9 +315,9 @@ class LumenSettings(Document):
             }
 
     @frappe.whitelist()
-    def toggle_plugin(self, plugin_name: str, action: str) -> Dict[str, Any]:
+    def toggle_plugin(self, plugin_name: str, action: str) -> dict[str, Any]:
         """Enable or disable a plugin"""
-        frappe.only_for(["System Manager", "Assistant Admin"])
+        frappe.only_for(["System Manager", "Lumen Admin"])
         try:
             from lumen_assistant.utils.plugin_manager import PluginError, get_plugin_manager
 

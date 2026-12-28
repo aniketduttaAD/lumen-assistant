@@ -11,8 +11,8 @@ from unittest.mock import MagicMock, create_autospec, patch
 from lumen_assistant.chat.api.chat import messages
 from lumen_assistant.chat.api.chat import relay as relay_module
 from lumen_assistant.chat.api.chat.relay import (
-    _relay_ar_interrupt_resume,
-    _relay_ar_stream,
+    _relay_lumen_interrupt_resume,
+    _relay_lumen_stream,
     _sdk_composer_kwargs,
 )
 from lumen_assistant.chat.engine.client import LocalAssistantEngine as AssistantRuntimeClient
@@ -53,7 +53,7 @@ class TestEngineKwargs(unittest.TestCase):
 class TestFlagsReachTheRelay(unittest.TestCase):
     def _bind(self, submit):
         call_args, call_kwargs = submit.call_args[0], submit.call_args[1]
-        return inspect.signature(_relay_ar_stream).bind(*call_args[1:], **call_kwargs)
+        return inspect.signature(_relay_lumen_stream).bind(*call_args[1:], **call_kwargs)
 
     def _send(self, **flag_kwargs):
         # send_message calls LumenChatMessage.create_message() inline (there is
@@ -94,7 +94,7 @@ class TestFlagsReachTheRelay(unittest.TestCase):
     def test_omitted_flags_reach_the_relay_as_none_not_false(self):
         """Regression: the Desk widget calls send_message without these
         params at all. None must survive through to the relay (and from
-        there to the SDK, which omits the wire key on None) so AR reads
+        there to the SDK, which omits the wire key on None) so Lumen Chat reads
         absence as "search available" — not a silently-forced-off turn.
         """
         bound = self._send()
@@ -121,8 +121,8 @@ class TestFlagsSurviveResumeAndContinue(unittest.TestCase):
     """Absence is a value the SPA never chooses.
 
     ``composerModesStore`` defaults ``webSearch: false`` and always sends it
-    explicitly, so a resume or continue that forwards nothing reaches AR as
-    absence — and AR reads absence as "search available". Every HITL approval
+    explicitly, so a resume or continue that forwards nothing reaches Lumen Chat as
+    absence — and Lumen Chat reads absence as "search available". Every HITL approval
     would silently re-enable web search against a pill the user switched off,
     which can egress agent-composed text to a search provider on a turn the
     user marked search-off.
@@ -150,13 +150,13 @@ class TestFlagsSurviveResumeAndContinue(unittest.TestCase):
                 interrupt_response='[{"interruptId": "i1", "response": "approve"}]',
                 **flag_kwargs,
             )
-        return self._bind(submit, _relay_ar_interrupt_resume)
+        return self._bind(submit, _relay_lumen_interrupt_resume)
 
     def _continue(self, **flag_kwargs):
         submit_patch, gate_patch, restrict_patch = self._patched()
         with submit_patch as submit, gate_patch, restrict_patch:
             messages.continue_response(session_id="s1", message_id="m1", **flag_kwargs)
-        return self._bind(submit, _relay_ar_stream)
+        return self._bind(submit, _relay_lumen_stream)
 
     def test_a_resume_forwards_the_turns_flags(self):
         bound = self._resume(web_search=False, thinking_enabled=True)
@@ -204,7 +204,7 @@ class TestFlagsSurviveResumeAndContinue(unittest.TestCase):
             patch("lumen_assistant.chat.api.chat.relay.is_cancelled", return_value=False),
             patch("lumen_assistant.chat.api.chat.relay._emit_socket_event"),
         ):
-            _relay_ar_interrupt_resume(
+            _relay_lumen_interrupt_resume(
                 "s1",
                 [{"interruptId": "i1", "response": "approve"}],
                 "u@x.com",
@@ -234,7 +234,7 @@ class TestFlagsSurviveResumeAndContinue(unittest.TestCase):
             patch("lumen_assistant.chat.api.chat.relay.is_cancelled", return_value=False),
             patch("lumen_assistant.chat.api.chat.relay._emit_socket_event"),
         ):
-            _relay_ar_interrupt_resume(
+            _relay_lumen_interrupt_resume(
                 "s1",
                 [{"interruptId": "i1", "response": "approve"}],
                 "u@x.com",
@@ -262,7 +262,7 @@ class TestFlagsSurviveResumeAndContinue(unittest.TestCase):
             patch("lumen_assistant.chat.api.chat.relay._emit_socket_event"),
             patch.object(relay_module, "_handle_stream_aborted"),
         ):
-            relay_module._relay_ar_stream(
+            relay_module._relay_lumen_stream(
                 session_id="s1",
                 full_prompt="hi",
                 original_message="hi",

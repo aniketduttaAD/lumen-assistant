@@ -49,7 +49,7 @@ const emit = defineEmits(["update:modelValue"]);
 	width: 1rem;
 	height: 1rem;
 	transform: translateY(-50%);
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	pointer-events: none;
 }
 
@@ -57,16 +57,16 @@ const emit = defineEmits(["update:modelValue"]);
 	width: 100%;
 	padding: 0.4375rem 0.75rem 0.4375rem 2rem;
 	font-size: 0.875rem;
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .page-search-input:focus-visible {
 	outline: none;
-	border-color: var(--ql-accent);
-	box-shadow: 0 0 0 3px var(--ql-accent-soft);
+	border-color: var(--lumen-accent);
+	box-shadow: 0 0 0 3px var(--lumen-accent-soft);
 }
 
 .page-search-input::-webkit-search-cancel-button {

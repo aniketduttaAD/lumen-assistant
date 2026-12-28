@@ -16,7 +16,7 @@
 			<div v-else-if="view.kind === 'empty'" class="summary-plain">{{ __("Nothing matched.") }}</div>
 			<div v-else-if="view.kind === 'count'" class="summary-plain">{{ __("{0} found. No preview for this one.", [view.count]) }}</div>
 			<div v-else-if="view.kind === 'stopped'" class="summary-plain">
-				{{ block.stoppedReason || __("This call did not finish. If it needed your approval, the assistant makes it as a separate step with its card.") }}
+				{{ block.stoppedReason || __("This call did not finish. If it needed your approval, Lumen Chat makes it as a separate step with its card.") }}
 			</div>
 			<div v-else-if="view.kind === 'truncated'" class="summary-plain">{{ __("This result is too large to show while the chat is live. Reload the page to see it.") }}</div>
 			<FieldList v-else-if="view.kind === 'record'" :fields="view.fields" />
@@ -66,7 +66,7 @@ const moreFields = computed(() => {
 	font-weight: 600;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 .summary-label:not(:first-child) {
 	margin-top: 4px;
@@ -84,13 +84,13 @@ const moreFields = computed(() => {
 	padding: 2px 9px;
 	font-size: 11.5px;
 	overflow-wrap: anywhere;
-	color: var(--ql-text-secondary);
-	background: var(--ql-subtle);
+	color: var(--lumen-text-secondary);
+	background: var(--lumen-subtle);
 	border-radius: 999px;
 }
 .summary-pills strong {
 	font-weight: 500;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 .summary-plain {
 	max-height: 320px;
@@ -102,13 +102,13 @@ const moreFields = computed(() => {
 	line-height: 1.5;
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 .summary-more {
 	font-size: 11px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 .summary-error {
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 }
 </style>

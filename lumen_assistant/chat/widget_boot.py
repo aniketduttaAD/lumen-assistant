@@ -75,7 +75,7 @@ def extend_bootinfo(bootinfo, manifest_path: str | None = None) -> None:
     try:
         entry = widget_entry(manifest_path)
         if entry:
-            # Callers: Desk extend_bootinfo. Adds branding to the widget boot payload. User instruction: Implement the plan as specified.
+            # Callers: Desk extend_bootinfo. Adds branding to the widget boot payload.
             from lumen_assistant.chat.branding import resolve as branding
 
             bootinfo.lumen_widget = {**entry, "branding": branding()}

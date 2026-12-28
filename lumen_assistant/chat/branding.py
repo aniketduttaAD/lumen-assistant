@@ -4,9 +4,9 @@
 
 """Assistant name, byline, logo, and accent. Host site_config wins.
 
-Callers: www/copilot.py get_boot, chat/api/settings/access.py can_use_lumen.
+Callers: www/lumen.py get_boot, chat/api/settings/access.py can_use_lumen.
 Reads Lumen Chat Settings branding fields and site_config lumen_assistant_* keys.
-User instruction: Implement the plan as specified.
+
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ import re
 import frappe
 
 _HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
+DEFAULT_LOGO = "/assets/lumen_assistant/images/lumen-animated.svg"
 
 
 def resolve() -> dict:
@@ -26,9 +27,20 @@ def resolve() -> dict:
         settings = frappe._dict()
     name = _text(frappe.conf.get("lumen_assistant_name") or getattr(settings, "assistant_name", None) or "Lumen")
     byline = _text(frappe.conf.get("lumen_assistant_byline") or getattr(settings, "assistant_byline", None) or "")
-    logo = _logo(frappe.conf.get("lumen_assistant_logo_url") or getattr(settings, "assistant_logo", None) or "")
-    accent = _accent(frappe.conf.get("lumen_assistant_accent") or getattr(settings, "accent_color", None) or "")
-    return {"name": name, "byline": byline, "logo": logo, "accent": accent}
+    logo = _logo(
+        frappe.conf.get("lumen_assistant_logo_url") or getattr(settings, "assistant_logo", None) or DEFAULT_LOGO
+    )
+    accent = _accent(
+        frappe.conf.get("lumen_assistant_accent") or getattr(settings, "accent_color", None) or "#4F46E5"
+    )
+    return {
+        "name": name,
+        "byline": byline,
+        "logo": logo,
+        "accent": accent,
+        "accent_hover": _hover(accent),
+        "accent_soft": _soft(accent),
+    }
 
 
 def _text(value) -> str:
@@ -48,4 +60,16 @@ def _logo(value) -> str:
 
 def _accent(value) -> str:
     color = str(value or "").strip()
-    return color if _HEX.match(color) else ""
+    return color if _HEX.match(color) else "#4F46E5"
+
+
+def _hover(color: str) -> str:
+    raw = color.lstrip("#")
+    rgb = [max(0, int(raw[i : i + 2], 16) - 18) for i in (0, 2, 4)]
+    return "#{:02X}{:02X}{:02X}".format(*rgb)
+
+
+def _soft(color: str) -> str:
+    raw = color.lstrip("#")
+    rgb = [int(raw[i : i + 2], 16) for i in (0, 2, 4)]
+    return f"rgba({rgb[0]}, {rgb[1]}, {rgb[2]}, 0.10)"

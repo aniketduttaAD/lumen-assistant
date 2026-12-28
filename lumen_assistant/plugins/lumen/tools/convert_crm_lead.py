@@ -1,5 +1,5 @@
 import inspect
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -37,7 +37,7 @@ class ConvertCrmLead(CrmTool):
             "required": ["lead"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         from crm.fcrm.doctype.crm_lead.crm_lead import convert_to_deal
 
         doc, error = resolve_record("CRM Lead", arguments.get("lead"), ptype="write")

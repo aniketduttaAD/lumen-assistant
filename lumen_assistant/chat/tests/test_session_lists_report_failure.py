@@ -14,7 +14,7 @@ error response, and a client keeps the list it already shows.
 the whole boot nor pass for an empty account, so the payload carries
 ``sessions: None``, which the SPA already reads as "not pre-fetched".
 
-Runs as a throwaway user; the failing reads and the AR client are mocked.
+Runs as a throwaway user; the failing reads and the Lumen Chat client are mocked.
 """
 
 from contextlib import ExitStack

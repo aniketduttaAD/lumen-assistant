@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-from typing import Any, Dict, List
+from typing import Any
 
 import frappe
 
@@ -23,7 +23,7 @@ class ToolRegistry:
     """Registry for assistant tools"""
 
     @staticmethod
-    def get_tools() -> List[Dict[str, Any]]:
+    def get_tools() -> list[dict[str, Any]]:
         """Return a list of available assistant tools"""
         return [
             {
@@ -78,7 +78,7 @@ class ToolRegistry:
         ]
 
     @staticmethod
-    def create_document(doctype: str, data: Dict[str, Any], submit: bool = False) -> Dict[str, Any]:
+    def create_document(doctype: str, data: dict[str, Any], submit: bool = False) -> dict[str, Any]:
         """Create a new Frappe document"""
         try:
             if not frappe.db.exists("DocType", doctype):
@@ -106,7 +106,7 @@ class ToolRegistry:
             return {"success": False, "error": str(e)}
 
     @staticmethod
-    def get_document(doctype: str, name: str) -> Dict[str, Any]:
+    def get_document(doctype: str, name: str) -> dict[str, Any]:
         """Retrieve a specific document"""
         try:
             doc = frappe.get_doc(doctype, name)
@@ -118,7 +118,7 @@ class ToolRegistry:
             return {"success": False, "error": str(e)}
 
     @staticmethod
-    def update_document(doctype: str, name: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def update_document(doctype: str, name: str, data: dict[str, Any]) -> dict[str, Any]:
         """Update an existing document"""
         try:
             doc = frappe.get_doc(doctype, name)
@@ -134,8 +134,8 @@ class ToolRegistry:
 
     @staticmethod
     def search_documents(
-        doctype: str, filters: Dict[str, Any] = None, fields: List[str] = None, limit: int = 20
-    ) -> Dict[str, Any]:
+        doctype: str, filters: dict[str, Any] = None, fields: list[str] = None, limit: int = 20
+    ) -> dict[str, Any]:
         """Search documents with filters"""
         try:
             filters = filters or {}

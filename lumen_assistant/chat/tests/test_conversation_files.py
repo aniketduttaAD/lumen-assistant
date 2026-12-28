@@ -20,7 +20,7 @@ import frappe
 from lumen_assistant.chat.api.chat import conversation_files, live_turn, messages
 from lumen_assistant.chat.api.chat.conversation_files import conversation_files_addendum
 from lumen_assistant.chat.api.chat.helpers import _attach_files_to_message
-from lumen_assistant.chat.api.chat.relay import _relay_ar_interrupt_resume, _relay_ar_stream
+from lumen_assistant.chat.api.chat.relay import _relay_lumen_interrupt_resume, _relay_lumen_stream
 from lumen_assistant.chat.api.settings.uploads import upload_message_file
 from lumen_assistant.chat.doctype.lumen_chat_message.lumen_chat_message import LumenChatMessage
 from lumen_assistant.chat.engine import file_extract
@@ -118,7 +118,7 @@ class TestFilesStayInTheConversation(ConversationFilesTestCase):
         self.assertEqual(read.call_count, 1)
 
     def test_the_send_itself_does_not_put_files_in_the_system_prompt(self):
-        addendum = self._relayed(messages.send_message, _relay_ar_stream, message="thanks")
+        addendum = self._relayed(messages.send_message, _relay_lumen_stream, message="thanks")
 
         self.assertNotIn(self.file["name"], addendum)
 
@@ -138,7 +138,10 @@ class TestReadingRanges(ConversationFilesTestCase):
         self.assertNotIn("ITEM-9996,", answer)
 
     def test_a_late_page_of_a_long_pdf_can_be_read(self):
-        import fitz
+        try:
+            import fitz
+        except ImportError:
+            self.skipTest("PDF fixtures need the optional ocr extra")
 
         doc = fitz.open()
         for n in range(1, 101):

@@ -8,7 +8,7 @@
 
 """Replace Chart Of Accounts Tool for Core Plugin (#34422)."""
 
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -97,7 +97,7 @@ class ReplaceChartOfAccounts(BaseTool):
             "required": ["session", "company"],  # a call without the figures is answered with them
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         name, company = arguments.get("session"), (arguments.get("company") or "").strip()
         refused = company_refusal(company)
         if refused:
@@ -177,7 +177,7 @@ class ReplaceChartOfAccounts(BaseTool):
         }
 
     @staticmethod
-    def _account(company: str, node: Dict[str, Any]):
+    def _account(company: str, node: dict[str, Any]):
         return import_chart._existing(company, node)
 
 

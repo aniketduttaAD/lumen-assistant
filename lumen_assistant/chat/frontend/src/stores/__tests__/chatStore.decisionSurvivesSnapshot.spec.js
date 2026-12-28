@@ -57,7 +57,7 @@ describe("a decision made while the paused stream is still open", () => {
 		expect(card().status).toBe("approved");
 		expect(card().decision?.resolution).toBe("approved");
 		const rendered = mount(InteractionCard, { props: { block: card() } });
-		expect(rendered.find(".ql-btn-approve").exists()).toBe(false);
+		expect(rendered.find(".lumen-btn-approve").exists()).toBe(false);
 	});
 
 	it("keeps the approval when the interrupted stream ends before the resume is acknowledged", async () => {
@@ -68,7 +68,7 @@ describe("a decision made while the paused stream is still open", () => {
 
 		finishInterrupted();
 		expect(card().decision?.resolution).toBe("approved");
-		expect(mount(InteractionCard, { props: { block: card() } }).find(".ql-btn-approve").exists()).toBe(false);
+		expect(mount(InteractionCard, { props: { block: card() } }).find(".lumen-btn-approve").exists()).toBe(false);
 
 		acknowledge({});
 		await approving;
@@ -109,6 +109,6 @@ describe("a decision made while the paused stream is still open", () => {
 
 		expect(card().decision).toBeFalsy();
 		expect(card().status).toBe("pending");
-		expect(mount(InteractionCard, { props: { block: card() } }).find(".ql-btn-approve").exists()).toBe(true);
+		expect(mount(InteractionCard, { props: { block: card() } }).find(".lumen-btn-approve").exists()).toBe(true);
 	});
 });

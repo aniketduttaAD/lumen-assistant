@@ -76,7 +76,7 @@ class TestLiveTurnJobRelay(BaseAssistantTest):
     def _enqueue(self, turn):
         job_id = relay_dispatch.relay_job_id(turn)
         relay_dispatch.enqueue_relay(
-            relay._relay_ar_stream,
+            relay._relay_lumen_stream,
             (self.sid, "hi", "hi", None, None, self.owner, frappe.local.site),
             {"live_turn_token": turn},
             job_id=job_id,
@@ -182,7 +182,7 @@ class TestLiveTurnJobRelay(BaseAssistantTest):
             "Lumen Chat Message", {"session_id": self.sid, "role": "assistant"}, "errored"
         )
         self.assertEqual(row, 1)
-        # The worker comes back and picks the job up late: holds() is false, so AR is never called.
+        # The worker comes back and picks the job up late: holds() is false, so Lumen Chat is never called.
         client = MagicMock()
         with (
             patch("lumen_assistant.chat.engine.get_chat_backend", return_value=client),

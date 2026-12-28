@@ -50,15 +50,15 @@ const steps = computed(() =>
 .steps-block {
 	margin: 0.75rem 0;
 	padding: 1rem 1.25rem;
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
 }
 
 .steps-title {
 	font-size: 0.875rem;
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	margin-bottom: 0.75rem;
 }
 
@@ -87,7 +87,7 @@ const steps = computed(() =>
 	top: 1.75rem;
 	bottom: 0;
 	width: 2px;
-	background: var(--ql-border);
+	background: var(--lumen-border);
 }
 
 .step-item.step-done:not(:last-child)::after {
@@ -104,16 +104,16 @@ const steps = computed(() =>
 	justify-content: center;
 	font-size: 0.75rem;
 	font-weight: 600;
-	background: var(--ql-border);
-	color: var(--ql-text-muted);
+	background: var(--lumen-border);
+	color: var(--lumen-text-muted);
 	position: relative;
 	z-index: 1;
 }
 
 .step-active .step-marker {
-	background: var(--ql-accent);
+	background: var(--lumen-accent);
 	color: #fff;
-	box-shadow: 0 0 0 3px var(--ql-accent-soft);
+	box-shadow: 0 0 0 3px var(--lumen-accent-soft);
 }
 
 .step-done .step-marker {
@@ -132,12 +132,12 @@ const steps = computed(() =>
 
 .step-title {
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .step-body {
 	margin-top: 0.15rem;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 
 .step-body :deep(p) {
@@ -149,7 +149,7 @@ const steps = computed(() =>
 	min-width: 0;
 	font-size: 0.8125rem;
 	line-height: 1.5;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	padding-top: 0.125rem;
 }
 
@@ -157,11 +157,11 @@ const steps = computed(() =>
 .step-content :deep(h2),
 .step-content :deep(h3),
 .step-content :deep(h4) {
-	font-family: var(--ql-font-display);
+	font-family: var(--lumen-font-display);
 	font-size: 0.9375rem;
 	font-weight: 600;
 	letter-spacing: -0.01em;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	margin: 0;
 }
 
@@ -192,7 +192,7 @@ const steps = computed(() =>
 }
 .step-content :deep(code) {
 	padding: 0.0625rem 0.25rem;
-	background: var(--ql-subtle);
+	background: var(--lumen-subtle);
 	border-radius: 0.25rem;
 	font-size: 0.8em;
 }

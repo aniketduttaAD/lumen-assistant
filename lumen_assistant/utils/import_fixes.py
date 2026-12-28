@@ -28,7 +28,7 @@ are listed in ``created_records``.
 import difflib
 import json
 import re
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -92,7 +92,7 @@ class FixProblem(Exception):
 class AlreadyThere(FixProblem):
     """A planned master that exists already: ``record`` is (DocType, name) when it is known."""
 
-    def __init__(self, message: str, record: Optional[Tuple[str, str]] = None):
+    def __init__(self, message: str, record: tuple[str, str] | None = None):
         super().__init__(message)
         self.record = record
 
@@ -115,7 +115,7 @@ class CreatedBefore(FixProblem):
 class FixProblems(FixProblem):
     """Some fixes were wrong, so none was saved. ``problems`` says which and why."""
 
-    def __init__(self, problems: List[Dict[str, Any]], message: Optional[str] = None):
+    def __init__(self, problems: list[dict[str, Any]], message: str | None = None):
         super().__init__(message or _("No fix was saved. Correct these and call again."))
         self.problems = problems
 
@@ -123,25 +123,25 @@ class FixProblems(FixProblem):
 # -- what the session holds ------------------------------------------------------------
 
 
-def _rules(session) -> Dict[str, Any]:
+def _rules(session) -> dict[str, Any]:
     return frappe.parse_json(session.transformation_rules or "{}") or {}
 
 
-def value_maps(session) -> List[Dict[str, Any]]:
+def value_maps(session) -> list[dict[str, Any]]:
     return list(_rules(session).get("value_maps") or [])
 
 
-def renames(session) -> Dict[str, Dict[str, str]]:
+def renames(session) -> dict[str, dict[str, str]]:
     """Row → ``{"parent", "field", "value"}``: a repeated name made unique (MAKE_UNIQUE)."""
     return dict(_rules(session).get("renames") or {})
 
 
-def dropped(session) -> List[Dict[str, str]]:
+def dropped(session) -> list[dict[str, str]]:
     """``{"parent", "field", "label"}`` of each column left empty in every row (DROP_COLUMN)."""
     return list(_rules(session).get("dropped_fields") or [])
 
 
-def fills(session) -> List[Dict[str, Any]]:
+def fills(session) -> list[dict[str, Any]]:
     """The fills: ``{"field", "label", "value"}``, each a field of the target DocType that every
     record the file starts gets this value for, when its row leaves it blank (#34415)."""
     return list(_rules(session).get("fills") or [])
@@ -150,23 +150,23 @@ def fills(session) -> List[Dict[str, Any]]:
 FILLED_HEADER = "{0} (filled in)"  # the column a fill adds when no column of the file is mapped to it
 
 
-def left_out(session) -> List[Dict[str, Any]]:
+def left_out(session) -> list[dict[str, Any]]:
     """Rows the user chose to leave out, each ``{"row", "reason"}``, in row order."""
     reasons = _rules(session).get("left_out") or {}
     rows = sorted(dry_run._excluded_rows(session))
     return [{"row": row, "reason": cstr(reasons.get(str(row)))} for row in rows]
 
 
-def left_out_problems(session) -> Dict[str, Dict[str, Optional[str]]]:
+def left_out_problems(session) -> dict[str, dict[str, str | None]]:
     """What the check found wrong with each row left out, by row: ``{"error", "fix"}``. The
     reason given for leaving rows out is often only the user's request ("leave the failing rows
     out"); the failed-rows file says what to correct in them (#34417)."""
     return dict(_rules(session).get("left_out_problems") or {})
 
 
-def left_out_report(session) -> List[Dict[str, Any]]:
+def left_out_report(session) -> list[dict[str, Any]]:
     """The left-out rows grouped by reason, for the user: reason, count and the row numbers."""
-    by_reason: Dict[str, List[int]] = {}
+    by_reason: dict[str, list[int]] = {}
     for entry in left_out(session):
         by_reason.setdefault(entry["reason"] or _("Left out by the user"), []).append(entry["row"])
     return [
@@ -177,7 +177,7 @@ def left_out_report(session) -> List[Dict[str, Any]]:
 MAX_RANGES = 20  # row ranges named in a reply; the failed-rows file has every row
 
 
-def row_ranges(rows: List[int]) -> str:
+def row_ranges(rows: list[int]) -> str:
     """[2, 3, 4, 9] → "2-4, 9". Past MAX_RANGES ranges the rest is counted, not listed: 20,000
     scattered rows would be some 150 KB in every reply."""
     parts, start, previous, rest = [], None, None, 0
@@ -212,7 +212,7 @@ def _range(start: int, end: int) -> str:
 # -- applying the value maps to the file's rows -------------------------------------------
 
 
-def apply_value_maps(session, rows: List[List[str]]) -> List[List[str]]:
+def apply_value_maps(session, rows: list[list[str]]) -> list[list[str]]:
     """The file's rows (header first) with each old ID column translated (#34244) and every value map
     applied to its columns. Every reader of the file's rows comes through here."""
     rows = _with_fills(session, import_keys.translate(session, rows))
@@ -220,7 +220,7 @@ def apply_value_maps(session, rows: List[List[str]]) -> List[List[str]]:
         return rows
     maps = value_maps(session)
     targets = _column_targets(session)
-    by_column: Dict[int, Dict[str, str]] = {}
+    by_column: dict[int, dict[str, str]] = {}
     for position, target in targets.items():
         for rule in maps:
             if target == (rule.get("parent"), rule.get("field")):
@@ -239,7 +239,7 @@ def apply_value_maps(session, rows: List[List[str]]) -> List[List[str]]:
     )
 
 
-def _company_named(session, rows: List[List[str]], targets) -> List[List[str]]:
+def _company_named(session, rows: list[list[str]], targets) -> list[list[str]]:
     """The rows with each value of a COMPANY_NAMED link ("DEL") as ERPNext names the record of the row's
     company ("DEL - SD"), where that record exists and the value alone doesn't."""
     columns = {}
@@ -258,8 +258,8 @@ def _company_named(session, rows: List[List[str]], targets) -> List[List[str]]:
         None,
     )
     fallback = import_company(session, rows)
-    abbr_of: Dict[str, Optional[str]] = {}
-    found: Dict[Tuple[str, str], bool] = {}
+    abbr_of: dict[str, str | None] = {}
+    found: dict[tuple[str, str], bool] = {}
 
     def exists(doctype: str, name: str) -> bool:
         if (doctype, name) not in found:
@@ -282,7 +282,7 @@ def _company_named(session, rows: List[List[str]], targets) -> List[List[str]]:
     return out
 
 
-def import_company(session, rows: Optional[List[List[str]]] = None) -> Optional[str]:
+def import_company(session, rows: list[list[str]] | None = None) -> str | None:
     """The company the file's records go to: the one its company column names most (after the value maps),
     a fill's, or the site's default company."""
     for fill in fills(session):
@@ -298,7 +298,7 @@ def import_company(session, rows: Optional[List[List[str]]] = None) -> Optional[
         None,
     )
     if at is not None and rows:
-        counts: Dict[str, int] = {}
+        counts: dict[str, int] = {}
         mapped = {
             cstr(m.get("from")).strip(): cstr(m.get("to"))
             for m in value_maps(session)
@@ -316,7 +316,7 @@ def import_company(session, rows: Optional[List[List[str]]] = None) -> Optional[
     )
 
 
-def _without_dropped(session, rows: List[List[str]], targets) -> List[List[str]]:
+def _without_dropped(session, rows: list[list[str]], targets) -> list[list[str]]:
     """The rows with each dropped column's values left empty: every row is kept, the field isn't set."""
     wanted = {(d.get("parent"), d.get("field")) for d in dropped(session)}
     positions = [p for p, target in targets.items() if target in wanted]
@@ -332,7 +332,7 @@ def _without_dropped(session, rows: List[List[str]], targets) -> List[List[str]]
     return out
 
 
-def _with_renames(session, rows: List[List[str]], targets) -> List[List[str]]:
+def _with_renames(session, rows: list[list[str]], targets) -> list[list[str]]:
     """The rows with each repeated name made unique, as MAKE_UNIQUE worked it out (by row number)."""
     wanted = renames(session)
     if not wanted:
@@ -350,7 +350,7 @@ def _with_renames(session, rows: List[List[str]], targets) -> List[List[str]]:
     return out
 
 
-def _with_fills(session, rows: List[List[str]]) -> List[List[str]]:
+def _with_fills(session, rows: list[list[str]]) -> list[list[str]]:
     """The rows with each fill's value in the rows that start a record and leave it blank: in
     its column, or in a column added at the end for a field the file has none for."""
     wanted = fills(session)
@@ -376,13 +376,13 @@ def _with_fills(session, rows: List[List[str]]) -> List[List[str]]:
     return out
 
 
-def filled_columns(session, header: List[str]) -> Dict[str, str]:
+def filled_columns(session, header: list[str]) -> dict[str, str]:
     """Position → field for the columns the fills added to ``header``, for the import's column map."""
     added = {FILLED_HEADER.format(fill["label"]): fill["field"] for fill in fills(session)}
     return {str(i): added[cstr(name)] for i, name in enumerate(header) if cstr(name) in added}
 
 
-def _fill_field(session, group: Dict[str, Any]):
+def _fill_field(session, group: dict[str, Any]):
     """The target DocType's field ``group``'s rows leave blank, or None: a required value missing,
     or ERPNext's own "Value missing for <DocType>: <Label>" for a field no column is mapped to."""
     meta = frappe.get_meta(session.target_doctype)
@@ -440,7 +440,7 @@ def _field_named_in(meta, message: str):
     return meta.get_field(next(iter(longest))) if len(longest) == 1 else None
 
 
-def _fill(session, group: Dict[str, Any], fix: Dict[str, Any], wanted: List[Dict[str, Any]]):
+def _fill(session, group: dict[str, Any], fix: dict[str, Any], wanted: list[dict[str, Any]]):
     """The fills with ``fix``'s value for the field ``group``'s rows leave blank."""
     if dry_run.special_engine(session) or (session.import_type or dry_run.INSERT) != dry_run.INSERT:
         raise FixProblem(_("Only new records of a Data Import can have a value filled in."))
@@ -486,7 +486,7 @@ def _fill(session, group: Dict[str, Any], fix: Dict[str, Any], wanted: List[Dict
     ]
 
 
-def _column_targets(session) -> Dict[int, Tuple[str, str]]:
+def _column_targets(session) -> dict[int, tuple[str, str]]:
     """Column position → (DocType the field is on, fieldname), for mapped columns."""
     meta = frappe.get_meta(session.target_doctype)
     targets = {}
@@ -504,7 +504,7 @@ def _column_targets(session) -> Dict[int, Tuple[str, str]]:
     return targets
 
 
-def _with_target(session, group: Dict[str, Any]) -> Dict[str, Any]:
+def _with_target(session, group: dict[str, Any]) -> dict[str, Any]:
     """``group`` with the DocType its field is on and, for a missing link, the DocType it
     links to, both worked out from the session's mapping."""
     if not group.get("field"):
@@ -586,7 +586,7 @@ OPTION_WORDS = {
 }
 
 
-def word_for(doctype: str, value: str) -> Optional[str]:
+def word_for(doctype: str, value: str) -> str | None:
     """The record a file's word for it means (Rs: INR, Mtr: Meter), when it is switched on."""
     meant = (WORDS.get(doctype) or {}).get(cstr(value).strip().casefold())
     if meant and frappe.db.exists(doctype, {"name": meant, **_switched_on(frappe.get_meta(doctype))}):
@@ -601,8 +601,8 @@ LEAF_ONLY_TREES = frozenset({"Account", "Cost Center", "Warehouse", "Customer Gr
 
 
 def closest_names(
-    doctype: str, value: str, limit: int = CLOSEST_LIMIT, groups: Optional[bool] = None
-) -> List[str]:
+    doctype: str, value: str, limit: int = CLOSEST_LIMIT, groups: bool | None = None
+) -> list[str]:
     """Existing names of ``doctype`` closest to ``value``, best first, that the user can read.
 
     A record is matched on its name, title and search fields (#34407): a master named by a series
@@ -632,7 +632,7 @@ def closest_names(
                 fields=fields,
                 limit_page_length=WORD_MATCHES,
             )
-    name_of: Dict[str, str] = {}
+    name_of: dict[str, str] = {}
     for record in records:
         for field in fields:
             text = cstr(record.get(field)).strip()
@@ -645,7 +645,7 @@ def closest_names(
     return ranked
 
 
-def _planned(session, doctype: Optional[str]) -> List[str]:
+def _planned(session, doctype: str | None) -> list[str]:
     """The ``doctype`` records the earlier files of the session's plan create (#34244 AC5)."""
     if not doctype or not session.get("migration_plan"):
         return []
@@ -654,7 +654,7 @@ def _planned(session, doctype: Optional[str]) -> List[str]:
     return import_plan.planned_titles(session, doctype)
 
 
-def _closest(session, doctype: str, value: str, groups: Optional[bool] = None) -> List[str]:
+def _closest(session, doctype: str, value: str, groups: bool | None = None) -> list[str]:
     """closest_names, and the records the plan's earlier files create that come close: a value
     misspelling one of those is mapped to it, not created as a record of its own."""
     closest = closest_names(doctype, value, groups=groups)
@@ -662,7 +662,7 @@ def _closest(session, doctype: str, value: str, groups: Optional[bool] = None) -
     return list(dict.fromkeys(planned + closest))[:CLOSEST_LIMIT] if planned else closest
 
 
-def _text_fields(meta) -> List[str]:
+def _text_fields(meta) -> list[str]:
     """The DocType's title and search fields that hold text, which a user knows a record by."""
     names = [meta.title_field, *cstr(meta.search_fields).split(",")]
     out = []
@@ -673,7 +673,7 @@ def _text_fields(meta) -> List[str]:
     return out
 
 
-def _switched_on(meta) -> Dict[str, int]:
+def _switched_on(meta) -> dict[str, int]:
     """Filters for the records not switched off: by "disabled", or by "enabled" (UOM, Currency)."""
     filters = {}
     if meta.has_field("disabled"):
@@ -683,14 +683,14 @@ def _switched_on(meta) -> Dict[str, int]:
     return filters
 
 
-def rank(value: str, candidates: List[str], limit: int = CLOSEST_LIMIT) -> List[str]:
+def rank(value: str, candidates: list[str], limit: int = CLOSEST_LIMIT) -> list[str]:
     scored = [(score(value, c), c) for c in dict.fromkeys(cstr(c) for c in candidates) if c]
     scored = [(s, c) for s, c in scored if s >= MIN_SCORE]
     scored.sort(key=lambda pair: (-pair[0], len(pair[1]), pair[1]))
     return [c for _s, c in scored[:limit]]
 
 
-def likely(value: str, names: List[str]) -> Optional[str]:
+def likely(value: str, names: list[str]) -> str | None:
     """The name ``value`` is almost surely a misspelling of ("Hospitls" → "Hospitals"), well ahead
     of the next: creating ``value`` as a new record would make a misspelt master. Spelling only: a
     value inside a longer name ("Retail" → "Retail Customers") may well be a record of its own."""
@@ -740,14 +740,14 @@ def score(value: str, candidate: str) -> float:
     return round(best, 3)
 
 
-def _words(text: str) -> List[str]:
+def _words(text: str) -> list[str]:
     return re.findall(r"\w+", cstr(text))
 
 
 # -- explaining a group ----------------------------------------------------------------
 
 
-def known_refusals() -> Tuple[Tuple[str, str], ...]:
+def known_refusals() -> tuple[tuple[str, str], ...]:
     """ERPNext's and India Compliance's refusals that come as a plain "Rejected by ERPNext", with what
     they mean in the user's words (#34417): (pattern of the message, explanation; {0} is "3 rows").
     Built per call, so the explanations are translated into the request's language."""
@@ -788,7 +788,7 @@ def known_refusals() -> Tuple[Tuple[str, str], ...]:
     )
 
 
-def known_refusal(message: Optional[str], rows: str) -> Optional[str]:
+def known_refusal(message: str | None, rows: str) -> str | None:
     """The user's words for a refusal ERPNext only said in its own, or None."""
     for pattern, explanation in known_refusals():
         if re.search(pattern, cstr(message), re.IGNORECASE):
@@ -796,7 +796,7 @@ def known_refusal(message: Optional[str], rows: str) -> Optional[str]:
     return None
 
 
-def advise(session, group: Dict[str, Any]) -> Dict[str, Any]:
+def advise(session, group: dict[str, Any]) -> dict[str, Any]:
     """A plain explanation of ``group`` and the fixes that fit it, with the closest names."""
     group = _with_target(session, group)
     cause, count = group.get("cause"), group.get("count") or 0
@@ -961,7 +961,7 @@ def advise(session, group: Dict[str, Any]) -> Dict[str, Any]:
     return {"explanation": explanation, "fixes": fixes, "fix_in_file": True}
 
 
-def _drop_fix(session, group: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+def _drop_fix(session, group: dict[str, Any]) -> dict[str, Any] | None:
     """Leaving the column empty in every row, when the record can be saved without it: no row is lost.
     Live, 2026-11-19: 2,083 of 2,084 projects were left out over a Department column."""
     try:
@@ -971,7 +971,7 @@ def _drop_fix(session, group: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     return {"action": DROP_COLUMN, "note": _("{0} stays empty; every row is kept.").format(entry["label"])}
 
 
-def _listed(values: List[str], shown: int = 5) -> str:
+def _listed(values: list[str], shown: int = 5) -> str:
     """The first ``shown`` values, and how many more."""
     text = ", ".join(values[:shown])
     if len(values) > shown:
@@ -979,7 +979,7 @@ def _listed(values: List[str], shown: int = 5) -> str:
     return text
 
 
-def _select_options(session, group: Dict[str, Any]) -> List[str]:
+def _select_options(session, group: dict[str, Any]) -> list[str]:
     meta = frappe.get_meta(group.get("parent") or session.target_doctype)
     df = meta.get_field(group.get("field"))
     return [o for o in cstr(df.options if df else "").split("\n") if o]
@@ -994,11 +994,11 @@ FIXED_GROUPS = "fixed_groups"
 FIXED_GROUPS_KEPT = 2000
 
 
-def _signature(fix: Dict[str, Any]) -> str:
+def _signature(fix: dict[str, Any]) -> str:
     return json.dumps(fix, sort_keys=True, default=str)
 
 
-def apply_fixes(session, groups: Dict[str, Dict[str, Any]], fixes: List[Dict[str, Any]]) -> List[str]:
+def apply_fixes(session, groups: dict[str, dict[str, Any]], fixes: list[dict[str, Any]]) -> list[str]:
     """Check every fix, then store them all on the session, or none if any is wrong.
 
     ``groups`` are the last dry run's groups by id, with all their rows. Returns one plain
@@ -1227,7 +1227,7 @@ def _map(session, group, fix, maps):
     return [m for m in maps if (m.get("parent"), m.get("field"), cstr(m.get("from"))) != same] + [rule]
 
 
-def _check_existing(session, group, doctype: Optional[str], to: str) -> None:
+def _check_existing(session, group, doctype: str | None, to: str) -> None:
     """A value mapped to must be a record in ERPNext the user can read and the rows can use."""
     from lumen_assistant.utils import import_opening_balances as opening_balances
 
@@ -1353,7 +1353,7 @@ def _may_use_create_document() -> bool:
     return get_tool_registry()._is_tool_accessible("create_document", frappe.session.user)
 
 
-def _name_field(meta) -> Optional[str]:
+def _name_field(meta) -> str | None:
     """The field whose value becomes the record's name, when the name is the user's."""
     autoname = cstr(meta.autoname).strip()
     if autoname.lower().startswith("field:"):
@@ -1363,7 +1363,7 @@ def _name_field(meta) -> Optional[str]:
     return None
 
 
-def _parent_field(meta) -> Optional[str]:
+def _parent_field(meta) -> str | None:
     if not meta.is_tree:
         return None
     return meta.get("nsm_parent_field") or f"parent_{frappe.scrub(meta.name)}"
@@ -1383,7 +1383,7 @@ def _other_required(meta) -> list:
     ]
 
 
-def default_parent(doctype: str) -> Optional[str]:
+def default_parent(doctype: str) -> str | None:
     """Where a new record of a tree goes unless the user says otherwise: under its root,
     when the root can hold records (a tree may have several roots, some of them leaves)."""
     if not frappe.get_meta(doctype).is_tree:
@@ -1399,7 +1399,7 @@ def _holds_records(doctype: str, name: str) -> bool:
     return bool(frappe.db.exists(doctype, name))
 
 
-def id_column(session, rows: List[List[str]]) -> Optional[int]:
+def id_column(session, rows: list[list[str]]) -> int | None:
     """The column of the file that tells its rows apart: mapped to the record's ID, the old ID column, or a
     column headed "... ID" whose values are all different. None when the file has none."""
     targets = _column_targets(session)
@@ -1420,8 +1420,8 @@ def id_column(session, rows: List[List[str]]) -> Optional[int]:
 
 
 def _unique_names(
-    session, group: Dict[str, Any], fix: Dict[str, Any], already: Dict
-) -> Dict[str, Dict[str, str]]:
+    session, group: dict[str, Any], fix: dict[str, Any], already: dict
+) -> dict[str, dict[str, str]]:
     """Row → new name for each later row of a repeated name: the name with the row's ID ("Accenture - COVID
     (PMSF_0074_01)"), or with a number when the file has no ID column or ``add`` is "number". Never a name
     the file or the site has already. Live, 2026-11-19: 322 sub-projects named like their main project
@@ -1460,7 +1460,7 @@ def _unique_names(
     return out
 
 
-def _droppable(session, group: Dict[str, Any]) -> Dict[str, str]:
+def _droppable(session, group: dict[str, Any]) -> dict[str, str]:
     """The column ``group`` is about, to leave empty in every row, or FixProblem when the record can't be
     saved without it."""
     if not group.get("field"):
@@ -1472,13 +1472,13 @@ def _droppable(session, group: Dict[str, Any]) -> Dict[str, str]:
     return {"parent": parent, "field": group["field"], "label": _(df.label) if df else group["field"]}
 
 
-def masters_plan(session, groups: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def masters_plan(session, groups: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Every missing master the rows need that can be created: what Lumen shows the user, as
     one table, before create_document creates them (documents, with import_session). One entry
     per record, with the rows it fixes and its ``data`` as create_document takes it."""
     from lumen_assistant.utils import import_opening_invoices as opening_invoices
 
-    plan: Dict[Tuple[str, str], Dict[str, Any]] = {}
+    plan: dict[tuple[str, str], dict[str, Any]] = {}
     for group in groups:
         group = _with_target(session, group)
         doctype = group.get("link_doctype")
@@ -1529,7 +1529,7 @@ def masters_plan(session, groups: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 PLANNED_AT_ONCE = 1000  # missing masters planned_masters creates in one call, inside one request
 
 
-def planned_documents(session, planned: Any) -> List[Dict[str, Any]]:
+def planned_documents(session, planned: Any) -> list[dict[str, Any]]:
     """create_document's planned_masters: every missing master the session's latest check planned
     (masters_plan), as it planned it, with ``shared`` values added to each of a DocType (a
     party's group or territory). Live, 2026-11-17: 262 planned customers had to be listed one by
@@ -1541,7 +1541,7 @@ def planned_documents(session, planned: Any) -> List[Dict[str, Any]]:
     if not isinstance(planned, dict):
         raise FixProblem(_("planned_masters is an object: {count, shared}."))
     plan = masters_plan(session, list(last_groups(session).values()))
-    by_doctype: Dict[str, int] = {}
+    by_doctype: dict[str, int] = {}
     for entry in plan:
         by_doctype[entry["doctype"]] = by_doctype.get(entry["doctype"], 0) + 1
     listed = ", ".join(f"{count} {_(doctype)}" for doctype, count in by_doctype.items()) or _("none")
@@ -1593,7 +1593,7 @@ def planned_documents(session, planned: Any) -> List[Dict[str, Any]]:
     ]
 
 
-def check_masters(session, documents: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def check_masters(session, documents: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """``documents`` sent to create_document with ``import_session``: each must be one of the
     session's missing masters, as the latest check planned it (masters_plan), so nothing is
     created that the rows don't need. A tree record's missing parent may come in the same list:
@@ -1639,7 +1639,7 @@ def check_masters(session, documents: List[Dict[str, Any]]) -> List[Dict[str, An
     return parents_first(planned)
 
 
-def _as_sent(entry: Dict[str, Any], item: Dict[str, Any]) -> None:
+def _as_sent(entry: dict[str, Any], item: dict[str, Any]) -> None:
     """Raise FixProblem unless ``entry`` was sent as ``item`` is created. The approval card shows
     what was sent, so a parent or a group added here would be created unseen (#34409)."""
 
@@ -1654,7 +1654,7 @@ def _as_sent(entry: Dict[str, Any], item: Dict[str, Any]) -> None:
         )
 
 
-def _listed_tree(documents) -> Tuple[set, set]:
+def _listed_tree(documents) -> tuple[set, set]:
     """Of ``documents``' tree records: the (doctype, name) of each, and of each parent one names."""
     listed, named = set(), set()
     for entry in documents:
@@ -1673,7 +1673,7 @@ def _listed_tree(documents) -> Tuple[set, set]:
     return listed, named
 
 
-def parents_first(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def parents_first(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """``items`` (records to create) with each tree record after the one in the list it goes
     under (#34409), otherwise as given. Raises FixProblem when records go under each other."""
     parent_of = {}
@@ -1700,7 +1700,7 @@ def parents_first(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return sorted(items, key=lambda item: levels[(item["doctype"], _planned_name(item))])
 
 
-def _planned_company_record(session, plan, doctype: str, data: Dict[str, Any]) -> Dict[str, Any]:
+def _planned_company_record(session, plan, doctype: str, data: dict[str, Any]) -> dict[str, Any]:
     """A COMPANY_NAMED record from masters_plan (a client's department): its name, its company and its
     parent, exactly as planned; ERPNext names it "<name> - <abbr>"."""
     name_field, company_field = COMPANY_NAMED[doctype]
@@ -1741,7 +1741,7 @@ def _planned_company_record(session, plan, doctype: str, data: Dict[str, Any]) -
     return {"doctype": doctype, "data": planned}
 
 
-def _planned_master(session, plan, entry, listed=frozenset(), named=frozenset()) -> Dict[str, Any]:
+def _planned_master(session, plan, entry, listed=frozenset(), named=frozenset()) -> dict[str, Any]:
     doctype = cstr(entry.get("doctype")).strip()
     if not frappe.db.exists("DocType", doctype):
         raise FixProblem(_("There is no DocType {0}.").format(doctype))
@@ -1820,7 +1820,7 @@ def _planned_master(session, plan, entry, listed=frozenset(), named=frozenset())
     return {"doctype": doctype, "data": planned}
 
 
-def _plan_master(session, group: Dict[str, Any], fix: Dict[str, Any]) -> Dict[str, Any]:
+def _plan_master(session, group: dict[str, Any], fix: dict[str, Any]) -> dict[str, Any]:
     """The missing master of ``group`` as its migration plan creates it: what masters_plan
     proposes, with the user's parent (or data) instead, checked as create_document checks it."""
     from lumen_assistant.utils import import_plan
@@ -1853,7 +1853,7 @@ def _plan_master(session, group: Dict[str, Any], fix: Dict[str, Any]) -> Dict[st
     return _planned_master(session, known, {"doctype": doctype, "data": data})
 
 
-def create_master(entry: Dict[str, Any]) -> Dict[str, Any]:
+def create_master(entry: dict[str, Any]) -> dict[str, Any]:
     """Create one missing master as create_document creates it, refused if ERPNext would name it
     otherwise than the rows have it (kept_its_name)."""
     from lumen_assistant.plugins.core.tools.create_document import DocumentCreate
@@ -1875,7 +1875,7 @@ def _planned_list(plan) -> str:
     return listed
 
 
-def _planned_name(entry: Dict[str, Any]) -> str:
+def _planned_name(entry: dict[str, Any]) -> str:
     from lumen_assistant.utils import import_opening_invoices as opening_invoices
 
     if entry["doctype"] in COMPANY_NAMED:
@@ -1888,7 +1888,7 @@ def _planned_name(entry: Dict[str, Any]) -> str:
     return entry["data"][field]
 
 
-def kept_its_name(entry: Dict[str, Any], result: Dict[str, Any]) -> Dict[str, Any]:
+def kept_its_name(entry: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]:
     """create_document's result for a missing master, refused if ERPNext named the record
     otherwise: the rows link to the name the file uses."""
     from lumen_assistant.utils import import_opening_invoices as opening_invoices
@@ -1919,7 +1919,7 @@ def kept_its_name(entry: Dict[str, Any], result: Dict[str, Any]) -> Dict[str, An
     return result
 
 
-def link_created(session, results: List[Dict[str, Any]]) -> None:
+def link_created(session, results: list[dict[str, Any]]) -> None:
     """List the masters create_document made on the session (Created Records), and log the step. Runs inside create_document's batch, so a failure here
     undoes the records too."""
     for result in results:
@@ -1945,7 +1945,7 @@ def link_created(session, results: List[Dict[str, Any]]) -> None:
     session.save()
 
 
-def _parent(doctype: str, parent: str, in_list=frozenset()) -> Optional[str]:
+def _parent(doctype: str, parent: str, in_list=frozenset()) -> str | None:
     """The parent the record goes under: one the user chose, or the tree's root. A parent
     ``in_list`` (created in the same call) is created first, as a group."""
     if not frappe.get_meta(doctype).is_tree:
@@ -1972,7 +1972,7 @@ def _parent(doctype: str, parent: str, in_list=frozenset()) -> Optional[str]:
 # -- the reply ------------------------------------------------------------------------
 
 
-def check(session_name: str, commit_progress: bool = False, in_background: bool = False) -> Dict[str, Any]:
+def check(session_name: str, commit_progress: bool = False, in_background: bool = False) -> dict[str, Any]:
     """The dry run, explained. The reply is also kept in validation_summary, so a check run
     in the background reads the same as one that came back at once. The session keeps no row
     of the file, so it keeps the example rows' numbers, not their values. ``in_background``:
@@ -2010,7 +2010,7 @@ def fixed_unchecked(session) -> bool:
     return dry_run.fingerprint(session, readable_session_file(session)) == fixed
 
 
-def last_groups(session) -> Dict[str, Dict[str, Any]]:
+def last_groups(session) -> dict[str, dict[str, Any]]:
     """The last dry run's groups by id, each with all its rows, from the result file."""
     file_doc = dry_run._results_file(session)
     if not file_doc:
@@ -2019,7 +2019,7 @@ def last_groups(session) -> Dict[str, Dict[str, Any]]:
     return {group["id"]: group for group in content.get("groups") or []}
 
 
-def ready_message(summary: Dict[str, Any]) -> str:
+def ready_message(summary: dict[str, Any]) -> str:
     """What Lumen says once nothing fails: the file is ready, with the final count."""
     update = summary.get("update")
     if update is not None:  # an update (#34005): records that change, and rows that wouldn't
@@ -2059,13 +2059,13 @@ def ready_message(summary: Dict[str, Any]) -> str:
     return text
 
 
-def decisions(session, groups: List[Dict[str, Any]], masters: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def decisions(session, groups: list[dict[str, Any]], masters: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Every failure of the check as the questions to ask, all at once: one per field and cause,
     each with its values (up to DECISION_VALUES), the rows of each, and a suggested answer. The
     groups shown are the first GROUPS_SHOWN only; live, 2026-11-17, a status value among 276 groups
     came up four rounds after the others. Fixes reach every group, shown or not."""
     planned = {(m["doctype"], m.get("value", m["name"])) for m in masters}
-    out: Dict[Tuple[Any, Any, Any], Dict[str, Any]] = {}
+    out: dict[tuple[Any, Any, Any], dict[str, Any]] = {}
     for group in groups:
         key = (group.get("cause"), group.get("parent"), group.get("field"))
         decision = out.setdefault(
@@ -2098,7 +2098,7 @@ def decisions(session, groups: List[Dict[str, Any]], masters: List[Dict[str, Any
     return list(out.values())
 
 
-def _suggested(session, group: Dict[str, Any], planned) -> Optional[Dict[str, Any]]:
+def _suggested(session, group: dict[str, Any], planned) -> dict[str, Any] | None:
     """The answer to suggest for one group: create a planned master, map to the likely name or
     choice, leave out the later rows of a repeated name; None when only the user can say."""
     target = _with_target(session, group)
@@ -2121,7 +2121,7 @@ def _suggested(session, group: Dict[str, Any], planned) -> Optional[Dict[str, An
     return None
 
 
-def report(session, summary: Dict[str, Any]) -> Dict[str, Any]:
+def report(session, summary: dict[str, Any]) -> dict[str, Any]:
     """The dry run's reply to the model: the headline, then each group with its examples,
     a plain explanation and the fixes that fit, and the ready message once nothing fails."""
     # A summary at any file size: 5,000 different wrong values would otherwise be 5,000 groups
@@ -2230,13 +2230,13 @@ def _plural(doctype: str, count: int) -> str:
     return _(doctype) if count == 1 else _("{0} records").format(_(doctype))
 
 
-def card(session, summary: Dict[str, Any], masters: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+def card(session, summary: dict[str, Any], masters: list[dict[str, Any]]) -> dict[str, Any] | None:
     """The check's choices for ONE card: ``title``, ``intro``, ``questions`` (each ``title``, ``detail`` and
     ``options``: ``label``, ``effect``, ``recommended``, and what to send, ``fixes`` for dry_run_import and
     ``create`` records for create_document first), and ``result``: how many rows the recommended answers
     import. None when there is nothing to ask."""
     total = summary.get("total_rows") or summary.get("records") or 0
-    questions: List[Dict[str, Any]] = []
+    questions: list[dict[str, Any]] = []
     target = session.target_doctype
     if session.import_type == "Update Existing Records" and not frappe.db.count(target):
         questions.append(
@@ -2261,7 +2261,7 @@ def card(session, summary: Dict[str, Any], masters: List[Dict[str, Any]]) -> Opt
                 ],
             }
         )
-    by_key: Dict[Tuple[Any, Any, Any], List[Dict[str, Any]]] = {}
+    by_key: dict[tuple[Any, Any, Any], list[dict[str, Any]]] = {}
     for group in summary.get("groups") or []:
         by_key.setdefault((group.get("cause"), group.get("parent"), group.get("field")), []).append(group)
     planned = {(m["doctype"], m.get("value", m["name"])): m for m in masters}
@@ -2331,7 +2331,7 @@ def card(session, summary: Dict[str, Any], masters: List[Dict[str, Any]]) -> Opt
     }
 
 
-def _duplicate_question(session, groups, label, rows, skip) -> Dict[str, Any]:
+def _duplicate_question(session, groups, label, rows, skip) -> dict[str, Any]:
     from lumen_assistant.utils.import_dry_run import read_sheet_rows
 
     example, heading = "", ""
@@ -2380,7 +2380,7 @@ def _duplicate_question(session, groups, label, rows, skip) -> Dict[str, Any]:
     }
 
 
-def _missing_question(session, groups, label, rows, planned, skip) -> Dict[str, Any]:
+def _missing_question(session, groups, label, rows, planned, skip) -> dict[str, Any]:
     doctype = _with_target(session, groups[0]).get("link_doctype") or label
     create, maps, unplaced = [], [], 0
     groups_left = groups
@@ -2468,7 +2468,7 @@ def _short(name: str) -> str:
     return re.sub(r" - [A-Za-z0-9&.]{1,10}$", "", cstr(name))
 
 
-def _option_question(session, groups, label, rows, skip) -> Dict[str, Any]:
+def _option_question(session, groups, label, rows, skip) -> dict[str, Any]:
     maps, unknown = [], []
     for group in groups:
         fix = {f.get("action"): f for f in advise(session, group).get("fixes") or []}.get(MAP) or {}
@@ -2504,7 +2504,7 @@ def _option_question(session, groups, label, rows, skip) -> Dict[str, Any]:
     }
 
 
-def _named_question(session) -> Optional[Dict[str, Any]]:
+def _named_question(session) -> dict[str, Any] | None:
     """The file's columns, with values, named as a field of the DocType but not mapped to it: map them, or
     leave them out. Asked, never mapped unasked: only what the user mapped is imported. Live, 2026-11-20:
     "Department" was left out of a project file's mapping and 2,084 projects came in without one; the
@@ -2572,7 +2572,7 @@ def _named_question(session) -> Optional[Dict[str, Any]]:
     }
 
 
-def _columns_question(session) -> Optional[Dict[str, Any]]:
+def _columns_question(session) -> dict[str, Any] | None:
     """The file's columns with values that go nowhere (unmapped or Don't Import): create a text field for each
     on the DocType, or leave them out. Not a column of old IDs, nor one that repeats another column. Live,
     2026-11-19: 17 columns of a client's projects were offered "put in Notes"."""
@@ -2649,7 +2649,7 @@ def _columns_question(session) -> Optional[Dict[str, Any]]:
 BUSINESS_GROUPS = {"customer_group": ("Commercial",)}
 
 
-def _likeliest_first(doctype: str, field: str, values: List[str]) -> List[str]:
+def _likeliest_first(doctype: str, field: str, values: list[str]) -> list[str]:
     """``values`` with the one the site's own records use most first, then the usual one for a business (a
     customer group of Commercial), then as listed. Live, 2026-11-20: 262 CSR clients were offered
     "Government" as recommended, only because it was listed first."""
@@ -2658,10 +2658,10 @@ def _likeliest_first(doctype: str, field: str, values: List[str]) -> List[str]:
     return sorted(values, key=lambda v: (-used[v], v not in usual, values.index(v)))
 
 
-def _shared_question(masters: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+def _shared_question(masters: list[dict[str, Any]]) -> dict[str, Any] | None:
     """For new customers or suppliers the site has no default group or territory for: which one, once for
     all of them (masters_plan's ``choose``), as one question of the card."""
-    wanted: Dict[Tuple[str, str], List[str]] = {}
+    wanted: dict[tuple[str, str], list[str]] = {}
     for entry in masters:
         for field, values in (entry.get("choose") or {}).items():
             if values:
@@ -2688,7 +2688,7 @@ def _shared_question(masters: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
     }
 
 
-def _expanded(fixes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def _expanded(fixes: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Fixes as the card sends them for many groups at once, ``{"groups": [ids], "action": ...}``, one per
     group: 262 groups' "leave out" written one by one made the card too long to show (live, 2026-11-19)."""
     out = []
@@ -2701,7 +2701,7 @@ def _expanded(fixes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return out
 
 
-def _compact(fixes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def _compact(fixes: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The same fix for many groups as one entry with their ids (_expanded reads it back)."""
     if len(fixes) <= 3 or any(set(f) - {"group", "action"} for f in fixes):
         return fixes

@@ -1,6 +1,6 @@
 # Financial Reports
 
-Loaded by Lumen load_skill before P&L, Balance Sheet, Cash Flow, Trial Balance, GL, Gross Profit, AR, AP answers. Those must come from generate_report, never summed invoices. generate_report.md is a tool usage skill, not this playbook. User instruction: Implement the plan as specified.
+Loaded by Lumen load_skill before P&L, Balance Sheet, Cash Flow, Trial Balance, GL, Gross Profit, AR, AP answers. Those must come from generate_report, never summed invoices. generate_report.md is a tool usage skill, not this playbook.
 
 These answers must come from generate_report. Never add up Sales Invoice or GL Entry rows yourself.
 

@@ -2,7 +2,7 @@
 # Copyright (C) 2025-2026 Aniket Dutta
 # AGPL-3.0 License
 
-"""Widget privacy settings, copilot status, user preferences, screen-extract fallback."""
+"""Widget privacy settings, Lumen Chat status, user preferences, screen-extract fallback."""
 
 from __future__ import annotations
 
@@ -20,8 +20,8 @@ from .._helpers import (
 
 
 @frappe.whitelist(methods=["GET"])
-def get_copilot_status() -> dict:
-    """Get Lumen Copilot status for ecosystem integration.
+def get_lumen_chat_status() -> dict:
+    """Get Lumen Chat status for this site.
 
     Lumen-M13: tenant-wide aggregates (``total_conversations``, ``total_users``,
     ``quota_used``, ``plan``) are admin-only signal. Gated to System Manager
@@ -66,11 +66,11 @@ def get_copilot_status() -> dict:
                 "quota_total": usage["site_limit"],
                 "is_unlimited": not usage["site_limit"],
             },
-            "version": "2.0.0",
+            "version": "1.0.0",
         }
 
     except Exception as e:
-        frappe.log_error(title="Lumen Status Error", message=f"Error getting copilot status: {e!s}")
+        frappe.log_error(title="Lumen Status Error", message=f"Error getting lumen status: {e!s}")
         return {"status": "error", "error": _safe_error(e, "Lumen Status Error")}
 
 
@@ -84,7 +84,7 @@ def get_widget_settings() -> dict:
     try:
         settings = frappe.get_single("Lumen Chat Settings")
 
-        # Callers: Desk widget launcher. Adds branding name/logo/accent. User instruction: Implement the plan as specified.
+        # Callers: Desk widget launcher. Adds branding name/logo/accent.
         from lumen_assistant.chat.branding import resolve as branding
 
         return {

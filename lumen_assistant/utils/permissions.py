@@ -19,8 +19,8 @@ import re
 import frappe
 from frappe import get_doc
 
-ASSISTANT_ADMIN_ROLES = ("System Manager", "Assistant Admin")
-ASSISTANT_ACCESS_ROLES = ASSISTANT_ADMIN_ROLES + ("Assistant User",)
+ASSISTANT_ADMIN_ROLES = ("System Manager", "Lumen Admin")
+ASSISTANT_ACCESS_ROLES = ASSISTANT_ADMIN_ROLES + ("Lumen User",)
 
 
 def get_roles(user: str) -> list:
@@ -36,12 +36,12 @@ def get_audit_permission_query_conditions(user=None):
     user_roles = frappe.get_roles(user)
     escaped_user = frappe.db.escape(user)
 
-    # System Manager, Assistant Admin, and Auditor can see all audit logs.
+    # System Manager, Lumen Admin, and Auditor can see all audit logs.
     if any(role in user_roles for role in ASSISTANT_ADMIN_ROLES + ("Auditor",)):
         return ""
 
-    # Assistant Users can only see their own audit logs.
-    if "Assistant User" in user_roles:
+    # Lumen Users can only see their own audit logs.
+    if "Lumen User" in user_roles:
         return f"`tabLumen Audit Log`.user = {escaped_user}"
 
     # No access for others

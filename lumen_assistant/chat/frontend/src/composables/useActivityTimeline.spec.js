@@ -5,7 +5,7 @@ describe("buildTimelineRows", () => {
 	it("skips internal tools and thinking blocks", () => {
 		const rows = buildTimelineRows([
 			{ type: "thinking", id: "t1" },
-			{ type: "tool_call", id: "x1", tool_name: "get_skill", isInternal: true, status: "success" },
+			{ type: "tool_call", id: "x1", tool_name: "load_skill", isInternal: true, status: "success" },
 			{ type: "tool_call", id: "x2", tool_name: "search_link", input: { txt: "Acme" }, status: "success" },
 		]);
 		expect(rows).toHaveLength(1);

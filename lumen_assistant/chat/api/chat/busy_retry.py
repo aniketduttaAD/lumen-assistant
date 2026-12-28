@@ -2,13 +2,13 @@
 # Copyright (C) 2025-2026 Aniket Dutta
 # AGPL-3.0 License
 
-"""Re-open an AR stream that AR refused because it was busy.
+"""Re-open an Lumen Chat stream that Lumen Chat refused because it was busy.
 
-AR answers HTTP 503 with ``Retry-After`` when it has no room for another turn. The SDK
-(1.14.0+) surfaces that as a lone ``stream_error`` coded ``AR_BUSY`` with ``retry_after``
+Lumen Chat answers HTTP 503 with ``Retry-After`` when it has no room for another turn. The SDK
+(1.14.0+) surfaces that as a lone ``stream_error`` coded ``LUMEN_BUSY`` with ``retry_after``
 seconds, before any event that could cost credits. :func:`stream_with_busy_retry` waits and
 re-opens the stream up to ``MAX_BUSY_RETRIES`` times, telling the client it is waiting,
-then ends the turn with one friendly ``AR_BUSY`` error.
+then ends the turn with one friendly ``LUMEN_BUSY`` error.
 """
 
 import time
@@ -18,14 +18,14 @@ from frappe import _
 
 from .helpers import _emit_socket_event
 
-BUSY_ERROR_CODE = "AR_BUSY"
+BUSY_ERROR_CODE = "LUMEN_BUSY"
 MAX_BUSY_RETRIES = 3
 MAX_WAIT_SECONDS = 30
 WAIT_SLICE_SECONDS = 0.5
 
 
 def _busy_retry_after(event: dict) -> float | None:
-    """``retry_after`` of an AR_BUSY refusal, or None when ``event`` is anything else."""
+    """``retry_after`` of an LUMEN_BUSY refusal, or None when ``event`` is anything else."""
     if event.get("event") != "stream_error":
         return None
     data = event.get("data") or {}
@@ -56,9 +56,9 @@ def stream_with_busy_retry(
     cancelled: Callable[[], bool],
     sleep: Callable[[float], None] | None = None,
 ) -> Iterator[dict]:
-    """Yield the events of ``open_stream()``, re-opening it while AR reports busy.
+    """Yield the events of ``open_stream()``, re-opening it while Lumen Chat reports busy.
 
-    Only an attempt whose FIRST event is an AR_BUSY refusal is retried; any other first
+    Only an attempt whose FIRST event is an LUMEN_BUSY refusal is retried; any other first
     event passes the whole stream through. ``cancelled`` is true on a Stop or when the relay's
     worker is exiting; either during the wait yields one heartbeat and ends, so the relay's own
     Stop and shutdown checks run and finalize the turn.
@@ -76,7 +76,7 @@ def stream_with_busy_retry(
                 yield first
                 yield from stream
             except GeneratorExit:
-                # The relay closed us early (Stop, stall): drop the AR connection too.
+                # The relay closed us early (Stop, stall): drop the Lumen Chat connection too.
                 _close(stream)
                 raise
             return

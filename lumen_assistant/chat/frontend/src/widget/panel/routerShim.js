@@ -26,7 +26,7 @@ export function createRouterShim() {
 	});
 	router.beforeEach((to) => {
 		if (to.fullPath === "/") return true;
-		window.open(`/copilot${to.fullPath}`, "_blank", "noopener");
+		window.open(`/lumen${to.fullPath}`, "_blank", "noopener");
 		return false;
 	});
 	return router;

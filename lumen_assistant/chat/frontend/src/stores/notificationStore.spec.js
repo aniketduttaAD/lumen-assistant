@@ -122,12 +122,12 @@ describe("notificationStore", () => {
 	});
 
 	it("dismiss() refuses a heartbeat-shaped item missing the dismissible key entirely", async () => {
-		// Exact 7-key shape the pre-fix AR heartbeat fallback emitted — no
+		// Exact 7-key shape the pre-fix Lumen Chat heartbeat fallback emitted — no
 		// dismissible, no dismissed, no created_at. A hand-written fixture
 		// that always sets `dismissible` (like N() above) can never catch
 		// the omission bug this guards against.
 		const heartbeatShaped = {
-			id: "hb-outage", title: "Degraded service", message: "AR is unreachable",
+			id: "hb-outage", title: "Degraded service", message: "Lumen Chat is unreachable",
 			type: "outage", action_label: null, action_url: null, priority: "high",
 		};
 		api.notifications.get.mockResolvedValue({ notifications: [heartbeatShaped], user: "a@x.com" });
@@ -150,7 +150,7 @@ describe("notificationStore", () => {
 	it("does not prune against a degraded (fail-soft) response, even when it is empty", async () => {
 		localStorage.setItem("lumen_notif_seen:a@x.com", JSON.stringify(["gone-1", "n1"]));
 		localStorage.setItem("lumen_notif_dismissed:a@x.com", JSON.stringify(["gone-2", "n1"]));
-		// AR is down: get_notifications degrades to an empty list rather than
+		// Lumen Chat is down: get_notifications degrades to an empty list rather than
 		// throwing (chat/api/notifications.py's fail-soft fallback). This is
 		// NOT the thrown-error path — refresh()'s try/catch never fires, so
 		// only a degraded check inside the 200-response branch can catch it.

@@ -2,9 +2,9 @@
 # Copyright (C) 2025-2026 Aniket Dutta
 # AGPL-3.0 License
 
-"""AR answers 503 when it is busy; Lumen re-opens the stream instead of failing the turn.
+"""Lumen Chat answers 503 when it is busy; Lumen re-opens the stream instead of failing the turn.
 
-SDK 1.14.0 turns that 503 into a lone ``stream_error`` coded ``AR_BUSY`` with the
+SDK 1.14.0 turns that 503 into a lone ``stream_error`` coded ``LUMEN_BUSY`` with the
 ``Retry-After`` seconds. The helper retries up to ``MAX_BUSY_RETRIES`` times, tells the
 client it is waiting, and gives up with one friendly error. Stand-ins below are plain
 generators: ``sleep`` is injected, and ``_emit_socket_event`` is the only patched boundary.
@@ -28,12 +28,12 @@ EMIT = "lumen_assistant.chat.api.chat.busy_retry._emit_socket_event"
 
 
 def _busy(retry_after: float = 5.0) -> dict:
-    """SDK 1.14.0 yields exactly this (and nothing else) when AR answers 503."""
+    """SDK 1.14.0 yields exactly this (and nothing else) when Lumen Chat answers 503."""
     return {
         "event": "stream_error",
         "data": {
             "error": "The assistant is busy right now. Retrying shortly.",
-            "error_code": "AR_BUSY",
+            "error_code": "LUMEN_BUSY",
             "retryable": True,
             "retry_after": retry_after,
         },
@@ -93,7 +93,7 @@ class TestBusyRetry(unittest.TestCase):
         self.assertEqual(emit.call_count, MAX_BUSY_RETRIES)
         self.assertEqual(len(events), 1)
         self.assertEqual(events[0]["event"], "stream_error")
-        self.assertEqual(events[0]["data"]["error_code"], "AR_BUSY")
+        self.assertEqual(events[0]["data"]["error_code"], "LUMEN_BUSY")
         self.assertEqual(events[0]["data"]["error"], _("The AI model is busy. Try again in a minute."))
 
     def test_stop_during_wait_ends_without_reopening(self):
@@ -170,7 +170,7 @@ class TestRelayUsesBusyRetry(unittest.TestCase):
             enter(patch.object(busy_retry, "_emit_socket_event", side_effect=lambda _s, p: emitted.append(p)))
             if resume:
                 enter(patch.object(relay, "_persist_errored_resume_cycle"))
-                relay._relay_ar_interrupt_resume(
+                relay._relay_lumen_interrupt_resume(
                     "s1",
                     [{"interruptId": "i1", "response": "approve"}],
                     "member@example.com",
@@ -178,7 +178,7 @@ class TestRelayUsesBusyRetry(unittest.TestCase):
                     message_id="m1",
                 )
             else:
-                relay._relay_ar_stream(
+                relay._relay_lumen_stream(
                     session_id="s1",
                     full_prompt="hi",
                     original_message="hi",
@@ -206,7 +206,7 @@ class TestRelayUsesBusyRetry(unittest.TestCase):
         self.assertEqual(client.stream_chat.call_count, MAX_BUSY_RETRIES + 1)
         errors = [p for p in emitted if p["event"] == "stream_error"]
         self.assertEqual(len(errors), 1)
-        self.assertEqual(errors[0]["error_code"], "AR_BUSY")
+        self.assertEqual(errors[0]["error_code"], "LUMEN_BUSY")
         self.assertEqual(errors[0]["error"], _("The AI model is busy. Try again in a minute."))
 
     def test_the_last_busy_refusal_records_an_empty_errored_answer(self):
@@ -214,7 +214,7 @@ class TestRelayUsesBusyRetry(unittest.TestCase):
 
         self._run_send(streams)
 
-        # AR never named the turn, so the latest row belongs to an earlier turn: a new one is made.
+        # Lumen Chat never named the turn, so the latest row belongs to an earlier turn: a new one is made.
         self.persist_partial.assert_called_once_with(
             "s1", None, "", [], [], "", "errored", fall_back_to_latest=False, continued_turn=None
         )
@@ -272,7 +272,7 @@ class TestBusyRefusalRow(BaseAssistantTest):
         self.user = self.make_throwaway_user("busy-refusal")
         frappe.set_user(self.user)
         self.sid = f"busy-refusal-{frappe.generate_hash(length=8)}"
-        # An earlier answered turn, then the user's new message that AR refused.
+        # An earlier answered turn, then the user's new message that Lumen Chat refused.
         self.earlier = self._message("assistant", "An earlier answer")
         self._message("user", "A new question")
 

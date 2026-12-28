@@ -8,7 +8,7 @@
 
 """Import Chart Of Accounts Tool for Core Plugin (#34422): map or add."""
 
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -26,13 +26,13 @@ SHOWN = 100
 CREATED_SHOWN = 10
 
 
-def mark_done(session_name: Optional[str]) -> None:
+def mark_done(session_name: str | None) -> None:
     """The session of a chart put on a company is done: it said "Mapped" after the chart was in (live)."""
     if session_name and frappe.db.exists(SESSION_DOCTYPE, session_name):
         frappe.db.set_value(SESSION_DOCTYPE, session_name, "status", "Completed", update_modified=False)
 
 
-def chart_card(out: Dict[str, Any], nodes, classes, company: str, pattern) -> None:
+def chart_card(out: dict[str, Any], nodes, classes, company: str, pattern) -> None:
     """Every question of the check, for ONE card the user answers once (live, 2026-11-19: the chat asked
     the company and the mode before checking, then a card, then replace again with its figures). The mode
     is suggested from the company: a company with no transactions gets replace, with what add would leave
@@ -153,7 +153,7 @@ def chart_card(out: Dict[str, Any], nodes, classes, company: str, pattern) -> No
         ) + (" " + questions[0]["why"] if questions[0].get("why") else "")
 
 
-def company_refusal(company: str) -> Optional[Dict[str, Any]]:
+def company_refusal(company: str) -> dict[str, Any] | None:
     """The reply when ``company`` can't have a chart put on it by this user, else None. A User Permission
     that limits someone to another company keeps them off this one's accounts, as Desk does: the check
     would list its accounts and the modes it allows, and an import would map onto them."""
@@ -164,7 +164,7 @@ def company_refusal(company: str) -> Optional[Dict[str, Any]]:
     return None
 
 
-def prepared(session, arguments: Dict[str, Any], company: Optional[str] = None):
+def prepared(session, arguments: dict[str, Any], company: str | None = None):
     """The nodes and classes of the chart with the user's answers, or raises ChartProblem saying what to
     fix first: the tree's problems, and any account no rule could classify (all of them, in one list)."""
     nodes = import_chart.read_chart(session, arguments.get("root_type_column"), arguments.get("clean_names"))
@@ -187,7 +187,7 @@ def prepared(session, arguments: Dict[str, Any], company: Optional[str] = None):
             _("Fix the file first: {0}").format(" ".join(p["message"] for p in found[:10]))
         )
     classes = import_chart.classify(nodes)
-    unclassified = [n["name"] for n, c in zip(nodes, classes) if not c["root_type"]]
+    unclassified = [n["name"] for n, c in zip(nodes, classes, strict=False) if not c["root_type"]]
     if unclassified:
         raise import_chart.ChartProblem(
             _(
@@ -198,7 +198,7 @@ def prepared(session, arguments: Dict[str, Any], company: Optional[str] = None):
     return nodes, classes
 
 
-def _clean_label(pattern: Dict[str, Any]) -> str:
+def _clean_label(pattern: dict[str, Any]) -> str:
     """The suggested answer, said as what it does: the number moves to Account Number, ERPNext shows it."""
     if pattern["names_with_number"] and pattern["abbreviation"]:
         return _("Move the number to Account Number and remove {0}").format(pattern["abbreviation"])
@@ -207,7 +207,7 @@ def _clean_label(pattern: Dict[str, Any]) -> str:
     return _("Remove {0}").format(pattern["abbreviation"])
 
 
-def names_question(pattern: Dict[str, Any]) -> Dict[str, Any]:
+def names_question(pattern: dict[str, Any]) -> dict[str, Any]:
     """The check's question when the file's names carry another ERPNext company's account numbers or
     abbreviation, for one single-choice card: removing them is suggested, as ERPNext adds this company's own."""
     said = []
@@ -236,7 +236,7 @@ def names_question(pattern: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def source_system(session, arguments: Dict[str, Any]) -> str:
+def source_system(session, arguments: dict[str, Any]) -> str:
     """The system the client's account names and numbers are kept under as old IDs."""
     given = (arguments.get("source_system") or "").strip()
     marked = import_keys.source_key(session)
@@ -338,7 +338,7 @@ class ImportChartOfAccounts(BaseTool):
             "required": ["mode"],  # map and add need the session; categories doesn't
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         name, company, mode = (
             arguments.get("session"),
             (arguments.get("company") or "").strip(),
@@ -405,7 +405,7 @@ class ImportChartOfAccounts(BaseTool):
         }
 
     @staticmethod
-    def _categories(company: str) -> Dict[str, Any]:
+    def _categories(company: str) -> dict[str, Any]:
         """Set the Account Category of the company's accounts that have none (ERPNext v16)."""
         if not import_chart.categories_supported():
             return {
@@ -458,7 +458,7 @@ class ImportChartOfAccounts(BaseTool):
         return result, kept
 
 
-def _repeat_note(company: str, result: Dict[str, Any]) -> str:
+def _repeat_note(company: str, result: dict[str, Any]) -> str:
     """Said when nothing was created because the file's accounts are on the company already: the chat
     called the tool again after an earlier call had added them (live, 2026-11-19: "0 created")."""
     if result.get("created_count", len(result.get("created") or [])) or not result.get("already_on_company"):
@@ -472,7 +472,7 @@ def _repeat_note(company: str, result: Dict[str, Any]) -> str:
     )
 
 
-def _old_ids_message(created: int, system: str, kept: Dict[str, Any]) -> str:
+def _old_ids_message(created: int, system: str, kept: dict[str, Any]) -> str:
     """What the reply says of the old IDs: what was kept, under which system, and what wasn't."""
     text = _("{0} accounts created.").format(created)
     if kept["written"]:
@@ -516,7 +516,7 @@ CARD_FIRST = (
 )
 
 
-def _card_first(out: Dict[str, Any]) -> Dict[str, Any]:
+def _card_first(out: dict[str, Any]) -> dict[str, Any]:
     return {**{key: out[key] for key in CARD_FIRST if key in out}, **out}
 
 
@@ -543,7 +543,7 @@ CHART_HEADINGS = {
 }
 
 
-def map_chart_headings(name: str) -> Optional[Dict[str, str]]:
+def map_chart_headings(name: str) -> dict[str, str] | None:
     """Map an unmapped chart file by its headings, as the user would (live, 2026-11-20: the check was called
     before any mapping, again and again, and refused each time). Returns what was mapped, or None when the
     session is mapped already or its headings aren't a chart's (an account name and a parent)."""
@@ -566,7 +566,7 @@ def map_chart_headings(name: str) -> Optional[Dict[str, str]]:
     return mapping if done.get("success") else None
 
 
-def check_chart(name: str, company: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
+def check_chart(name: str, company: str, arguments: dict[str, Any]) -> dict[str, Any]:
     """What the chart would become: read from the session, nothing written. dry_run_import's chart
     check."""
     companies = frappe.get_list("Company", pluck="name", order_by="name")
@@ -588,7 +588,7 @@ def check_chart(name: str, company: str, arguments: Dict[str, Any]) -> Dict[str,
             import_chart.apply_outside_parents(nodes, company)
         import_chart.apply_answers(nodes, arguments.get("classifications"))
         classes = import_chart.classify(nodes)
-        out: Dict[str, Any] = {"success": True, "session": name, **import_chart.summary(nodes, classes)}
+        out: dict[str, Any] = {"success": True, "session": name, **import_chart.summary(nodes, classes)}
         if mapped_by_headings:
             out["mapped_by_headings"] = mapped_by_headings  # the file's own headings: fenced as untrusted
         pattern = import_chart.name_pattern(nodes)

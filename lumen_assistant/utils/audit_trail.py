@@ -15,7 +15,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import json
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe.utils import now
@@ -40,7 +40,7 @@ _OUTPUT_DATA_MAX_BYTES = 50_000
 _TARGET_DOCTYPE_LENGTH = 140
 
 
-def _sanitize_arguments(arguments: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+def _sanitize_arguments(arguments: dict[str, Any] | None) -> dict[str, Any] | None:
     """Defensive sanitization at the audit sink — callers are expected to
     sanitize too, but this ensures secrets never land in the table even
     when a non-BaseTool call site forgets.
@@ -53,7 +53,7 @@ def _sanitize_arguments(arguments: Optional[Dict[str, Any]]) -> Optional[Dict[st
         return arguments
     from lumen_assistant.core.base_tool import _is_sensitive_key
 
-    sanitized: Dict[str, Any] = {}
+    sanitized: dict[str, Any] = {}
     for key, value in arguments.items():
         if _is_sensitive_key(key):
             sanitized[key] = "***REDACTED***"
@@ -65,14 +65,14 @@ def _sanitize_arguments(arguments: Optional[Dict[str, Any]]) -> Optional[Dict[st
 def log_tool_execution(
     tool_name: str,
     user: str,
-    arguments: Optional[Dict[str, Any]],
+    arguments: dict[str, Any] | None,
     status: str,
     execution_time: float,
-    source_app: Optional[str] = None,
-    error_message: Optional[str] = None,
-    error_type: Optional[str] = None,
-    traceback_str: Optional[str] = None,
-    output_data: Optional[Any] = None,
+    source_app: str | None = None,
+    error_message: str | None = None,
+    error_type: str | None = None,
+    traceback_str: str | None = None,
+    output_data: Any | None = None,
 ):
     """
     Log tool execution for comprehensive audit trail.
@@ -259,7 +259,7 @@ def log_tool_discovery(app_name: str, tools_found: int, errors: int, discovery_t
         frappe.logger("audit_trail").warning(f"Failed to log tool discovery: {str(e)}")
 
 
-def log_security_event(event_type: str, user: str, details: Dict[str, Any], severity: str = "Medium"):
+def log_security_event(event_type: str, user: str, details: dict[str, Any], severity: str = "Medium"):
     """
     Log security-related events.
 
@@ -305,7 +305,7 @@ def log_security_event(event_type: str, user: str, details: Dict[str, Any], seve
         frappe.logger("audit_trail").warning(f"Failed to log security event: {str(e)}")
 
 
-def get_audit_summary(user: Optional[str] = None, days: int = 7) -> Dict[str, Any]:
+def get_audit_summary(user: str | None = None, days: int = 7) -> dict[str, Any]:
     """
     Get audit trail summary for monitoring.
 

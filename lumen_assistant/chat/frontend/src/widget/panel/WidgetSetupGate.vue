@@ -30,7 +30,7 @@ const props = defineProps({
 
 // Connecting the site is the only step that belongs to an admin. The other two
 // belong to the person in front of us: this gate is reached only when can_use is
-// true, and can_use IS the membership check, so they already hold a seat.
+// true, and can_use is the access check for this signed-in user.
 // "checking" is the userStore default until initialize_spa resolves; "error" is a failed
 // access call. Neither says anything about registration, so neither may show its copy.
 const state = computed(() => {
@@ -46,9 +46,9 @@ const copy = computed(
 		({
 			not_registered: {
 				title: t("Welcome to Lumen!"),
-				subtitle: t("Your AI copilot for Frappe and ERPNext"),
-				action: t("Get Started Free"),
-				hint: t("Opens Lumen Assistant to complete setup."),
+				subtitle: t("Lumen Chat for Frappe and ERPNext"),
+				action: t("Open Lumen Chat"),
+				hint: t("Opens Lumen Chat to finish setup on this site."),
 				noAdmin: t("Please ask your administrator to enable Lumen for this site."),
 			},
 			needs_user_auth: {
@@ -69,7 +69,7 @@ const copy = computed(
 const showButton = computed(() => props.isAdmin || state.value !== "not_registered");
 
 function openFullAssistant() {
-	window.open("/copilot", "_blank");
+	window.open("/lumen", "_blank");
 }
 </script>
 
@@ -86,14 +86,14 @@ function openFullAssistant() {
 }
 h2 {
 	margin: 0;
-	font-family: var(--ql-font-display);
+	font-family: var(--lumen-font-display);
 	font-size: 20px;
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 p {
 	margin: 0;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 .wsg-action {
 	margin-top: 16px;
@@ -106,20 +106,20 @@ p {
 	padding: 8px 20px;
 	border: none;
 	border-radius: 8px;
-	background: var(--ql-accent);
+	background: var(--lumen-accent);
 	color: #fff;
 	font: inherit;
 	font-weight: 500;
 	cursor: pointer;
 }
 .wsg-btn:hover {
-	background: var(--ql-accent-hover);
+	background: var(--lumen-accent-hover);
 }
 .wsg-spinner {
 	width: 18px;
 	height: 18px;
-	border: 2px solid var(--ql-border, var(--ql-text-muted));
-	border-top-color: var(--ql-accent);
+	border: 2px solid var(--lumen-border, var(--lumen-text-muted));
+	border-top-color: var(--lumen-accent);
 	border-radius: 50%;
 	animation: wsg-spin 0.8s linear infinite;
 }
@@ -135,6 +135,6 @@ p {
 }
 .wsg-hint {
 	font-size: 12px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 </style>

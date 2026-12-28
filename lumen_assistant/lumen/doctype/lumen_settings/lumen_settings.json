@@ -101,7 +101,7 @@
   {
    "fieldname": "lumen_chat_description",
    "fieldtype": "HTML",
-   "options": "<p>Opt-in in-Frappe chat UI powered by the in-site Lumen Chat engine. Adds a widget on every Desk page and a <code>/copilot</code> SPA. The MCP server (BYO-LLM) keeps running either way.</p>"
+   "options": "<p>Opt-in in-Frappe chat UI powered by the in-site Lumen Chat engine. Adds a widget on every Desk page and a <code>/lumen</code> SPA. The MCP server (BYO-LLM) keeps running either way.</p>"
   },
   {
    "default": "1",

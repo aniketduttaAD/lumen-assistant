@@ -1,6 +1,6 @@
-"""Structural pin for the `stream_cancelled` SSE event — AR's authoritative
+"""Structural pin for the `stream_cancelled` SSE event — Lumen Chat's authoritative
 confirmation that an agent stopped because it was cancelled (as opposed to
-the relay's own poll-based `is_cancelled` detection, which fires before AR
+the relay's own poll-based `is_cancelled` detection, which fires before Lumen Chat
 has said anything). Both relay funnels must treat it as a terminal abort,
 not as `stream_complete`.
 
@@ -8,10 +8,10 @@ The two funnels finalize an abort differently (see test_relay_cancel_
 structure.py's docstring for the full rationale), so this event must be
 wired through each funnel's OWN existing abort path:
 
-  * send funnel (_relay_ar_stream): `_handle_stream_aborted`, which
+  * send funnel (_relay_lumen_stream): `_handle_stream_aborted`, which
     replaces the row's content wholesale — correct there because its
     `full_response` holds the entire turn.
-  * resume funnel (_relay_ar_interrupt_resume): `_persist_resume_cycle`
+  * resume funnel (_relay_lumen_interrupt_resume): `_persist_resume_cycle`
     (append + aborted guard), NEVER `_handle_stream_aborted` — the resume
     funnel's `full_response` holds only the current resume cycle's text,
     and replacing would erase everything earlier cycles wrote. This is
@@ -66,12 +66,12 @@ class TestBothFunnelsHandleStreamCancelled(unittest.TestCase):
         from lumen_assistant.chat.api.chat import relay
 
         # Raises AssertionError (failing the test) if the branch is absent.
-        _stream_cancelled_branch(relay._relay_ar_stream)
+        _stream_cancelled_branch(relay._relay_lumen_stream)
 
     def test_resume_funnel_has_a_stream_cancelled_branch(self):
         from lumen_assistant.chat.api.chat import relay
 
-        _stream_cancelled_branch(relay._relay_ar_interrupt_resume)
+        _stream_cancelled_branch(relay._relay_lumen_interrupt_resume)
 
     def test_send_funnel_stream_cancelled_branch_finalizes_via_handle_stream_aborted(self):
         # The send funnel's full_response holds the whole turn, so replace
@@ -79,7 +79,7 @@ class TestBothFunnelsHandleStreamCancelled(unittest.TestCase):
         # its own is_cancelled branch already uses.
         from lumen_assistant.chat.api.chat import relay
 
-        branch = _stream_cancelled_branch(relay._relay_ar_stream)
+        branch = _stream_cancelled_branch(relay._relay_lumen_stream)
         self.assertTrue(
             _calls_in_branch(branch, "_handle_stream_aborted"),
             "send funnel's stream_cancelled branch must call _handle_stream_aborted",
@@ -88,7 +88,7 @@ class TestBothFunnelsHandleStreamCancelled(unittest.TestCase):
     def test_resume_funnel_stream_cancelled_branch_finalizes_via_persist_resume_cycle(self):
         from lumen_assistant.chat.api.chat import relay
 
-        branch = _stream_cancelled_branch(relay._relay_ar_interrupt_resume)
+        branch = _stream_cancelled_branch(relay._relay_lumen_interrupt_resume)
         self.assertTrue(
             _calls_in_branch(branch, "_persist_resume_cycle"),
             "resume funnel's stream_cancelled branch must call _persist_resume_cycle",
@@ -101,7 +101,7 @@ class TestBothFunnelsHandleStreamCancelled(unittest.TestCase):
         # is_cancelled branch, reintroduced here for a different trigger.
         from lumen_assistant.chat.api.chat import relay
 
-        branch = _stream_cancelled_branch(relay._relay_ar_interrupt_resume)
+        branch = _stream_cancelled_branch(relay._relay_lumen_interrupt_resume)
         self.assertFalse(
             _calls_in_branch(branch, "_handle_stream_aborted"),
             "resume funnel's stream_cancelled branch must NOT call _handle_stream_aborted "

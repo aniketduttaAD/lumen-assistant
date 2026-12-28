@@ -163,21 +163,21 @@ async function send() {
 	flex-direction: column;
 	gap: 0.5rem;
 	padding: 0.75rem 0.875rem;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.75rem;
-	background: var(--ql-surface);
+	background: var(--lumen-surface);
 	transition: border-color 0.15s ease;
 }
 
 .composer:focus-within {
-	border-color: var(--ql-accent);
+	border-color: var(--lumen-accent);
 }
 
 .composer-input {
 	width: 100%;
 	font: inherit;
 	font-size: 0.9375rem;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	background: transparent;
 	border: none;
 	outline: none;
@@ -194,7 +194,7 @@ async function send() {
 
 .composer-hint {
 	font-size: 0.75rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .send-btn {
@@ -205,14 +205,14 @@ async function send() {
 	height: 2.25rem;
 	flex-shrink: 0;
 	color: white;
-	background: var(--ql-accent);
+	background: var(--lumen-accent);
 	border: none;
 	border-radius: 0.5rem;
 	cursor: pointer;
 }
 
 .send-btn:hover:not(:disabled) {
-	background: var(--ql-accent-hover);
+	background: var(--lumen-accent-hover);
 }
 
 .send-btn:disabled {
@@ -228,7 +228,7 @@ async function send() {
 .chats-title {
 	font-size: 0.75rem;
 	font-weight: 600;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
 }
@@ -238,7 +238,7 @@ async function send() {
 }
 
 .empty {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	font-size: 0.875rem;
 }
 </style>

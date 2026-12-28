@@ -46,9 +46,9 @@ function clear() {
 	width: 100%;
 	padding: 0.5rem 1.75rem 0.5rem 0.75rem;
 	font-size: 0.8125rem;
-	color: var(--ql-text);
-	background: var(--ql-surface);
-	border: 1.5px solid var(--ql-border);
+	color: var(--lumen-text);
+	background: var(--lumen-surface);
+	border: 1.5px solid var(--lumen-border);
 	border-radius: 10px;
 	outline: none;
 	-webkit-appearance: none;
@@ -60,7 +60,7 @@ function clear() {
 }
 
 .search-input:focus {
-	border-color: var(--ql-accent);
+	border-color: var(--lumen-accent);
 }
 
 .clear-btn {
@@ -70,13 +70,13 @@ function clear() {
 	transform: translateY(-50%);
 	padding: 0.125rem 0.25rem;
 	font-size: 0.7rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	background: none;
 	border: none;
 	cursor: pointer;
 }
 
 .clear-btn:hover {
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 </style>

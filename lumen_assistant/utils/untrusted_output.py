@@ -21,7 +21,8 @@ reply. Each value now has just the tags, and the reply says the notice once (wit
 
 import json
 import re
-from typing import Any, Dict, Iterable, List
+from collections.abc import Iterable
+from typing import Any
 
 FENCE = "import_file_content"
 #: Said once, first in a reply that holds a fence, for every value in it
@@ -60,7 +61,7 @@ DOCUMENT_FIELDS = {
 }
 
 
-def document_fields(doctype: str) -> List[str]:
+def document_fields(doctype: str) -> list[str]:
     """The top-level fields of ``doctype`` that keep what a user's file said."""
     return [path for path in DOCUMENT_FIELDS.get(doctype, ()) if "[]" not in path and "." not in path]
 
@@ -77,7 +78,7 @@ OWN_TEXT_NOTE = (
 )
 
 
-def fence_fields(result: Dict[str, Any], fields: Iterable[str], kind: str = FENCE) -> Dict[str, Any]:
+def fence_fields(result: dict[str, Any], fields: Iterable[str], kind: str = FENCE) -> dict[str, Any]:
     """A copy of ``result`` with each of ``fields`` it holds replaced by its value, as JSON,
     inside the fence. ``"groups[].examples"`` fences ``examples`` in each item of ``groups``.
     Fields it doesn't hold, or holds empty, stay as they are. The top-level error, message and
@@ -96,13 +97,13 @@ def _own_text(text: str, kind: str) -> str:
     return f"\n\n<{kind}>\n{OWN_TEXT_NOTE}\n{as_fenced(text, kind)}\n</{kind}>\n"
 
 
-def fence_document(doctype: str, doc: Dict[str, Any]) -> Dict[str, Any]:
+def fence_document(doctype: str, doc: dict[str, Any]) -> dict[str, Any]:
     """``doc`` (a record as a dict) with the fields of DOCUMENT_FIELDS fenced, for its DocType."""
     fields = DOCUMENT_FIELDS.get(doctype)
     return fence_fields(doc, fields) if fields else doc
 
 
-def _fence(node: Dict[str, Any], parts: List[str], kind: str) -> None:
+def _fence(node: dict[str, Any], parts: list[str], kind: str) -> None:
     head, rest = parts[0], parts[1:]
     if head.endswith("]") and "[" in head:
         # "questions[]" is every item; "questions[kind=fix]" only the items whose kind is "fix"
@@ -138,7 +139,7 @@ def _wrap(text: str, kind: str) -> str:
     return f"<{kind}>{as_fenced(text, kind)}</{kind}>" if text else ""
 
 
-def with_notice(result: Dict[str, Any], kind: str = FENCE) -> Dict[str, Any]:
+def with_notice(result: dict[str, Any], kind: str = FENCE) -> dict[str, Any]:
     """``result`` with the fence's notice first, when anything in it is fenced."""
     if not _holds_fence(result, f"<{kind}>"):
         return result
@@ -175,7 +176,7 @@ def unfenced(text: str, kind: str = FENCE) -> str:
     return inner
 
 
-def _fenced_item(item: Any, rest: List[str], kind: str) -> Any:
+def _fenced_item(item: Any, rest: list[str], kind: str) -> Any:
     if not isinstance(item, dict):
         return item
     item = dict(item)

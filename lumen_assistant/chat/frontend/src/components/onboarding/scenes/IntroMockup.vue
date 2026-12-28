@@ -26,14 +26,14 @@
 	font-weight: 600;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
-.who-lumen { color: var(--ql-accent); }
+.who-lumen { color: var(--lumen-accent); }
 .ask, .answer {
 	margin: 0;
 	font-size: 13px;
 	line-height: 1.5;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
-.ask { color: var(--ql-text-secondary); }
+.ask { color: var(--lumen-text-secondary); }
 </style>

@@ -3,7 +3,7 @@ import { mount } from "@vue/test-utils";
 import { processingSummary, processingStatus } from "./processingSummary";
 import ProcessingCard from "./ProcessingCard.vue";
 
-// The shapes AR's delegate tool really produces: `tasks` in the input (a JSON
+// The shapes Lumen Chat's delegate tool really produces: `tasks` in the input (a JSON
 // string when the model double-encodes it), and a result with one
 // "## <id> · <title> — <status>" section per task, or "## <id> — not run: …"
 // for a task it rejected (delegation_batch._format_result / _validate).
@@ -75,7 +75,7 @@ describe("processingSummary for delegation", () => {
 	});
 });
 
-// AR answers some delegate calls with plain text and status success
+// Lumen Chat answers some delegate calls with plain text and status success
 // (delegation_batch.BATCH_ALREADY_RUNNING, run_batch's "Nothing to delegate.",
 // delegation.TASKS_NOT_A_LIST). Readable text without task sections ran nothing.
 const BATCH_ALREADY_RUNNING =
@@ -85,8 +85,8 @@ const TASKS_NOT_A_LIST =
 	'Nothing delegated: tasks must be a list of {"task_id": "<plan task id>", ' +
 	'"instructions": "<full description>"} objects.';
 
-describe("processingSummary for delegate calls AR turned away", () => {
-	it("counts a concurrent call AR refused as none run", () => {
+describe("processingSummary for delegate calls Lumen Chat turned away", () => {
+	it("counts a concurrent call Lumen Chat refused as none run", () => {
 		const blocks = [
 			delegate({ result: allDone }),
 			delegate({ id: "d2", result: BATCH_ALREADY_RUNNING }),

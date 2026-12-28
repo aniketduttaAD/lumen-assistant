@@ -16,7 +16,7 @@ import {
 	routingRows,
 } from "../routingCopy.js";
 
-// The closed sets, read off the AR tree — routing_policy.py, routing_stats.py
+// The closed sets, read off the Lumen Chat tree — routing_policy.py, routing_stats.py
 // and routing_receipt.py. A code with no string renders as nothing, which is
 // silence by construction; that is what this file exists to prevent.
 const CODES = {
@@ -163,7 +163,7 @@ describe("L0 — the chip is exception-only", () => {
 	it("names a built-in default as ours, never as the workspace's", () => {
 		// The worst thing this level can say. A member told their workspace
 		// chose the model goes to an admin who cannot find the rule, because
-		// the rule is ours and lives in AR Admin.
+		// the rule is ours and lives in Lumen Chat Admin.
 		const r = receipt({ preference: { applied: true, scope: "Application" } });
 		expect(routingChipLabel(r)).toBe("A built-in default chose this model");
 		expect(routingChipLabel(r)).not.toContain("workspace");

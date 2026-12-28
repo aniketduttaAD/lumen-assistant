@@ -162,7 +162,7 @@ function send() {
 
 .action-btn {
 	padding: 0.375rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	background: none;
 	border: none;
 	border-radius: 0.375rem;
@@ -172,8 +172,8 @@ function send() {
 
 .action-btn:hover,
 .action-btn.is-active {
-	color: var(--ql-text);
-	background-color: var(--ql-subtle);
+	color: var(--lumen-text);
+	background-color: var(--lumen-subtle);
 }
 
 .reasons-popover {
@@ -187,8 +187,8 @@ function send() {
 	display: flex;
 	flex-direction: column;
 	gap: 0.5rem;
-	background: var(--ql-surface, var(--ql-bg));
-	border: 1px solid var(--ql-border);
+	background: var(--lumen-surface, var(--lumen-bg));
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
 	box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
 }
@@ -196,7 +196,7 @@ function send() {
 .reasons-title {
 	font-size: 0.875rem;
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .reasons-chips {
@@ -208,41 +208,41 @@ function send() {
 .reason-chip {
 	padding: 0.25rem 0.625rem;
 	font-size: 0.75rem;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	background: none;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 999px;
 	cursor: pointer;
 }
 
 .reason-chip.is-selected {
-	background-color: var(--ql-subtle);
-	border-color: var(--ql-text-muted);
+	background-color: var(--lumen-subtle);
+	border-color: var(--lumen-text-muted);
 }
 
 .reasons-comment {
 	width: 100%;
 	padding: 0.375rem 0.5rem;
 	font-size: 0.8125rem;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	background: none;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.375rem;
 	resize: vertical;
 }
 
 .reasons-note {
 	font-size: 0.6875rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .reasons-send {
 	align-self: flex-end;
 	padding: 0.25rem 0.875rem;
 	font-size: 0.8125rem;
-	color: var(--ql-text);
-	background-color: var(--ql-subtle);
-	border: 1px solid var(--ql-border);
+	color: var(--lumen-text);
+	background-color: var(--lumen-subtle);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.375rem;
 	cursor: pointer;
 }

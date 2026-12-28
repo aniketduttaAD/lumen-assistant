@@ -26,7 +26,7 @@ import signal
 import sys
 import threading
 from contextlib import contextmanager
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 
 import frappe
 
@@ -255,7 +255,7 @@ def all_execution_limits(
                     yield
 
 
-def get_execution_limits_from_settings() -> Dict[str, int]:
+def get_execution_limits_from_settings() -> dict[str, int]:
     """
     Get execution limits from Lumen Settings.
 
@@ -311,7 +311,7 @@ def truncate_output(output: str, max_size: int = DEFAULT_MAX_OUTPUT_SIZE) -> str
     )
 
 
-def check_system_resources() -> Dict[str, Any]:
+def check_system_resources() -> dict[str, Any]:
     """
     Check current system resource usage.
 

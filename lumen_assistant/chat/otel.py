@@ -6,7 +6,7 @@
 
 Callers: lumen_assistant/chat/request_id.py bind(), used by chat send_message and handle_mcp.
 No existing Lumen tracer. Reads site_config otel_exporter_otlp_endpoint or OTEL_EXPORTER_OTLP_ENDPOINT.
-User instruction: Implement the plan as specified.
+
 """
 
 from __future__ import annotations

@@ -69,16 +69,16 @@ function toggle(id) {
 	padding: 0;
 	font-size: 12px;
 	text-align: left;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 	background: transparent;
 	border: none;
 	cursor: pointer;
 }
 .step-line:hover {
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 .step-line:focus-visible {
-	outline: 2px solid var(--ql-accent);
+	outline: 2px solid var(--lumen-accent);
 	outline-offset: 2px;
 }
 .step-label {
@@ -88,20 +88,20 @@ function toggle(id) {
 }
 .step-label strong {
 	font-weight: 600;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 .step-meta {
 	flex-shrink: 0;
 	font-size: 11px;
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 .step-chevron {
 	flex-shrink: 0;
 	width: 11px;
 	height: 11px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	opacity: 0.6;
 	transition: transform 0.2s ease;
 }
@@ -112,16 +112,16 @@ function toggle(id) {
 	margin: 2px 0 0 21px;
 	font-size: 11px;
 	line-height: 1.4;
-	color: var(--ql-danger);
+	color: var(--lumen-danger);
 }
 .steps-more {
 	margin-left: 21px;
 	font-size: 11px;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 .step-drawer {
 	margin: 5px 0 4px 21px;
 	padding-left: 10px;
-	border-left: 1px solid var(--ql-border);
+	border-left: 1px solid var(--lumen-border);
 }
 </style>

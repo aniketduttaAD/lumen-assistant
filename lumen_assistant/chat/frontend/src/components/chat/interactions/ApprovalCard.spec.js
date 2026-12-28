@@ -54,7 +54,7 @@ describe("ApprovalCard for a message tool", () => {
 		expect(wrapper.find(".approval-table").exists()).toBe(false);
 		expect(buttons(wrapper)).toEqual(["Send email", "Reject"]);
 		expect(wrapper.find(".trust-choice").text()).toBe("Don't ask again for Send Email");
-		await wrapper.find(".ql-btn-approve").trigger("click");
+		await wrapper.find(".lumen-btn-approve").trigger("click");
 		expect(wrapper.emitted("approve")[0]).toEqual(["t1", [{ interruptId: "i1", response: "approve" }]]);
 	});
 
@@ -63,7 +63,7 @@ describe("ApprovalCard for a message tool", () => {
 		const wrapper = mount(ApprovalCard, { props: { block: emailBlock() } });
 		await flushPromises();
 		await wrapper.find(".trust-choice input").setValue(true);
-		await wrapper.find(".ql-btn-approve").trigger("click");
+		await wrapper.find(".lumen-btn-approve").trigger("click");
 		expect(wrapper.emitted("approve")[0]).toEqual(["t1", [{ interruptId: "i1", response: "trust" }]]);
 	});
 
@@ -89,7 +89,7 @@ describe("ApprovalCard for a message tool", () => {
 	it("keeps Send disabled while the preview loads", () => {
 		messagePreview.mockReturnValue(new Promise(() => {}));
 		const wrapper = mount(ApprovalCard, { props: { block: emailBlock() } });
-		expect(wrapper.find(".ql-btn-approve").attributes("disabled")).toBeDefined();
+		expect(wrapper.find(".lumen-btn-approve").attributes("disabled")).toBeDefined();
 		expect(wrapper.find(".trust-choice input").attributes("disabled")).toBeDefined();
 	});
 
@@ -535,11 +535,11 @@ describe("ApprovalCard switching code on", () => {
 		const wrapper = mount(ApprovalCard, { props: { block: switchBlock("Client Script", { enabled: 1 }) } });
 		await flushPromises();
 		expect(wrapper.find('[data-test="goes-live-loading"]').text()).toBe("Loading the code that goes live…");
-		expect(wrapper.find(".ql-btn-approve").attributes("disabled")).toBeDefined();
+		expect(wrapper.find(".lumen-btn-approve").attributes("disabled")).toBeDefined();
 		resolve({ script: "console.log(1)" });
 		await flushPromises();
 		expect(wrapper.find('[data-test="goes-live-loading"]').exists()).toBe(false);
-		expect(wrapper.find(".ql-btn-approve").attributes("disabled")).toBeUndefined();
+		expect(wrapper.find(".lumen-btn-approve").attributes("disabled")).toBeUndefined();
 	});
 
 	it("leaves Approve enabled beside the notice when the stored code cannot be fetched", async () => {
@@ -548,7 +548,7 @@ describe("ApprovalCard switching code on", () => {
 		const wrapper = mount(ApprovalCard, { props: { block: switchBlock("Server Script", { disabled: 0 }) } });
 		await flushPromises();
 		expect(wrapper.find('[data-test="goes-live-missing"]').exists()).toBe(true);
-		expect(wrapper.find(".ql-btn-approve").attributes("disabled")).toBeUndefined();
+		expect(wrapper.find(".lumen-btn-approve").attributes("disabled")).toBeUndefined();
 	});
 
 	it("Notification switched on: shows its stored subject", async () => {
@@ -665,7 +665,7 @@ describe("ApprovalCard plain-language copy and trust", () => {
 		const wrapper = mount(ApprovalCard, { props: { block } });
 		expect(wrapper.find(".trust-choice").exists()).toBe(false);
 		expect(wrapper.text()).not.toContain("Don't ask again");
-		expect(wrapper.find(".ql-btn-approve").text()).toBe("Approve");
+		expect(wrapper.find(".lumen-btn-approve").text()).toBe("Approve");
 	});
 
 	it("trust checkbox shown otherwise", () => {
@@ -674,14 +674,14 @@ describe("ApprovalCard plain-language copy and trust", () => {
 		expect(wrapper.find(".trust-choice").text()).toBe("Don't ask again when Lumen creates records");
 	});
 
-	// AR's "always" never allows R3, so offering it would be a promise the server breaks.
+	// Lumen Chat's "always" never allows R3, so offering it would be a promise the server breaks.
 	it("an R3 card never offers don't-ask-again", async () => {
 		const interrupts = [{ id: "i1", reason: { type: "approval", level: "R3" } }];
 		const block = { id: "c4", tool_name: "delete_document", input: { doctype: "ToDo", name: "TD-1" }, interrupts };
 		const wrapper = mount(ApprovalCard, { props: { block } });
 		expect(wrapper.find(".trust-choice").exists()).toBe(false);
 		expect(wrapper.text()).not.toContain("Don't ask again");
-		await wrapper.find(".ql-btn-approve").trigger("click");
+		await wrapper.find(".lumen-btn-approve").trigger("click");
 		expect(wrapper.emitted("approve")[0]).toEqual(["c4", [{ interruptId: "i1", response: "approve" }]]);
 	});
 
@@ -730,7 +730,7 @@ describe("ApprovalCard Custom Field placement", () => {
 		const wrapper = mount(ApprovalCard, { props: { block: customField(field) } });
 		await flushPromises();
 		expect(wrapper.find('[data-test="placement"]').exists()).toBe(false);
-		await wrapper.find(".ql-btn-approve").trigger("click");
+		await wrapper.find(".lumen-btn-approve").trigger("click");
 		expect(wrapper.emitted("approve")).toHaveLength(1);
 	});
 
@@ -878,9 +878,9 @@ describe("ApprovalCard with several records", () => {
 		expect(wrapper.find(".approval-subtitle").text()).toBe(
 			"This will write 3 new records to your ERP, all or none",
 		);
-		await wrapper.find(".ql-btn-approve").trigger("click");
+		await wrapper.find(".lumen-btn-approve").trigger("click");
 		expect(wrapper.emitted("approve")[0]).toEqual(["b1", [{ interruptId: "i1", response: "approve" }]]);
-		await wrapper.find(".ql-btn-reject").trigger("click");
+		await wrapper.find(".lumen-btn-reject").trigger("click");
 		expect(wrapper.emitted("reject")[0]).toEqual(["b1", [{ interruptId: "i1", response: "rejected" }]]);
 	});
 
@@ -1171,13 +1171,13 @@ describe("ApprovalCard heading and progress", () => {
 
 	it("shows Approving… on the button that was clicked while the decision is sent", async () => {
 		const wrapper = mount(ApprovalCard, { props: { block: todo } });
-		await wrapper.find(".ql-btn-approve").trigger("click");
+		await wrapper.find(".lumen-btn-approve").trigger("click");
 		// The parent sets submitting once it starts sending the decision.
 		await wrapper.setProps({ submitting: true });
-		const approve = wrapper.find(".ql-btn-approve");
+		const approve = wrapper.find(".lumen-btn-approve");
 		expect(approve.text()).toBe("Approving…");
 		expect(approve.attributes("aria-busy")).toBe("true");
-		expect(wrapper.find(".ql-btn-reject").attributes("aria-busy")).toBeUndefined();
+		expect(wrapper.find(".lumen-btn-reject").attributes("aria-busy")).toBeUndefined();
 	});
 
 	it("drops the waiting signal once decided", () => {

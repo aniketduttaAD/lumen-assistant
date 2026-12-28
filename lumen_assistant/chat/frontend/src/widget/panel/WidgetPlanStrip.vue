@@ -8,7 +8,7 @@
 			:aria-expanded="String(expanded)"
 			@click="expanded = !expanded"
 		>
-			<span class="wps-status">{{ heading }}</span>
+			<span class="wps-status"><VectorIcon :name="statusIcon" :size="12" :motion="statusMotion" /> {{ heading }}</span>
 			<span v-if="activityLine" class="wps-activity"> — {{ activityLine }}</span>
 		</button>
 		<!-- Announces the status, not the label churn, and only while the turn runs. -->
@@ -22,6 +22,7 @@
 <script setup>
 import { computed, ref } from "vue";
 import TaskList from "@/components/chat/rail/TaskList.vue";
+import VectorIcon from "@/components/common/VectorIcon.vue";
 import { t } from "./i18n.js";
 import { WAITING_LABELS } from "@/utils/turnState";
 
@@ -63,32 +64,39 @@ const heading = computed(() => {
 	if (!props.live) {
 		if (props.stopped) {
 			return total === 1
-				? t("⊘ Stopped after {0} of {1} step", [done, total])
-				: t("⊘ Stopped after {0} of {1} steps", [done, total]);
+				? t("Stopped after {0} of {1} step", [done, total])
+				: t("Stopped after {0} of {1} steps", [done, total]);
 		}
 		return total === 1
-			? t("✓ Completed {0} of {1} step", [done, total])
-			: t("✓ Completed {0} of {1} steps", [done, total]);
+			? t("Completed {0} of {1} step", [done, total])
+			: t("Completed {0} of {1} steps", [done, total]);
 	}
 	const parallel = running.value.filter((task) => task.helper).length;
-	if (parallel > 1) return t("⠿ Running {0} in parallel · {1} of {2} done", [parallel, done, total]);
+	if (parallel > 1) return t("Running {0} in parallel · {1} of {2} done", [parallel, done, total]);
 	return total === 1
-		? t("⠿ Working through {0} step · {1} of {2} done", [total, done, total])
-		: t("⠿ Working through {0} steps · {1} of {2} done", [total, done, total]);
+		? t("Working through {0} step · {1} of {2} done", [total, done, total])
+		: t("Working through {0} steps · {1} of {2} done", [total, done, total]);
 });
+
+const statusIcon = computed(() => {
+	if (!props.live && WAITING_LABELS[props.waitingOn]) return "loader";
+	if (!props.live) return props.stopped ? "ban" : "check";
+	return "loader";
+});
+const statusMotion = computed(() => (statusIcon.value === "loader" && props.live ? "spin" : statusIcon.value === "loader" ? "pulse" : ""));
 </script>
 
 <style scoped>
 .wps {
-	border-top: 1px solid var(--ql-border);
-	background: var(--ql-surface);
+	border-top: 1px solid var(--lumen-border);
+	background: var(--lumen-surface);
 	padding: 8px 12px;
 }
 .wps-heading {
 	margin: 0;
 	font-size: 11.5px;
 	line-height: 1.4;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 .wps-toggle {
 	display: block;
@@ -100,7 +108,7 @@ const heading = computed(() => {
 	cursor: pointer;
 }
 .wps-toggle:hover {
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 /* One line in every state: the tail is cut with an ellipsis, never wrapped. */
 .wps-oneline {
@@ -108,8 +116,13 @@ const heading = computed(() => {
 	white-space: nowrap;
 	text-overflow: ellipsis;
 }
+.wps-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
 .wps-activity {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 .wps-live {
 	position: absolute;

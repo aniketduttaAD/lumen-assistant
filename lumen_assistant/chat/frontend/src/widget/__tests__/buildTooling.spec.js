@@ -7,7 +7,7 @@ const run = async (css) => (await postcss([postcssShadowHost()]).process(css, { 
 
 describe("postcssShadowHost", () => {
 	it("moves page tokens onto the host", async () => {
-		expect(await run(":root{--ql-bg:#fff}")).toBe(":host{--ql-bg:#fff}");
+		expect(await run(":root{--lumen-bg:#fff}")).toBe(":host{--lumen-bg:#fff}");
 	});
 
 	it("retargets theme selectors quoted and unquoted — Vite strips the quotes", async () => {

@@ -17,7 +17,7 @@ the model: each row of each file is either imported, left out (with the user's r
 (with why) or not imported yet, so the four always add up to the file's rows. Nothing is written.
 """
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -42,13 +42,13 @@ NOT_IMPORTED = "Checked, not imported yet"
 # -- counting rows ---------------------------------------------------------------------------
 
 
-def tally(outcomes: List[Dict[str, Any]], measures=(), precision: int = 2) -> Dict[str, Any]:
+def tally(outcomes: list[dict[str, Any]], measures=(), precision: int = 2) -> dict[str, Any]:
     """Rows per status, the reasons rows were left out or failed (grouped, with their row
     numbers), and each measure (amount, value) summed per status over the rows that are not a
     file's own totals row. ``source`` is every row, so source = imported + unchanged + excluded +
     failed + not_imported. An unchanged row (an update's, already as the file has it) is done."""
     rows = {"source": len(outcomes), **{status: 0 for status in STATUSES}}
-    reasons: Dict[str, Dict[str, List[int]]] = {"excluded": {}, "failed": {}, "not_imported": {}}
+    reasons: dict[str, dict[str, list[int]]] = {"excluded": {}, "failed": {}, "not_imported": {}}
     sums = {m: {"source": 0.0, **{status: 0.0 for status in STATUSES}} for m in measures}
     unreadable, totals_rows = [], []
     for outcome in outcomes:
@@ -87,14 +87,14 @@ def tally(outcomes: List[Dict[str, Any]], measures=(), precision: int = 2) -> Di
     return out
 
 
-def adds_up(rows: Dict[str, int]) -> bool:
+def adds_up(rows: dict[str, int]) -> bool:
     return rows["source"] == sum(rows[status] for status in STATUSES)
 
 
 # -- a Data Import session ------------------------------------------------------------------
 
 
-def data_import_outcomes(session) -> List[Dict[str, Any]]:
+def data_import_outcomes(session) -> list[dict[str, Any]]:
     """Every non-blank row of a Data Import session's files and where it stands, numbered as in
     its first file: in a success log of a Data Import, left out, refused by the last Data Import
     or the last check (with why), or not imported yet.
@@ -106,8 +106,8 @@ def data_import_outcomes(session) -> List[Dict[str, Any]]:
     row imported from any file stays imported; a row a later file leaves out keeps where it stood.
     Reading only the current file, the report forgot every row the earlier files brought in."""
     files = _session_files(session)
-    merged: Dict[Any, Dict[str, Any]] = {}
-    to_first: Optional[Dict[int, Any]] = None  # row of the file before -> row of the first file
+    merged: dict[Any, dict[str, Any]] = {}
+    to_first: dict[int, Any] | None = None  # row of the file before -> row of the first file
     for file_name, names in files:
         if file_name == session.source_file:
             rows, outcomes = _current_file_outcomes(session)
@@ -116,7 +116,7 @@ def data_import_outcomes(session) -> List[Dict[str, Any]]:
         if not rows:
             continue
         back = _row_column(rows[0])
-        place: Dict[int, Any] = {}
+        place: dict[int, Any] = {}
         for outcome in outcomes:
             number = outcome["row"]
             if to_first is None:
@@ -140,10 +140,10 @@ def data_import_outcomes(session) -> List[Dict[str, Any]]:
     return [merged[key] for key in numbered + extra]
 
 
-def _session_files(session) -> List[tuple]:
+def _session_files(session) -> list[tuple]:
     """(file, its Data Imports) for each file the session imported from, oldest first, then its
     current file. A Data Import with no file noted is of the current one."""
-    files: Dict[str, List[str]] = {}
+    files: dict[str, list[str]] = {}
     for link in import_failures.own_links(session):
         if link.source_file and link.source_file != session.source_file:
             files.setdefault(link.source_file, [])
@@ -152,19 +152,19 @@ def _session_files(session) -> List[tuple]:
     return [*files.items(), (session.source_file, import_failures.imports_of_this_file(session))]
 
 
-def _row_column(header: List[Any]) -> Optional[int]:
+def _row_column(header: list[Any]) -> int | None:
     return import_failures.row_column(header)
 
 
-def _int(value) -> Optional[int]:
+def _int(value) -> int | None:
     try:
         return int(cstr(value).strip())
     except ValueError:
         return None
 
 
-def _refused_by(data_import: Optional[str]) -> Dict[int, str]:
-    refused: Dict[int, str] = {}
+def _refused_by(data_import: str | None) -> dict[int, str]:
+    refused: dict[int, str] = {}
     if data_import:
         for log in frappe.get_all(
             "Data Import Log",
@@ -208,7 +208,7 @@ def _current_file_outcomes(session):
     return rows, out
 
 
-def _earlier_file_outcomes(file_name: str, names: List[str]):
+def _earlier_file_outcomes(file_name: str, names: list[str]):
     """A file the session imported from before its current one: its rows, and where each
     non-blank one stood when the next file came. Its Data Import's own file blanks the rows left
     out (and those imported before), so a row blank there that no import brought in was left
@@ -233,7 +233,7 @@ def _earlier_file_outcomes(file_name: str, names: List[str]):
     return rows, out
 
 
-def _earlier_rows(file_name: str, imported_file: List[List[str]]) -> List[List[str]]:
+def _earlier_rows(file_name: str, imported_file: list[list[str]]) -> list[list[str]]:
     """The rows of an earlier file of the session: the sheet whose headings are the ones its
     Data Import took. [] when the file is gone, isn't the user's to read, or has no such sheet."""
     if not imported_file:
@@ -263,7 +263,7 @@ def _check_unchanged(session) -> set:
     return {int(row["row"]) for row in content.get("rows") or [] if row.get("status") == "unchanged"}
 
 
-def _check_failures(session) -> Dict[int, str]:
+def _check_failures(session) -> dict[int, str]:
     """The rows the session's last check found failing, with why."""
     results = dry_run._results_file(session)
     if not results:
@@ -280,7 +280,7 @@ def _check_failures(session) -> Dict[int, str]:
     }
 
 
-def _data_import_summary(session) -> Dict[str, Any]:
+def _data_import_summary(session) -> dict[str, Any]:
     out = tally(data_import_outcomes(session))
     out.update({"kind": "data_import", "doctype": session.target_doctype, "label": _(session.target_doctype)})
     return out
@@ -312,7 +312,7 @@ def _cannot_read(doctype: str, company: str) -> str:
 # -- one session ------------------------------------------------------------------------------
 
 
-def session_summary(session) -> Dict[str, Any]:
+def session_summary(session) -> dict[str, Any]:
     """What ``session`` brought in, proved row by row. A file that can't be read is said so."""
     engine = dry_run.special_engine(session)
     head = {
@@ -350,7 +350,7 @@ def session_summary(session) -> Dict[str, Any]:
 # -- the migration ----------------------------------------------------------------------------
 
 
-def plan_sessions(plan: str) -> List[str]:
+def plan_sessions(plan: str) -> list[str]:
     """A migration plan's sessions, the plan's own first (#34549): a migration reported on its own,
     whatever its dates, without earlier runs of the same files."""
     names = frappe.get_list(
@@ -362,16 +362,16 @@ def plan_sessions(plan: str) -> List[str]:
 
 
 def sessions_of(
-    names: Optional[List[str]] = None,
-    user: Optional[str] = None,
-    from_date: Optional[str] = None,
-    to_date: Optional[str] = None,
-) -> List[Any]:
+    names: list[str] | None = None,
+    user: str | None = None,
+    from_date: str | None = None,
+    to_date: str | None = None,
+) -> list[Any]:
     """The sessions to report on, oldest first, that the user may read: the ones named, else
     ``user``'s (the current user's by default) started between the dates when given. Cancelled
     ones are left out. Named sessions count whenever they started: generate_report fills in a
     fiscal year's dates by itself, and those must not hide a session the user asked for."""
-    filters: List[Any] = [["status", "!=", "Cancelled"]]
+    filters: list[Any] = [["status", "!=", "Cancelled"]]
     if names:
         filters.append(["name", "in", list(names)])
     else:
@@ -396,7 +396,7 @@ def sessions_of(
     return [frappe.get_doc(dry_run.SESSION_DOCTYPE, name) for name in found]
 
 
-def build(sessions: List[Any]) -> Dict[str, Any]:
+def build(sessions: list[Any]) -> dict[str, Any]:
     """The sign-off report of ``sessions``: per DocType, the rows of the files and where each
     ended; the opening balances per company against the files' totals; and what stands in the
     way of signing off."""
@@ -414,8 +414,8 @@ def build(sessions: List[Any]) -> Dict[str, Any]:
     return report
 
 
-def _per_doctype(summaries: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    by_label: Dict[str, Dict[str, Any]] = {}
+def _per_doctype(summaries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    by_label: dict[str, dict[str, Any]] = {}
     for summary in summaries:
         if "rows" not in summary:
             continue
@@ -438,11 +438,11 @@ def _precision() -> int:
     return frappe.get_precision("GL Entry", "debit") or 2
 
 
-def _opening_balances(summaries: List[Dict[str, Any]]) -> Dict[str, Any]:
+def _opening_balances(summaries: list[dict[str, Any]]) -> dict[str, Any]:
     """Per company: stock value, receivables and payables against the files', and the trial
     balance at the latest cut-off, against the opening balances file when one was imported."""
     precision = _precision()
-    companies: Dict[str, Dict[str, Any]] = {}
+    companies: dict[str, dict[str, Any]] = {}
     for summary in summaries:
         balance = summary.get("balance")
         if not balance:
@@ -494,7 +494,7 @@ def _opening_balances(summaries: List[Dict[str, Any]]) -> Dict[str, Any]:
     return companies
 
 
-def trial_balance(company: str, as_of: str) -> Dict[str, Any]:
+def trial_balance(company: str, as_of: str) -> dict[str, Any]:
     """ERPNext's trial balance of ``company`` at ``as_of``: total debits and credits, and what is
     left on the Temporary Opening account, which every opening entry goes through and which is
     zero once all of them are in. ``source`` is the opening balances file, when one was imported.
@@ -540,7 +540,7 @@ def _amount(value) -> str:
     return fmt_money(flt(value), precision=_precision())
 
 
-def open_points(report: Dict[str, Any]) -> List[str]:
+def open_points(report: dict[str, Any]) -> list[str]:
     """What stands in the way of signing off, each a sentence."""
     points = []
     for summary in report["sessions"]:
@@ -605,7 +605,7 @@ def open_points(report: Dict[str, Any]) -> List[str]:
     return points
 
 
-def _message(report: Dict[str, Any]) -> str:
+def _message(report: dict[str, Any]) -> str:
     if not report["sessions"]:
         return _("No import sessions to report on.")
     rows = _row_totals(report)
@@ -626,7 +626,7 @@ def _message(report: Dict[str, Any]) -> str:
     return text + " " + _("{0} open points before sign-off.").format(len(report["open_points"]))
 
 
-def _row_totals(report: Dict[str, Any]) -> Dict[str, int]:
+def _row_totals(report: dict[str, Any]) -> dict[str, int]:
     return {status: sum(d["rows"][status] for d in report["doctypes"]) for status in ("source", *STATUSES)}
 
 
@@ -635,7 +635,7 @@ def _row_totals(report: Dict[str, Any]) -> Dict[str, int]:
 STATUS_TITLES = {"excluded": "Left out", "failed": "Failed", "not_imported": "Not imported"}
 
 
-def columns() -> List[Dict[str, Any]]:
+def columns() -> list[dict[str, Any]]:
     # The details right after the item, so an open point is read without scrolling past every
     # number, and amounts wide enough for 2,45,400.00 (PR #392, L5)
     money = {"fieldtype": "Float", "precision": 2, "width": 150}
@@ -665,7 +665,7 @@ def columns() -> List[Dict[str, Any]]:
     ]
 
 
-def rows(report: Dict[str, Any]) -> List[Dict[str, Any]]:
+def rows(report: dict[str, Any]) -> list[dict[str, Any]]:
     """The report as one table, a section after another: records per DocType, why rows aren't
     in, opening balances, the trial balance, the open points and the sessions. The text comes
     from users' files, their reasons and ERPNext's messages, and Desk shows a report's cells and
@@ -685,10 +685,10 @@ def escape_markup(text: str) -> str:
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def _rows(report: Dict[str, Any]) -> List[Dict[str, Any]]:
+def _rows(report: dict[str, Any]) -> list[dict[str, Any]]:
     """The report as one table, a section after another: records per DocType, why rows aren't
     in, opening balances, the trial balance, the open points and the sessions."""
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for entry in report["doctypes"]:
         counts = entry["rows"]
         out.append(
@@ -757,7 +757,7 @@ def _rows(report: Dict[str, Any]) -> List[Dict[str, Any]]:
     return out
 
 
-def _trial_balance_rows(company: str, trial: Dict[str, Any]) -> List[Dict[str, Any]]:
+def _trial_balance_rows(company: str, trial: dict[str, Any]) -> list[dict[str, Any]]:
     section = _("Trial Balance")
     if trial.get("problem"):
         return [{"section": section, "item": trial["as_of"], "company": company, "details": trial["problem"]}]
@@ -827,7 +827,7 @@ def _trial_balance_rows(company: str, trial: Dict[str, Any]) -> List[Dict[str, A
     return out
 
 
-def summary_cards(report: Dict[str, Any]) -> List[Dict[str, Any]]:
+def summary_cards(report: dict[str, Any]) -> list[dict[str, Any]]:
     totals = _row_totals(report)
     return [
         {"value": totals["source"], "label": _("Rows in the Files"), "datatype": "Int"},
@@ -857,7 +857,7 @@ def summary_cards(report: Dict[str, Any]) -> List[Dict[str, Any]]:
 SECTIONS = ("Records", "Why Not Imported", "Opening Balances", "Trial Balance", "Open Points", "Sessions")
 
 
-def _value(column: Dict[str, Any], value) -> str:
+def _value(column: dict[str, Any], value) -> str:
     if value is None or value == "":
         return ""
     if column["fieldtype"] == "Float":
@@ -865,7 +865,7 @@ def _value(column: Dict[str, Any], value) -> str:
     return cstr(value).replace("|", "\\|").replace("\n", " ")
 
 
-def document(report: Dict[str, Any]) -> str:
+def document(report: dict[str, Any]) -> str:
     """The whole report as a markdown document, for generate_document to make the PDF: the same
     rows and numbers as the report, so nothing is typed out again."""
     cols, table = columns(), rows(report)
@@ -909,7 +909,7 @@ def document(report: Dict[str, Any]) -> str:
     return "\n".join(out) + "\n"
 
 
-def scope(filters, plan: str, names: List[str], count: int) -> str:
+def scope(filters, plan: str, names: list[str], count: int) -> str:
     """The sentence that says what the report covers."""
     files = _("1 file") if count == 1 else _("{0} files").format(count)
     if plan:
@@ -924,7 +924,7 @@ def scope(filters, plan: str, names: List[str], count: int) -> str:
     )
 
 
-def execute(filters: Optional[Dict[str, Any]] = None):
+def execute(filters: dict[str, Any] | None = None):
     """The Migration Sign-off report: columns, rows, the headline and the summary cards. With the
     ``document`` filter, the message is the whole report as a document, for the PDF."""
     filters = frappe._dict(filters or {})
@@ -942,7 +942,7 @@ def execute(filters: Optional[Dict[str, Any]] = None):
     return columns(), rows(report), message, None, summary_cards(report)
 
 
-def rows_of(group: Dict[str, Any], file_name: str) -> str:
+def rows_of(group: dict[str, Any], file_name: str) -> str:
     """'Closed shop (row 3 of customers.csv)': a group of rows left out, failed or not imported."""
     text = _("{0} (row {1} of {2})") if group["count"] == 1 else _("{0} (rows {1} of {2})")
     return text.format(group["reason"], group["rows"], file_name)

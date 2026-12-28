@@ -119,7 +119,7 @@ onMounted(() => {
 	min-height: 100%;
 	overflow-y: auto;
 	padding: 48px 36px 56px;
-	background: var(--ql-bg);
+	background: var(--lumen-bg);
 }
 .welcome-inner {
 	position: relative;
@@ -147,7 +147,7 @@ onMounted(() => {
    the docked composer keeps its calmer treatment. */
 .welcome-composer-slot :deep(.input-box) {
 	position: relative;
-	border-color: var(--ql-accent);
+	border-color: var(--lumen-accent);
 	border-radius: 16px;
 	box-shadow: 0 1px 2px rgba(26, 29, 33, 0.04), 0 8px 24px -12px rgba(29, 92, 78, 0.18);
 	transition: border-color 0.18s ease, box-shadow 0.18s ease;
@@ -156,11 +156,11 @@ onMounted(() => {
 	display: none;
 }
 .welcome-composer-slot :deep(.input-box:focus-within) {
-	border-color: var(--ql-accent);
+	border-color: var(--lumen-accent);
 	box-shadow:
 		0 2px 6px rgba(26, 29, 33, 0.05),
 		0 12px 28px -10px rgba(29, 92, 78, 0.22),
-		inset 0 0 0 1px var(--ql-accent-soft);
+		inset 0 0 0 1px var(--lumen-accent-soft);
 }
 .welcome-composer-slot :deep(.input-box:focus-within)::before {
 	top: 8px;

@@ -36,7 +36,7 @@ function onError() {
 .spot-media {
 	width: 100%;
 	height: 100%;
-	background: var(--ql-subtle);
+	background: var(--lumen-subtle);
 }
 .spot-media img,
 .spot-media video {

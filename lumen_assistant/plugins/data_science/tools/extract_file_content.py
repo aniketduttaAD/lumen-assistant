@@ -23,7 +23,7 @@ import base64
 import io
 import mimetypes
 import os
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -39,7 +39,7 @@ def _xml_local_name(tag: str) -> str:
     return tag.rsplit("}", 1)[-1]
 
 
-def _xml_cell(text: Optional[str]) -> str:
+def _xml_cell(text: str | None) -> str:
     """One XML text value as a single clean line."""
     return " ".join((text or "").translate(_XML_CONTROL_CHARS).split())
 
@@ -133,7 +133,7 @@ class ExtractFileContent(BaseTool):
         """Get tool description"""
         return """Extract text and data from various file formats for analysis and processing. SUPPORTED FORMATS: PDF (text extraction, table extraction), Images JPG/PNG (local OCR), Spreadsheets CSV/Excel (parse data), XML data exports such as Tally (parse records), Documents DOCX/TXT (text extraction). OPERATIONS: extract (get text content), ocr (optical character recognition on images), parse_data (structured data from CSV/Excel/XML), extract_tables (tables from PDFs). USE CASES: Read invoices, contracts, forms, reports, spreadsheets for analysis and data processing. Requires valid file URL from Frappe file system. Returns extracted content in text or structured format suitable for further processing. NOT FOR IMPORTS: a CSV or Excel file the user wants imported into ERPNext goes to start_import_session, not here; this tool renames repeated headers (Phone.1) and reads 00123 as 123, so its columns won't match the import's."""
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Execute file content extraction"""
         try:
             # Validate dependencies first
@@ -210,7 +210,7 @@ class ExtractFileContent(BaseTool):
             frappe.log_error(title="File Processing Error", message=f"Error processing file: {str(e)}")
             return {"success": False, "error": str(e)}
 
-    def _check_dependencies(self) -> Dict[str, Any]:
+    def _check_dependencies(self) -> dict[str, Any]:
         """Check if required dependencies are available"""
         missing_deps = []
 
@@ -238,7 +238,7 @@ class ExtractFileContent(BaseTool):
 
         return {"success": True}
 
-    def _get_file_document(self, arguments: Dict[str, Any]) -> Optional[Any]:
+    def _get_file_document(self, arguments: dict[str, Any]) -> Any | None:
         """Get file document from Frappe, with parent document authorization."""
         file_id = arguments.get("file_id")
         file_url = arguments.get("file_url")
@@ -318,7 +318,7 @@ class ExtractFileContent(BaseTool):
         except Exception:
             return True
 
-    def _get_file_path(self, file_doc) -> Optional[str]:
+    def _get_file_path(self, file_doc) -> str | None:
         """Get absolute file path"""
         if file_doc.file_url:
             if file_doc.file_url.startswith("/private"):
@@ -329,7 +329,7 @@ class ExtractFileContent(BaseTool):
                 return frappe.get_site_path("public", file_doc.file_url.lstrip("/"))
         return None
 
-    def _get_file_content(self, file_doc) -> Optional[bytes]:
+    def _get_file_content(self, file_doc) -> bytes | None:
         """Get file content as bytes — supports local files and S3 (frappe_s3_attachment)."""
         try:
             # 1. Try local filesystem
@@ -356,7 +356,7 @@ class ExtractFileContent(BaseTool):
             frappe.log_error(f"Error reading file content: {str(e)}")
             return None
 
-    def _get_s3_content(self, file_doc) -> Optional[bytes]:
+    def _get_s3_content(self, file_doc) -> bytes | None:
         """Fetch file bytes from S3 if frappe_s3_attachment is installed."""
         try:
             file_url = file_doc.file_url or ""
@@ -427,8 +427,8 @@ class ExtractFileContent(BaseTool):
             return "unknown"
 
     def _extract_content(
-        self, file_content: bytes, file_type: str, arguments: Dict[str, Any]
-    ) -> Dict[str, Any]:
+        self, file_content: bytes, file_type: str, arguments: dict[str, Any]
+    ) -> dict[str, Any]:
         """Extract content based on file type"""
         try:
             if file_type == "pdf":
@@ -451,18 +451,18 @@ class ExtractFileContent(BaseTool):
         except Exception as e:
             return {"success": False, "error": f"Content extraction failed: {str(e)}"}
 
-    def _extract_pdf_content(self, file_content: bytes, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def _extract_pdf_content(self, file_content: bytes, arguments: dict[str, Any]) -> dict[str, Any]:
         """Extract content from PDF"""
         # Page layout is kept (tables stay in rows), and scanned pages are OCR'd.
         return self._perform_rapidocr(file_content, arguments, file_type="pdf")
 
-    def _extract_image_content(self, file_content: bytes, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def _extract_image_content(self, file_content: bytes, arguments: dict[str, Any]) -> dict[str, Any]:
         """Extract content from image using OCR"""
         return self._perform_ocr(file_content, arguments, file_type="image")
 
     def _perform_rapidocr(
-        self, file_content: bytes, arguments: Dict[str, Any], file_type: str = "image"
-    ) -> Dict[str, Any]:
+        self, file_content: bytes, arguments: dict[str, Any], file_type: str = "image"
+    ) -> dict[str, Any]:
         """Local RapidOCR, the first choice. A doubtful read is flagged; the chat then also sends the picture to the model."""
         from lumen_assistant.chat.engine.local_ocr import ocr_document_bytes, ocr_pdf_bytes
 
@@ -487,12 +487,12 @@ class ExtractFileContent(BaseTool):
         return {"success": True, "content": text, "ocr_backend": "rapidocr", "confident": confident, **extra}
 
     def _perform_ocr(
-        self, file_content: bytes, arguments: Dict[str, Any], file_type: str = "image"
-    ) -> Dict[str, Any]:
+        self, file_content: bytes, arguments: dict[str, Any], file_type: str = "image"
+    ) -> dict[str, Any]:
         """OCR is local RapidOCR only: no API call, no tokens."""
         return self._perform_rapidocr(file_content, arguments, file_type)
 
-    def _extract_csv_content(self, file_content: bytes) -> Dict[str, Any]:
+    def _extract_csv_content(self, file_content: bytes) -> dict[str, Any]:
         """Extract content from CSV"""
         try:
             import pandas as pd
@@ -531,7 +531,7 @@ class ExtractFileContent(BaseTool):
         except Exception as e:
             return {"success": False, "error": f"CSV extraction error: {str(e)}"}
 
-    def _extract_excel_content(self, file_content: bytes) -> Dict[str, Any]:
+    def _extract_excel_content(self, file_content: bytes) -> dict[str, Any]:
         """Extract content from Excel"""
         try:
             import pandas as pd
@@ -573,7 +573,7 @@ class ExtractFileContent(BaseTool):
         except Exception as e:
             return {"success": False, "error": f"Excel extraction error: {str(e)}"}
 
-    def _extract_xml_content(self, file_content: bytes) -> Dict[str, Any]:
+    def _extract_xml_content(self, file_content: bytes) -> dict[str, Any]:
         """Extract content from an XML data export, such as a Tally masters or vouchers file.
 
         Each record type is reduced the way an Excel sheet is: its columns, row count and
@@ -702,7 +702,7 @@ class ExtractFileContent(BaseTool):
 
         return tag, {name: value[:100] for name, value in row.items()}
 
-    def _extract_docx_content(self, file_content: bytes) -> Dict[str, Any]:
+    def _extract_docx_content(self, file_content: bytes) -> dict[str, Any]:
         """Extract content from DOCX"""
         try:
             # Check if python-docx is available
@@ -748,7 +748,7 @@ class ExtractFileContent(BaseTool):
         except Exception as e:
             return {"success": False, "error": f"DOCX extraction error: {str(e)}"}
 
-    def _extract_text_content(self, file_content: bytes) -> Dict[str, Any]:
+    def _extract_text_content(self, file_content: bytes) -> dict[str, Any]:
         """Extract content from text file"""
         try:
             # Try different encodings
@@ -768,7 +768,7 @@ class ExtractFileContent(BaseTool):
         except Exception as e:
             return {"success": False, "error": f"Text extraction error: {str(e)}"}
 
-    def _extract_pdf_tables(self, file_content: bytes, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def _extract_pdf_tables(self, file_content: bytes, arguments: dict[str, Any]) -> dict[str, Any]:
         """Extract tables from PDF"""
         try:
             # Try using pdfplumber for better table extraction

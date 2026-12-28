@@ -19,7 +19,7 @@ Comprehensive workflow tool that properly uses Frappe's workflow system.
 Handles all workflow complexities: permissions, conditions, notifications, document status changes.
 """
 
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 
 import frappe
 from frappe import _, _lt
@@ -85,7 +85,7 @@ class RunWorkflow(BaseTool):
             "required": ["doctype", "name", "action"],
         }
 
-    def confirmation(self, arguments: Dict[str, Any]) -> Optional[str]:
+    def confirmation(self, arguments: dict[str, Any]) -> str | None:
         """Asks only when the requested action moves the document to a cancelled state.
 
         document_action sends workflow DocTypes here, so without this the cancel confirmation
@@ -120,7 +120,7 @@ class RunWorkflow(BaseTool):
             return None
         return None
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Execute workflow action using Frappe's workflow system"""
         try:
             doctype = arguments.get("doctype")

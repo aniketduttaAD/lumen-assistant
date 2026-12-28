@@ -2,7 +2,7 @@
 // the batch approval card (#34411). See approval-card.html for how to start it.
 import { createApp, h, ref } from "vue";
 import "@/styles/fonts.css";
-import "@/styles/quiet-ledger.css";
+import "@/styles/lumen-tokens.css";
 import ApprovalCard from "@/components/chat/interactions/ApprovalCard.vue";
 
 const interrupts = [{ id: "i1", reason: { type: "approval" } }];
@@ -139,10 +139,10 @@ const Harness = {
 
 const style = document.createElement("style");
 style.textContent = `
-body { margin: 0; background: var(--ql-bg, #fbfaf8); color: var(--ql-text, #222); font-family: system-ui, sans-serif; }
+body { margin: 0; background: var(--lumen-bg, #fbfaf8); color: var(--lumen-text, #222); font-family: system-ui, sans-serif; }
 .harness { max-width: 720px; margin: 0 auto; padding: 16px; }
 .harness h1 { font-size: 18px; }
-.harness h2 { font-size: 13px; margin: 28px 0 6px; color: var(--ql-text-secondary, #555); }
+.harness h2 { font-size: 13px; margin: 28px 0 6px; color: var(--lumen-text-secondary, #555); }
 .harness pre { font-size: 11px; white-space: pre-wrap; }
 `;
 document.head.appendChild(style);

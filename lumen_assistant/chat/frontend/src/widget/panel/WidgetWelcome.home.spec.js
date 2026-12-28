@@ -152,7 +152,7 @@ describe("widget home", () => {
 		const open = vi.spyOn(window, "open").mockImplementation(() => null);
 		const w = await mountHome();
 		await w.find(".ny-main").trigger("click");
-		expect(open).toHaveBeenCalledWith("/copilot/pages", "_blank", "noopener");
+		expect(open).toHaveBeenCalledWith("/lumen/pages", "_blank", "noopener");
 	});
 
 	it("greets the user by name in a translatable headline", async () => {

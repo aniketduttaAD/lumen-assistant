@@ -22,7 +22,7 @@ frappe.db.get_list("Sales Order", { filters: { status: "To Deliver and Bill" }, 
 
 ## Workflow
 
-1. Create the block, then add it to a workspace (`get_skill("workspace")`).
+1. Create the block, then add it to a workspace (`load_skill("workspace")`).
 2. Escape any value from a record before putting it into HTML.
 3. Data reads go through `frappe.db.get_list` or `frappe.call`, which apply the viewer's permissions.
 

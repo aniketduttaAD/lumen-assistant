@@ -108,8 +108,8 @@ describe("GoLiveCard", () => {
 		const item = wrapper.findAll(".glc-item")[0];
 		expect(item.findComponent(ApprovalDetails).exists()).toBe(true);
 		expect(item.find(".glc-code").text()).toContain("frappe.msgprint(1)");
-		expect(item.find(".ql-btn-approve").exists()).toBe(false);
-		expect(item.find(".ql-btn-reject").exists()).toBe(false);
+		expect(item.find(".lumen-btn-approve").exists()).toBe(false);
+		expect(item.find(".lumen-btn-reject").exists()).toBe(false);
 		expect(item.find(".trust-choice").exists()).toBe(false);
 		expect(item.find("input[type=checkbox]").exists()).toBe(false);
 	});

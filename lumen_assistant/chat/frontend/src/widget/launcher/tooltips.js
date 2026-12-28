@@ -1,11 +1,12 @@
 import { bridge } from "../bridge.js";
 import { detectContext } from "../desk/pageContext.js";
 import { getHost } from "../host/index.js";
+import { vectorIconHtml } from "@/utils/vectorIcons.js";
 
 const MESSAGES = [
-	{ icon: "👋", text: "Hey! Need help with anything?" },
-	{ icon: "💬", text: "Click me to start chatting!" },
-	{ icon: "🔍", text: "Looking for something specific?" },
+	{ icon: "message-circle", text: "Open Lumen Chat" },
+	{ icon: "message-circle", text: "Ask Lumen about this page" },
+	{ icon: "search", text: "Search with Lumen Chat" },
 ];
 const FIRST_DELAY_MS = 3000;
 const ROTATE_MS = 8000;
@@ -40,13 +41,13 @@ export function isNewToLumen(user, now = Date.now()) {
 export function pageMessage(context) {
 	if (!context) return null;
 	if (context.type === "Form" && context.name && !context.is_new) {
-		return { icon: "💬", text: translate("Ask me anything about {0}", [context.name]) };
+		return { icon: "message-circle", text: translate("Ask me anything about {0}", [context.name]) };
 	}
 	if (context.type === "List" && context.doctype) {
-		return { icon: "🔍", text: translate("Ask me about your {0} list", [translate(context.doctype)]) };
+		return { icon: "search", text: translate("Ask me about your {0} list", [translate(context.doctype)]) };
 	}
 	if (context.type === "Report" && context.name) {
-		return { icon: "📊", text: translate("Ask me to explain {0}", [translate(context.name)]) };
+		return { icon: "chart-bar", text: translate("Ask me to explain {0}", [translate(context.name)]) };
 	}
 	return null;
 }
@@ -105,7 +106,7 @@ export function startTooltips(view, isUserActive) {
 		if (isUserActive()) return;
 		const aboutPage = newUser ? currentPageMessage() : null;
 		const message = aboutPage || { ...MESSAGES[index], text: translate(MESSAGES[index].text) };
-		icon.textContent = message.icon;
+		icon.innerHTML = vectorIconHtml(message.icon, { size: 16, motion: "pulse" });
 		text.textContent = message.text;
 		positionTooltip(view.tooltip, view.button);
 		view.tooltip.classList.add("lumen-show");

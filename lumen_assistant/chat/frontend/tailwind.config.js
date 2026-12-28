@@ -5,46 +5,46 @@ export default {
 	theme: {
 		extend: {
 			colors: {
-				// ---- Quiet Ledger tokens (canonical) ----
-				"ql-bg": "var(--ql-bg)",
-				"ql-surface": "var(--ql-surface)",
-				"ql-subtle": "var(--ql-subtle)",
-				"ql-border": "var(--ql-border)",
-				"ql-border-hover": "var(--ql-border-hover)",
-				"ql-text": "var(--ql-text)",
-				"ql-text-secondary": "var(--ql-text-secondary)",
-				"ql-text-muted": "var(--ql-text-muted)",
-				"ql-accent": "var(--ql-accent)",
-				"ql-accent-hover": "var(--ql-accent-hover)",
-				"ql-accent-soft": "var(--ql-accent-soft)",
-				"ql-gold": "var(--ql-gold)",
-				"ql-gold-soft": "var(--ql-gold-soft)",
-				"ql-success": "var(--ql-success)",
-				"ql-warning": "var(--ql-warning)",
-				"ql-danger": "var(--ql-danger)",
+				// ---- Lumen tokens (canonical) ----
+				"lumen-bg": "var(--lumen-bg)",
+				"lumen-surface": "var(--lumen-surface)",
+				"lumen-subtle": "var(--lumen-subtle)",
+				"lumen-border": "var(--lumen-border)",
+				"lumen-border-hover": "var(--lumen-border-hover)",
+				"lumen-text": "var(--lumen-text)",
+				"lumen-text-secondary": "var(--lumen-text-secondary)",
+				"lumen-text-muted": "var(--lumen-text-muted)",
+				"lumen-accent": "var(--lumen-accent)",
+				"lumen-accent-hover": "var(--lumen-accent-hover)",
+				"lumen-accent-soft": "var(--lumen-accent-soft)",
+				"lumen-gold": "var(--lumen-gold)",
+				"lumen-gold-soft": "var(--lumen-gold-soft)",
+				"lumen-success": "var(--lumen-success)",
+				"lumen-warning": "var(--lumen-warning)",
+				"lumen-danger": "var(--lumen-danger)",
 
 				// ---- primary aliased to brand accent (drops sky-blue scale) ----
 				primary: {
-					DEFAULT: "var(--ql-accent)",
-					50: "var(--ql-accent-soft)",
-					500: "var(--ql-accent)",
-					600: "var(--ql-accent)",
-					700: "var(--ql-accent-hover)",
-					hover: "var(--ql-accent-hover)",
+					DEFAULT: "var(--lumen-accent)",
+					50: "var(--lumen-accent-soft)",
+					500: "var(--lumen-accent)",
+					600: "var(--lumen-accent)",
+					700: "var(--lumen-accent-hover)",
+					hover: "var(--lumen-accent-hover)",
 				},
 
 			},
 
 			// Workspace spacing scale
 			spacing: {
-				// Quiet Ledger 4px scale (§2.3)
-				"ql-1": "4px",
-				"ql-2": "8px",
-				"ql-3": "12px",
-				"ql-4": "16px",
-				"ql-6": "24px",
-				"ql-8": "32px",
-				"ql-12": "48px",
+				// Lumen 4px scale (§2.3)
+				"lumen-1": "4px",
+				"lumen-2": "8px",
+				"lumen-3": "12px",
+				"lumen-4": "16px",
+				"lumen-6": "24px",
+				"lumen-8": "32px",
+				"lumen-12": "48px",
 				// legacy aliases (kept; map onto the same scale)
 				xs: "4px",
 				sm: "8px",
@@ -52,10 +52,10 @@ export default {
 				lg: "24px",
 				xl: "32px",
 				"2xl": "48px",
-				// layout metrics (Quiet Ledger tokens)
-				nav: "var(--ql-nav-width)",
-				"nav-collapsed": "var(--ql-nav-collapsed-width)",
-				topbar: "var(--ql-topbar-height)",
+				// layout metrics (Lumen tokens)
+				nav: "var(--lumen-nav-width)",
+				"nav-collapsed": "var(--lumen-nav-collapsed-width)",
+				topbar: "var(--lumen-topbar-height)",
 			},
 
 			// Border radius from design system
@@ -75,9 +75,9 @@ export default {
 				message: "0 1px 3px 0 rgb(0 0 0 / 0.05)",
 			},
 
-			// Centered chat reading column (Quiet Ledger §3.1)
+			// Centered chat reading column (Lumen §3.1)
 			maxWidth: {
-				"ql-read": "var(--ql-read-width)",
+				"lumen-read": "var(--lumen-read-width)",
 			},
 
 			// Font family
@@ -85,9 +85,9 @@ export default {
 				sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
 				serif: ["Source Serif 4", "Georgia", "Times New Roman", "serif"],
 				mono: ["ui-monospace", "SF Mono", "SFMono-Regular", "Menlo", "Monaco", "Cascadia Code", "Roboto Mono", "Consolas", "monospace"],
-				"ql-ui": "var(--ql-font-ui)",
-				"ql-display": "var(--ql-font-display)",
-				"ql-mono": "var(--ql-font-mono)",
+				"lumen-ui": "var(--lumen-font-ui)",
+				"lumen-display": "var(--lumen-font-display)",
+				"lumen-mono": "var(--lumen-font-mono)",
 			},
 
 			// Animations

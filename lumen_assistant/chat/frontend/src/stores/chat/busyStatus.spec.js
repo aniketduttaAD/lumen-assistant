@@ -25,7 +25,7 @@ vi.mock("socket.io-client", () => {
 });
 import * as socketIoMock from "socket.io-client";
 
-// The relay emits stream_status while it waits to re-open a stream AR refused as busy.
+// The relay emits stream_status while it waits to re-open a stream Lumen Chat refused as busy.
 describe("busy_retrying stream status", () => {
 	let chatStore;
 	let onStreamEvent;

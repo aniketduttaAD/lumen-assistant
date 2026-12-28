@@ -6,7 +6,6 @@
 
 Callers: python -m unittest. Module under test: lumen_assistant.chat.engine.chat_memory.
 No existing test covers chat_memory. Schema: goal, constraints, records, decisions, facts, open.
-User instruction: i also need a memory layer or something in lumen chat which helps me retaining the memory per chat level in an optimised manner so complete context is there minimum to no hallicunations are there and proper context is maintained even after long coverstaions in per chat
 """
 
 from __future__ import annotations

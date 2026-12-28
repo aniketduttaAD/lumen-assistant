@@ -29,24 +29,24 @@ defineEmits(["open"]);
 .cl { display: flex; flex-direction: column; gap: 8px; text-align: left; }
 .cl-label {
 	font-size: 10px; font-weight: 600; text-transform: uppercase;
-	letter-spacing: 0.08em; color: var(--ql-text-muted); margin-bottom: 1px;
+	letter-spacing: 0.08em; color: var(--lumen-text-muted); margin-bottom: 1px;
 }
 .cl-row {
 	display: flex; align-items: center; gap: 11px; width: 100%;
-	background: var(--ql-surface); border: 1px solid var(--ql-border);
+	background: var(--lumen-surface); border: 1px solid var(--lumen-border);
 	border-radius: 10px; padding: 11px 13px; cursor: pointer; text-align: left;
 	transition: border-color 0.15s ease;
 }
-.cl-row:hover { border-color: var(--ql-border-hover); }
+.cl-row:hover { border-color: var(--lumen-border-hover); }
 .cl-icon {
 	width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
 	display: inline-flex; align-items: center; justify-content: center;
-	font-size: 13px; background: var(--ql-accent-soft); color: var(--ql-accent);
+	font-size: 13px; background: var(--lumen-accent-soft); color: var(--lumen-accent);
 }
 .cl-body { min-width: 0; display: flex; flex-direction: column; }
 .cl-preview {
-	font-size: 12.5px; font-weight: 600; color: var(--ql-text);
+	font-size: 12.5px; font-weight: 600; color: var(--lumen-text);
 	white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.cl-meta { font-size: 11.5px; color: var(--ql-text-muted); margin-top: 1px; }
+.cl-meta { font-size: 11.5px; color: var(--lumen-text-muted); margin-top: 1px; }
 </style>

@@ -10,7 +10,7 @@ started, so a Stop that landed after the endpoint accepted the turn, but before
 the relay thread started, was erased: the turn ran to completion and billed
 while the SPA already showed it stopped. On a resume, the approved tool ran.
 Each endpoint now clears the flag as it accepts the turn, the relay checks the
-flag before it contacts AR, and nothing else clears it.
+flag before it contacts Lumen Chat, and nothing else clears it.
 
 A Stop can also reach Lumen before the accept, while its request is still on
 its way. The client then names the request by the same client turn
@@ -18,7 +18,7 @@ id on both calls, and the accept keeps a flag that names the request it is
 accepting. A flag that names another request, or none, is still cleared.
 
 Runs as a throwaway user against real Lumen Chat Message rows and the real cancel
-flag, on a session of its own per test. The relay pool, AR, the socket, the
+flag, on a session of its own per test. The relay pool, Lumen Chat, the socket, the
 quota cache and the relay's worker-thread Frappe context are stubbed.
 """
 
@@ -54,7 +54,7 @@ def _event(name: str, **data) -> dict:
 
 
 def _turn(message_id: str, **start) -> list[dict]:
-    """AR's events for a turn that runs to completion and costs 2 credits."""
+    """Lumen Chat's events for a turn that runs to completion and costs 2 credits."""
     return [
         _event("stream_start", message_id=message_id, zero_retention=False, **start),
         _event("stream_chunk", content=ANSWER),
@@ -62,7 +62,7 @@ def _turn(message_id: str, **start) -> list[dict]:
     ]
 
 
-# Each endpoint with its arguments, and the AR events of the turn it starts.
+# Each endpoint with its arguments, and the Lumen Chat events of the turn it starts.
 ENDPOINTS = (
     ("send_message", {"message": QUESTION}, _turn("msg-new")),
     (
@@ -134,7 +134,7 @@ class TestAnEarlyStopIsHonoured(BaseAssistantTest):
         return queued[0]
 
     def _relay(self, queued: tuple, events) -> tuple:
-        """Run the queued relay over AR ``events``. Returns the AR client, the
+        """Run the queued relay over Lumen Chat ``events``. Returns the Lumen Chat client, the
         socket payloads and the quota-cache increment mock."""
         fn, args, kwargs, _flag_at_queue = queued
         client = MagicMock()
@@ -222,7 +222,7 @@ class TestAnEarlyStopIsHonoured(BaseAssistantTest):
         client.stream_chat.assert_not_called()
         self.assertEqual([p["event"] for p in emitted], ["stream_aborted"])
         self.assertIsNone(emitted[0]["message_id"])
-        # AR never named the turn, so its row has no message_id (tier 3).
+        # Lumen Chat never named the turn, so its row has no message_id (tier 3).
         stopped = frappe.get_all(
             "Lumen Chat Message",
             filters={"session_id": self.sid, "role": "assistant", "message_id": ("is", "not set")},
@@ -257,23 +257,23 @@ class TestAnEarlyStopIsHonoured(BaseAssistantTest):
         self.assertTrue(row.content.startswith(TRUNCATED_TEXT))
 
     def test_a_finishing_relay_leaves_a_later_stop_for_the_next_turn(self):
-        """AR closes a turn's response only after its stream_complete, and the
+        """Lumen Chat closes a turn's response only after its stream_complete, and the
         client may already have sent the next turn. A Stop raised then belongs
         to that turn: the finishing relay must not erase it."""
         queued = self._accept("send_message", message=QUESTION)
 
-        def ar_stream():
+        def lumen_stream():
             yield from _turn("msg-new")
             cancel_mod.mark_cancelled(self.sid)
 
-        self._relay(queued, ar_stream())
+        self._relay(queued, lumen_stream())
 
         self.assertTrue(cancel_mod.is_cancelled(self.sid))
 
     def test_a_stop_that_names_the_request_stops_it_before_ar(self):
         """A Stop pressed while the send, resume or Continue was still on its way
         reaches Lumen before the accept. It names that request, so the
-        accept keeps it, and the relay stops the turn before AR runs or bills it."""
+        accept keeps it, and the relay stops the turn before Lumen Chat runs or bills it."""
         for endpoint, kwargs, events in ENDPOINTS:
             with self.subTest(endpoint=endpoint):
                 cancel_mod.mark_cancelled(self.sid, f"req-{endpoint}")

@@ -2,7 +2,7 @@
 # Copyright (C) 2025-2026 Aniket Dutta
 # AGPL-3.0 License
 
-"""Internal helpers shared by messaging and AR-relay paths.
+"""Internal helpers shared by messaging and Lumen Chat relay paths.
 
 None of these are whitelisted endpoints — they're called from the
 streaming background-thread relay and the send/resume request handlers.
@@ -70,7 +70,7 @@ def _log_stream_error_detail(data: dict) -> None:
 
     The upstream payload may include ``_detail`` (raw exception text). That
     string is stripped here so it never reaches the SPA *or* the tenant
-    Error Log — table names like ``tabAR Tenant User`` are a leak. The
+    Error Log — legacy hosted table names are a leak. The
     friendly ``error`` field is what users see; Error Log keeps only the
     stable ``error_code``.
     """
@@ -164,10 +164,10 @@ def _release_message_files(message_name: str) -> None:
 
 
 def _find_assistant_msg_by_message_id(session_id: str, message_id: str) -> str | None:
-    """Find the Lumen Message row for a specific assistant turn, keyed on AR's message_id.
+    """Find the Lumen Message row for a specific assistant turn, keyed on Lumen Chat's message_id.
 
-    message_id is AR's per-turn identifier and stays stable across HITL
-    interrupt/resume cycles within the same turn (AR reuses it). This
+    message_id is Lumen Chat's per-turn identifier and stays stable across HITL
+    interrupt/resume cycles within the same turn (Lumen Chat reuses it). This
     avoids the "find most recent assistant row" trap that appended resume
     output to the wrong turn after a prior completed turn's row became the
     most recent. Returns the Lumen Message `name` or None.
@@ -199,7 +199,7 @@ def _parse_turn_blocks(blocks_json: str | None) -> list[dict]:
 
 
 def _load_turn_blocks(session_id: str, message_id: str | None) -> list[dict]:
-    """The persisted blocks of one assistant turn, keyed on AR's message_id.
+    """The persisted blocks of one assistant turn, keyed on Lumen Chat's message_id.
 
     Used to seed a BlockBuilder when a turn continues on its existing row (a
     HITL resume). Never falls back to "the last assistant row" — that is
@@ -221,7 +221,7 @@ def _load_turn_blocks(session_id: str, message_id: str | None) -> list[dict]:
 def _ensure_assistant_msg(session_id: str, message_id: str, context: dict | None = None) -> str | None:
     """Create the assistant Lumen Message row early so resumes can find it by message_id.
 
-    Called on ``stream_start`` in ``_relay_ar_stream``. The row begins with
+    Called on ``stream_start`` in ``_relay_lumen_stream``. The row begins with
     empty content and is updated in place when ``stream_complete`` fires
     (even if the stream ends with ``interrupted=True``, a row exists for
     the next resume to find). Idempotent — returns an existing row if one

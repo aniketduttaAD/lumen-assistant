@@ -19,7 +19,7 @@ Server Script sandbox reference tool for the Core plugin.
 Lists the names a Server Script can call, read from Frappe's own sandbox globals.
 """
 
-from typing import Any, Dict, List, Set
+from typing import Any
 
 import frappe
 from frappe import _
@@ -36,7 +36,7 @@ PUBLIC_UNDERSCORE_NAMES = {"_", "_dict"}
 NOT_IN_DOCTYPE_EVENT = ["frappe.db.add_index", "frappe.db.commit", "frappe.db.rollback"]
 
 
-def _sandbox_rules() -> List[str]:
+def _sandbox_rules() -> list[str]:
     """Fixed notes on what a Server Script may and may not do."""
     return [
         _("frappe.db.sql runs SELECT statements only."),
@@ -50,7 +50,7 @@ def _sandbox_rules() -> List[str]:
     ]
 
 
-def _walk_names(node: Any, prefix: str, depth: int, ancestors: Set[int]) -> List[str]:
+def _walk_names(node: Any, prefix: str, depth: int, ancestors: set[int]) -> list[str]:
     """Dotted names under a sandbox mapping. Containers are only read, nothing is called."""
     names = []
     for key, value in list(node.items()):
@@ -65,7 +65,7 @@ def _walk_names(node: Any, prefix: str, depth: int, ancestors: Set[int]) -> List
     return names
 
 
-def _builtin_names(sandbox: Any) -> List[str]:
+def _builtin_names(sandbox: Any) -> list[str]:
     """Builtins such as len and str, which Frappe keeps under __builtins__."""
     builtins = sandbox.get("__builtins__")
     if not isinstance(builtins, dict):
@@ -114,7 +114,7 @@ class SandboxReference(BaseTool):
             },
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Return the sorted sandbox names under the prefix."""
         prefix = (arguments.get("prefix") or "").strip().strip(".")
         limit = max(1, min(int(arguments.get("limit") or DEFAULT_LIMIT), MAX_LIMIT))

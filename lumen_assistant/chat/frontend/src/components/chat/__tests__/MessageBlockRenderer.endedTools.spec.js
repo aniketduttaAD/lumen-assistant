@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it } from "vitest";
 import MessageBlockRenderer from "@/components/chat/MessageBlockRenderer.vue";
 
-// AR emits tool_call_start for the model's tool use before the approval hook
+// Lumen Chat emits tool_call_start for the model's tool use before the approval hook
 // interrupts it, so a turn paused at a card holds the gated tool as `running`.
 const GATED_TOOL = {
 	type: "tool_call",

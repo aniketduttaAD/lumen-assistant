@@ -21,13 +21,13 @@ Provides utilities for managing user context during code execution
 
 import copy
 from contextlib import contextmanager
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 
 import frappe
 
 
 @contextmanager
-def secure_user_context(username: Optional[str] = None, require_system_manager: bool = True):
+def secure_user_context(username: str | None = None, require_system_manager: bool = True):
     """
     Context manager for secure user context management during code execution
 
@@ -125,7 +125,7 @@ def secure_user_context(username: Optional[str] = None, require_system_manager: 
             frappe.logger().error(f"Failed to restore user context: {str(restore_error)}")
 
 
-def validate_user_permissions(username: str, required_roles: list = None) -> Dict[str, Any]:
+def validate_user_permissions(username: str, required_roles: list = None) -> dict[str, Any]:
     """
     Validate user permissions and return detailed permission information
 
@@ -185,7 +185,7 @@ def validate_user_permissions(username: str, required_roles: list = None) -> Dic
         }
 
 
-def get_execution_user_info(username: str = None) -> Dict[str, Any]:
+def get_execution_user_info(username: str = None) -> dict[str, Any]:
     """
     Get comprehensive user information for code execution context
 

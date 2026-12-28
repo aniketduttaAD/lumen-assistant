@@ -1,4 +1,4 @@
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -45,7 +45,7 @@ class SendCrmEmail(CrmTool):
             "required": ["doctype", "name", "subject", "message"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         doc, error = resolve_record(arguments.get("doctype"), arguments.get("name"))
         if error:
             return error

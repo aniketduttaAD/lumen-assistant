@@ -21,7 +21,7 @@ from frappe import _
 @frappe.whitelist()
 def get_server_settings() -> dict:
     """Fetch assistant Server Settings with caching."""
-    frappe.only_for(["System Manager", "Assistant Admin"])
+    frappe.only_for(["System Manager", "Lumen Admin"])
     from lumen_assistant.utils.cache import get_cached_server_settings
 
     return get_cached_server_settings()
@@ -30,7 +30,7 @@ def get_server_settings() -> dict:
 @frappe.whitelist(methods=["POST"])
 def update_server_settings(**kwargs):
     """Update Lumen Settings."""
-    frappe.only_for(["System Manager", "Assistant Admin"])
+    frappe.only_for(["System Manager", "Lumen Admin"])
     settings = frappe.get_single("Lumen Settings")
 
     # Update only the fields that are provided

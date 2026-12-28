@@ -60,15 +60,15 @@ const senderLine = computed(() => {
 	gap: 4px 10px;
 	padding: 10px 14px;
 	font-size: 12.5px;
-	border-bottom: 1px solid var(--ql-border);
+	border-bottom: 1px solid var(--lumen-border);
 }
 
 .envelope-key {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 }
 
 .envelope-value {
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	overflow-wrap: anywhere;
 }
 
@@ -78,9 +78,9 @@ const senderLine = computed(() => {
 	overflow-y: auto;
 	font-size: 13px;
 	line-height: 1.5;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	overflow-wrap: anywhere;
-	border-bottom: 1px solid var(--ql-border);
+	border-bottom: 1px solid var(--lumen-border);
 }
 
 .email-body :deep(p) {
@@ -94,13 +94,13 @@ const senderLine = computed(() => {
 .email-hidden {
 	padding: 8px 14px;
 	font-size: 12px;
-	color: var(--ql-warning);
-	border-bottom: 1px solid var(--ql-border);
+	color: var(--lumen-warning);
+	border-bottom: 1px solid var(--lumen-border);
 }
 
 .email-sender {
 	padding: 8px 14px;
 	font-size: 12px;
-	color: var(--ql-text-secondary);
+	color: var(--lumen-text-secondary);
 }
 </style>

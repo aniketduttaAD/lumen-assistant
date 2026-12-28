@@ -23,7 +23,7 @@ Now includes filtering based on:
 - Role-based access control
 """
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 import frappe
 
@@ -31,7 +31,7 @@ from lumen_assistant.core.base_tool import BaseTool
 from lumen_assistant.utils.plugin_manager import ToolInfo, get_plugin_manager
 
 
-def _log_refusal(tool_name: str, user: str, arguments: Dict[str, Any], message: str) -> None:
+def _log_refusal(tool_name: str, user: str, arguments: dict[str, Any], message: str) -> None:
     """A call refused before it ran still leaves an audit row."""
     from lumen_assistant.utils.audit_trail import log_tool_execution
 
@@ -59,10 +59,10 @@ class ToolRegistry:
     def __init__(self):
         self.logger = frappe.logger("tool_registry")
         # Cache for tool configurations - cleared when configs change
-        self._tool_config_cache: Optional[Dict[str, Any]] = None
+        self._tool_config_cache: dict[str, Any] | None = None
         self._cache_key = "lumen_tool_registry_configs"
 
-    def _get_tool_configurations(self) -> Dict[str, Any]:
+    def _get_tool_configurations(self) -> dict[str, Any]:
         """
         Get all tool configurations from cache or database.
 
@@ -193,18 +193,18 @@ class ToolRegistry:
         frappe.cache.delete_value(self._cache_key)
         self._tool_config_cache = None
 
-    def _get_all_tool_infos(self) -> Dict[str, ToolInfo]:
+    def _get_all_tool_infos(self) -> dict[str, ToolInfo]:
         """Return plugin and hook tools from one discovery snapshot."""
         tools = get_plugin_manager().get_all_tools()
         tools.update(self._get_external_tools())
         return tools
 
-    def get_tool(self, tool_name: str) -> Optional[BaseTool]:
+    def get_tool(self, tool_name: str) -> BaseTool | None:
         """Get a tool by name"""
         tool_info = self._get_all_tool_infos().get(tool_name)
         return tool_info.instance if tool_info else None
 
-    def get_available_tool_instances(self, user: Optional[str] = None) -> Dict[str, BaseTool]:
+    def get_available_tool_instances(self, user: str | None = None) -> dict[str, BaseTool]:
         """Return accessible tool instances in one permission-filtered pass.
 
         MCP registry construction needs the actual instances. Returning them
@@ -213,7 +213,7 @@ class ToolRegistry:
         checks.
         """
         effective_user = user or frappe.session.user
-        available_tools: Dict[str, BaseTool] = {}
+        available_tools: dict[str, BaseTool] = {}
 
         for tool_info in self._get_all_tool_infos().values():
             try:
@@ -228,7 +228,7 @@ class ToolRegistry:
 
         return available_tools
 
-    def get_available_tools(self, user: Optional[str] = None) -> List[Dict[str, Any]]:
+    def get_available_tools(self, user: str | None = None) -> list[dict[str, Any]]:
         """
         Get list of available tools for user with permission checking.
 
@@ -249,7 +249,7 @@ class ToolRegistry:
             for tool_instance in self.get_available_tool_instances(user=user).values()
         ]
 
-    def execute_tool(self, tool_name: str, arguments: Dict[str, Any]) -> Any:
+    def execute_tool(self, tool_name: str, arguments: dict[str, Any]) -> Any:
         """Execute a tool with given arguments"""
         user = frappe.session.user
 
@@ -302,7 +302,7 @@ class ToolRegistry:
         plugin_manager = get_plugin_manager()
         return plugin_manager.refresh_plugins()
 
-    def get_stats(self) -> Dict[str, Any]:
+    def get_stats(self) -> dict[str, Any]:
         """Get tool registry statistics including configuration status"""
         plugin_manager = get_plugin_manager()
         all_tools = plugin_manager.get_all_tools()
@@ -361,9 +361,9 @@ class ToolRegistry:
         """Refresh tool registry"""
         return self.refresh_tools()
 
-    def _get_external_tools(self) -> Dict[str, Any]:
+    def _get_external_tools(self) -> dict[str, Any]:
         """Get external tools from hooks safely"""
-        external_tools: Dict[str, ToolInfo] = {}
+        external_tools: dict[str, ToolInfo] = {}
 
         try:
             # Only try to load external tools if frappe is properly initialized
@@ -433,7 +433,7 @@ class ToolRegistry:
 
 
 # Global registry instance
-_tool_registry: Optional[ToolRegistry] = None
+_tool_registry: ToolRegistry | None = None
 
 
 def get_tool_registry() -> ToolRegistry:

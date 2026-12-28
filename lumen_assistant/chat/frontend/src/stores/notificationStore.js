@@ -85,8 +85,8 @@ export const useNotificationStore = defineStore("notifications", () => {
 			if (result && Array.isArray(result.notifications)) {
 				_setUser(result.user);
 				notifications.value = result.notifications;
-				// A degraded response (AR unreachable: stale/truncated cron
-				// fallback, or empty) is not AR's authoritative list — pruning
+				// A degraded response (Lumen Chat unreachable: stale/truncated cron
+				// fallback, or empty) is not Lumen Chat's authoritative list — pruning
 				// against it would delete locally seen/dismissed ids the
 				// outage just happens not to mention, up to wiping both sets
 				// outright on an empty fallback.

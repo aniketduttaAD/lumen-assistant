@@ -62,8 +62,8 @@ const trendClass = computed(() => {
 	display: inline-flex;
 	flex-direction: column;
 	padding: 1rem 1.25rem;
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
 	margin: 0.5rem 0.5rem 0.5rem 0;
 	min-width: 140px;
@@ -72,7 +72,7 @@ const trendClass = computed(() => {
 .metric-title {
 	font-size: 0.75rem;
 	font-weight: 500;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	text-transform: uppercase;
 	letter-spacing: 0.025em;
 	margin-bottom: 0.25rem;
@@ -87,7 +87,7 @@ const trendClass = computed(() => {
 .metric-value {
 	font-size: 1.5rem;
 	font-weight: 700;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	line-height: 1.2;
 	font-variant-numeric: tabular-nums;
 }
@@ -124,7 +124,7 @@ const trendClass = computed(() => {
 
 .metric-description {
 	font-size: 0.75rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	margin-top: 0.375rem;
 }
 </style>

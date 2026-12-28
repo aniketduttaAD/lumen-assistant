@@ -19,7 +19,7 @@ Get DocType Info Tool for Core Plugin.
 Get DocType metadata and field information.
 """
 
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -89,7 +89,7 @@ class GetDoctypeInfo(BaseTool):
             },
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         """Execute DocType info retrieval"""
         try:
             # Import the metadata implementation

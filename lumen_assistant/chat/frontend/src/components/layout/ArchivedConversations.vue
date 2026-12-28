@@ -90,7 +90,7 @@ function toggle() {
 }
 
 .conversation-item:hover {
-	background-color: var(--ql-subtle);
+	background-color: var(--lumen-subtle);
 }
 
 .conversation-content {
@@ -101,7 +101,7 @@ function toggle() {
 .conversation-title {
 	font-size: 0.875rem;
 	font-weight: 500;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -109,14 +109,14 @@ function toggle() {
 
 .conversation-time {
 	font-size: 0.75rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	margin-top: 0.125rem;
 }
 
 .date-label {
 	font-size: 0.75rem;
 	font-weight: 600;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	padding: 0.5rem 0.5rem 0.25rem;
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
@@ -124,12 +124,12 @@ function toggle() {
 
 .archived-toggle {
 	margin-top: 0.5rem;
-	border-top: 1px solid var(--ql-border);
+	border-top: 1px solid var(--lumen-border);
 	padding-top: 0.5rem;
 }
 
 .archived-label {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	opacity: 0.7;
 }
 
@@ -144,7 +144,7 @@ function toggle() {
 .continue-btn {
 	flex-shrink: 0;
 	padding: 0.25rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	background: none;
 	border: none;
 	border-radius: 0.25rem;
@@ -164,15 +164,15 @@ function toggle() {
 }
 
 .continue-btn:hover {
-	color: var(--ql-accent);
-	background-color: var(--ql-accent-soft);
+	color: var(--lumen-accent);
+	background-color: var(--lumen-accent-soft);
 }
 
 .show-more-btn {
 	width: 100%;
 	padding: 0.5rem;
 	font-size: 0.75rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	background: none;
 	border: none;
 	border-radius: 0.375rem;
@@ -181,7 +181,7 @@ function toggle() {
 }
 
 .show-more-btn:hover {
-	background-color: var(--ql-subtle);
-	color: var(--ql-text);
+	background-color: var(--lumen-subtle);
+	color: var(--lumen-text);
 }
 </style>

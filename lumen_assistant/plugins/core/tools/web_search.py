@@ -6,10 +6,10 @@
 
 Callers: core plugin discovery via plugins/core/plugin.py get_tools.
 No existing first-party web_search tool. Reads query; returns public hits.
-User instruction: Implement the plan as specified.
+
 """
 
-from typing import Any, Dict
+from typing import Any
 
 from lumen_assistant.chat.web_safety import search_web
 from lumen_assistant.core.base_tool import BaseTool
@@ -29,5 +29,5 @@ class WebSearch(BaseTool):
             "required": ["query"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         return search_web(arguments.get("query") or "")

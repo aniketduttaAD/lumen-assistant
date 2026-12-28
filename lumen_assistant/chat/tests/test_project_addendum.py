@@ -4,7 +4,7 @@
 
 """Project instructions ride system_prompt_addendum on every path that starts or resumes a turn.
 
-AR rebuilds the system prompt on every turn, including a HITL resume and a
+Lumen Chat rebuilds the system prompt on every turn, including a HITL resume and a
 truncation continue, so a path that leaves the block off silently drops the
 project's instructions for that turn.
 """
@@ -16,7 +16,7 @@ import frappe
 
 from lumen_assistant.chat.api.chat import live_turn, messages
 from lumen_assistant.chat.api.chat.messages import _conversation_addendum, _conversation_project
-from lumen_assistant.chat.api.chat.relay import _relay_ar_interrupt_resume, _relay_ar_stream
+from lumen_assistant.chat.api.chat.relay import _relay_lumen_interrupt_resume, _relay_lumen_stream
 from lumen_assistant.chat.doctype.lumen_chat_message.lumen_chat_message import LumenChatMessage
 from lumen_assistant.chat.tests.test_chat_projects_api import OTHER_USER, ensure_user, make_project
 from lumen_assistant.tests.base_test import BaseAssistantTest
@@ -82,7 +82,7 @@ class TestEndpointsCarryProjectBlock(_ProjectTestBase):
 
     def test_send_message_carries_project_block(self):
         addendum = self._submitted_addendum(
-            _relay_ar_stream,
+            _relay_lumen_stream,
             lambda: messages.send_message(session_id=SID, message="hi", project=self.project),
         )
         self.assertIn(BLOCK, addendum)
@@ -94,7 +94,7 @@ class TestEndpointsCarryProjectBlock(_ProjectTestBase):
         LumenChatMessage.create_message(SID, "user", "hi")
         theirs = make_project(OTHER_USER, instructions="leak")
         addendum = self._submitted_addendum(
-            _relay_ar_stream,
+            _relay_lumen_stream,
             lambda: messages.send_message(session_id=SID, message="again", project=theirs),
         )
         self.assertIsNone(addendum)
@@ -150,7 +150,7 @@ class TestEndpointsCarryProjectBlock(_ProjectTestBase):
         # which created it with this project.
         LumenChatMessage.create_message(SID, "user", "hi", project=self.project)
         addendum = self._submitted_addendum(
-            _relay_ar_interrupt_resume,
+            _relay_lumen_interrupt_resume,
             lambda: messages.resume_interrupt(
                 session_id=SID,
                 interrupt_response='[{"interruptId": "int1", "response": "approve"}]',
@@ -163,7 +163,7 @@ class TestEndpointsCarryProjectBlock(_ProjectTestBase):
         # Same as above: the truncated turn's conversation row was created by send_message.
         LumenChatMessage.create_message(SID, "user", "hi", project=self.project)
         addendum = self._submitted_addendum(
-            _relay_ar_stream,
+            _relay_lumen_stream,
             lambda: messages.continue_response(session_id=SID, message_id="m-truncated"),
         )
         self.assertIn(BLOCK, addendum)

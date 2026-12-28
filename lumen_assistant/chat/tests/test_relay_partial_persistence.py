@@ -12,7 +12,7 @@ class TestPersistPartialAssistantTurn(unittest.TestCase):
         ):
             name = relay._persist_partial_assistant_turn(
                 session_id="S1",
-                ar_message_id="ar-1",
+                lumen_message_id="ar-1",
                 partial_response="partial text",
                 blocks_snapshot=[{"type": "text", "content": "partial text"}],
                 collected_tool_calls=[{"tool": "x"}],

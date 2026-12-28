@@ -89,7 +89,7 @@ class TestRelayShutdown(BaseAssistantTest):
             enter(patch("frappe.publish_realtime", side_effect=collect))
             if resume:
                 # resume_interrupt parses the client's JSON before queueing the relay.
-                relay._relay_ar_interrupt_resume(
+                relay._relay_lumen_interrupt_resume(
                     self.sid,
                     [{"interruptId": "i1", "response": "approve"}],
                     "Administrator",
@@ -98,7 +98,7 @@ class TestRelayShutdown(BaseAssistantTest):
                     live_turn_token=turn,
                 )
             else:
-                relay._relay_ar_stream(
+                relay._relay_lumen_stream(
                     self.sid,
                     full_prompt="hi",
                     original_message="hi",

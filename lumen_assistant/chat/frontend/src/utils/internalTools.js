@@ -5,7 +5,6 @@
  * chat/api/block_builder.py (test_block_builder_internal_tools pins it).
  */
 export const INTERNAL_TOOLS = new Set([
-	"get_skill",
 	"load_skill",
 	"workspace_read_file",
 	"workspace_write_file",

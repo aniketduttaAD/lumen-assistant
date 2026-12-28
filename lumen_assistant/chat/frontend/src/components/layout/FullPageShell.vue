@@ -66,9 +66,9 @@ const { isDrawerWidth, onHamburger } = useNavToggle();
 }
 
 .top-bar {
-	height: var(--ql-topbar-height, 56px);
-	border-bottom: 1px solid var(--ql-border);
-	background: var(--ql-surface);
+	height: var(--lumen-topbar-height, 56px);
+	border-bottom: 1px solid var(--lumen-border);
+	background: var(--lumen-surface);
 	padding: 0 1.5rem;
 	display: flex;
 	align-items: center;
@@ -91,7 +91,7 @@ const { isDrawerWidth, onHamburger } = useNavToggle();
 .sidebar-toggle-btn {
 	flex-shrink: 0;
 	padding: 0.5rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	background: transparent;
 	border: none;
 	border-radius: 0.5rem;
@@ -100,14 +100,14 @@ const { isDrawerWidth, onHamburger } = useNavToggle();
 }
 
 .sidebar-toggle-btn:hover {
-	background-color: var(--ql-subtle);
-	color: var(--ql-text);
+	background-color: var(--lumen-subtle);
+	color: var(--lumen-text);
 }
 
 .page-title {
 	font-size: 1.125rem;
 	font-weight: 700;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 }
 
 .top-bar-actions {
@@ -118,7 +118,7 @@ const { isDrawerWidth, onHamburger } = useNavToggle();
 @media (max-width: 640px) {
 	.top-bar {
 		height: auto;
-		min-height: var(--ql-topbar-height, 56px);
+		min-height: var(--lumen-topbar-height, 56px);
 		padding: 0.5rem 1rem;
 	}
 

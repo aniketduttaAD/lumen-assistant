@@ -52,7 +52,7 @@ describe("handleWorkflowCreatedEvent", () => {
 		handlers.handleWorkflowCreatedEvent({
 			workflow_name: "A",
 			docname: "WF-1",
-			link: "/copilot/agents/WF-1",
+			link: "/lumen/agents/WF-1",
 			status: "Draft",
 			action: "created",
 		});
@@ -61,7 +61,7 @@ describe("handleWorkflowCreatedEvent", () => {
 			type: "workflow_created",
 			workflow_name: "A",
 			docname: "WF-1",
-			link: "/copilot/agents/WF-1",
+			link: "/lumen/agents/WF-1",
 			status: "Draft",
 			action: "created",
 		});

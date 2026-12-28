@@ -35,10 +35,10 @@ defineEmits(["pick"]);
 .suggested-reply {
 	max-width: 100%;
 	padding: 6px 12px;
-	border: 1px solid var(--ql-border);
+	border: 1px solid var(--lumen-border);
 	border-radius: 999px;
-	background: var(--ql-surface, transparent);
-	color: var(--ql-accent);
+	background: var(--lumen-surface, transparent);
+	color: var(--lumen-accent);
 	font-size: 13px;
 	font-weight: 500;
 	line-height: 1.35;
@@ -51,12 +51,12 @@ defineEmits(["pick"]);
 }
 
 .suggested-reply:hover:not(:disabled) {
-	border-color: var(--ql-accent);
-	background: var(--ql-accent-soft);
+	border-color: var(--lumen-accent);
+	background: var(--lumen-accent-soft);
 }
 
 .suggested-reply:focus-visible {
-	outline: 2px solid var(--ql-accent);
+	outline: 2px solid var(--lumen-accent);
 	outline-offset: 2px;
 }
 

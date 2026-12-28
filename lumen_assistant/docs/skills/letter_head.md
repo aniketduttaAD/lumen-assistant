@@ -1,6 +1,6 @@
 # Letter Head
 
-Loaded by Lumen `load_skill` / `_install_system_skills` from docs/skills. Changes Letter Head writes: HTML source, no invented logos, one default, duplicate name check. No existing skill covers Letter Head authoring. User instruction: Implement the plan as specified.
+Loaded by Lumen `load_skill` / `_install_system_skills` from docs/skills. Changes Letter Head writes: HTML source, no invented logos, one default, duplicate name check. No existing skill covers Letter Head authoring.
 
 Write a Letter Head from HTML the user provided or from the company name and address already on the site. Do not invent a logo URL. If they want a logo, use a File already attached or ask them to upload one.
 

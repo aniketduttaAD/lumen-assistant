@@ -6,7 +6,6 @@
 
 Callers: approval_mode.turn_approval_mode, approval_policy, mcp/server.py tools/call, chat tools.
 Reads Lumen Chat Settings write_approval and external_mcp_writes. Writes Lumen MCP Write Log.
-User instruction: Implement the plan as specified.
 """
 
 from __future__ import annotations
@@ -26,17 +25,42 @@ MCP_MODES = (
     "Allow creates and updates",
     "Allow all changes",
 )
-WRITE_TOOLS = frozenset(
+# Session and plan setup still writes site records. Read only must stop those too.
+_IMPORT_SETUP_TOOLS = frozenset(
     {
-        "create_document",
-        "update_document",
+        "start_import_session",
+        "set_column_mapping",
+        "set_opening_stock",
+        "set_opening_invoices",
+        "set_opening_balances",
+        "dry_run_import",
+        "plan_migration",
+    }
+)
+
+
+def mutating_tools() -> frozenset[str]:
+    """Tools that change site data, send a message, or run privileged code."""
+    from lumen_assistant.utils.tool_category_detector import PRIVILEGED_TOOLS
+    from lumen_assistant.utils.tool_category_detector import WRITE_TOOLS as CATEGORY_WRITE_TOOLS
+
+    return frozenset(CATEGORY_WRITE_TOOLS) | frozenset(PRIVILEGED_TOOLS) | _IMPORT_SETUP_TOOLS
+
+
+WRITE_TOOLS = mutating_tools()
+DESTRUCTIVE = frozenset(
+    {
         "delete_document",
         "document_action",
         "run_workflow",
         "send_email",
+        "send_crm_email",
+        "reply_to_helpdesk_ticket",
+        "replace_chart_of_accounts",
+        "run_python_code",
+        "run_database_query",
     }
 )
-DESTRUCTIVE = frozenset({"delete_document", "document_action", "run_workflow", "send_email"})
 DESK_ONLY_DOCTYPES = frozenset(
     {
         "Client Script",
@@ -198,5 +222,5 @@ def log_mcp_write(tool_name: str, arguments: dict | None, outcome: str, reason: 
 
 def chat_write_blocked(tool_name: str) -> str | None:
     if tool_name in WRITE_TOOLS and chat_read_only():
-        return _("This site is read only for assistant writes.")
+        return _("This site is read only for Lumen Chat writes.")
     return None

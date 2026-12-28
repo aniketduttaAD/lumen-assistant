@@ -20,7 +20,7 @@ Provides interface for plugin discovery, validation, and lifecycle management.
 """
 
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -48,7 +48,7 @@ class BasePlugin(ABC):
         self.logger = frappe.logger(self.__class__.__module__)
 
     @abstractmethod
-    def get_info(self) -> Dict[str, Any]:
+    def get_info(self) -> dict[str, Any]:
         """
         Get plugin information.
 
@@ -67,7 +67,7 @@ class BasePlugin(ABC):
         pass
 
     @abstractmethod
-    def get_tools(self) -> List[str]:
+    def get_tools(self) -> list[str]:
         """
         Get list of tool class names provided by this plugin.
 
@@ -78,7 +78,7 @@ class BasePlugin(ABC):
         pass
 
     @abstractmethod
-    def validate_environment(self) -> Tuple[bool, Optional[str]]:
+    def validate_environment(self) -> tuple[bool, str | None]:
         """
         Validate that the environment meets plugin requirements.
 
@@ -95,7 +95,7 @@ class BasePlugin(ABC):
         """
         pass
 
-    def get_tool_packs(self) -> List[ToolPack]:
+    def get_tool_packs(self) -> list[ToolPack]:
         """
         Get the tool packs this plugin declares.
 
@@ -121,7 +121,7 @@ class BasePlugin(ABC):
         """
         return False
 
-    def get_capabilities(self) -> Dict[str, Any]:
+    def get_capabilities(self) -> dict[str, Any]:
         """
         Get plugin capabilities for MCP protocol.
 
@@ -180,7 +180,7 @@ class BasePlugin(ABC):
         # Plugins can override this to perform cleanup tasks
         pass
 
-    def _check_dependencies(self, dependencies: List[str]) -> Tuple[bool, Optional[str]]:
+    def _check_dependencies(self, dependencies: list[str]) -> tuple[bool, str | None]:
         """
         Helper method to check if dependencies are installed.
 
@@ -203,7 +203,7 @@ class BasePlugin(ABC):
 
         return True, None
 
-    def _check_permissions(self, required_permissions: List[str]) -> Tuple[bool, Optional[str]]:
+    def _check_permissions(self, required_permissions: list[str]) -> tuple[bool, str | None]:
         """
         Helper method to check if current user has required permissions.
 

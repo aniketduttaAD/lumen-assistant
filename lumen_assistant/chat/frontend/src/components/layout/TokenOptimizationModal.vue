@@ -163,8 +163,8 @@ watch(
 .tok-modal {
 	width: 100%;
 	max-width: 520px;
-	background: var(--ql-surface, #fff);
-	border: 1px solid var(--ql-border, #e2e8f0);
+	background: var(--lumen-surface, #fff);
+	border: 1px solid var(--lumen-border, #e2e8f0);
 	border-radius: 0.875rem;
 	box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.25);
 	overflow: hidden;
@@ -175,23 +175,23 @@ watch(
 	justify-content: space-between;
 	gap: 1rem;
 	padding: 1rem 1.25rem;
-	border-bottom: 1px solid var(--ql-border, #e2e8f0);
+	border-bottom: 1px solid var(--lumen-border, #e2e8f0);
 }
 .tok-title {
 	margin: 0;
 	font-size: 1rem;
 	font-weight: 600;
-	color: var(--ql-text, #0f172a);
+	color: var(--lumen-text, #0f172a);
 }
 .tok-subtitle {
 	margin: 0.2rem 0 0;
 	font-size: 0.8125rem;
-	color: var(--ql-text-muted, #64748b);
+	color: var(--lumen-text-muted, #64748b);
 }
 .tok-close {
 	background: transparent;
 	border: none;
-	color: var(--ql-text-muted, #64748b);
+	color: var(--lumen-text-muted, #64748b);
 	cursor: pointer;
 	padding: 0.25rem;
 	border-radius: 0.375rem;
@@ -225,26 +225,26 @@ watch(
 .tok-label {
 	font-size: 0.875rem;
 	font-weight: 500;
-	color: var(--ql-text, #0f172a);
+	color: var(--lumen-text, #0f172a);
 }
 .tok-desc {
 	font-size: 0.75rem;
-	color: var(--ql-text-muted, #64748b);
+	color: var(--lumen-text-muted, #64748b);
 	line-height: 1.35;
 }
 .tok-check {
 	width: 1.125rem;
 	height: 1.125rem;
 	flex-shrink: 0;
-	accent-color: var(--ql-accent, #2563eb);
+	accent-color: var(--lumen-accent, #2563eb);
 }
 .tok-num {
 	width: 5.5rem;
 	padding: 0.35rem 0.5rem;
-	border: 1px solid var(--ql-border, #cbd5e1);
+	border: 1px solid var(--lumen-border, #cbd5e1);
 	border-radius: 0.5rem;
-	background: var(--ql-surface, #fff);
-	color: var(--ql-text, #0f172a);
+	background: var(--lumen-surface, #fff);
+	color: var(--lumen-text, #0f172a);
 	font-size: 0.875rem;
 	text-align: right;
 	flex-shrink: 0;
@@ -252,7 +252,7 @@ watch(
 .tok-error {
 	margin: 0;
 	font-size: 0.8125rem;
-	color: var(--ql-danger, #dc2626);
+	color: var(--lumen-danger, #dc2626);
 }
 .tok-saved {
 	margin: 0;
@@ -264,7 +264,7 @@ watch(
 	justify-content: flex-end;
 	gap: 0.5rem;
 	padding: 0.875rem 1.25rem;
-	border-top: 1px solid var(--ql-border, #e2e8f0);
+	border-top: 1px solid var(--lumen-border, #e2e8f0);
 }
 .tok-btn {
 	padding: 0.45rem 0.9rem;
@@ -276,8 +276,8 @@ watch(
 }
 .tok-btn-ghost {
 	background: transparent;
-	border-color: var(--ql-border, #cbd5e1);
-	color: var(--ql-text, #0f172a);
+	border-color: var(--lumen-border, #cbd5e1);
+	color: var(--lumen-text, #0f172a);
 }
 .tok-btn-primary {
 	background: #3d4654;

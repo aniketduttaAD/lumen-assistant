@@ -137,10 +137,10 @@ const previewText = computed(() => {
 	height: 1.25rem;
 	padding: 0 0.3125rem;
 	margin: 0 0.0625rem;
-	background-color: var(--ql-subtle);
-	border: 1px solid var(--ql-border);
+	background-color: var(--lumen-subtle);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.3125rem;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	font-size: 0.75rem;
 	font-weight: 600;
 	font-variant-numeric: tabular-nums;
@@ -152,8 +152,8 @@ const previewText = computed(() => {
 
 .citation-pill:hover,
 .citation-pill:focus-visible {
-	background-color: var(--ql-accent);
-	border-color: var(--ql-accent);
+	background-color: var(--lumen-accent);
+	border-color: var(--lumen-accent);
 	color: #ffffff;
 	outline: none;
 	transform: translateY(-1px);
@@ -168,11 +168,11 @@ const previewText = computed(() => {
 	width: 22rem;
 	max-width: calc(100vw - 2rem);
 	padding: 0.75rem;
-	background-color: var(--ql-surface);
-	border: 1px solid var(--ql-border);
+	background-color: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
 	border-radius: 0.5rem;
 	box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 6px 10px -6px rgba(0, 0, 0, 0.2);
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	font-size: 0.8125rem;
 	font-weight: 400;
 	line-height: 1.5;
@@ -193,9 +193,9 @@ const previewText = computed(() => {
 	left: calc(50% - var(--pop-shift, 0px));
 	transform: translateX(-50%);
 	border: 6px solid transparent;
-	border-top-color: var(--ql-surface);
+	border-top-color: var(--lumen-surface);
 	/* Subtle shadow seam */
-	filter: drop-shadow(0 1px 0 var(--ql-border));
+	filter: drop-shadow(0 1px 0 var(--lumen-border));
 }
 
 @keyframes citation-pop-in {
@@ -213,7 +213,7 @@ const previewText = computed(() => {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.375rem;
-	color: var(--ql-text);
+	color: var(--lumen-text);
 	font-weight: 600;
 	font-size: 0.8125rem;
 }
@@ -221,12 +221,12 @@ const previewText = computed(() => {
 .pop-icon {
 	width: 0.875rem;
 	height: 0.875rem;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	flex-shrink: 0;
 }
 
 .pop-preview {
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	font-style: italic;
 	font-size: 0.8125rem;
 	line-height: 1.5;
@@ -239,7 +239,7 @@ const previewText = computed(() => {
 
 .pop-preview-empty {
 	font-style: normal;
-	color: var(--ql-text-muted);
+	color: var(--lumen-text-muted);
 	opacity: 0.7;
 }
 
@@ -247,9 +247,9 @@ const previewText = computed(() => {
 	align-self: flex-start;
 	padding: 0.25rem 0.5rem;
 	background: transparent;
-	border: 1px solid var(--ql-accent);
+	border: 1px solid var(--lumen-accent);
 	border-radius: 0.3125rem;
-	color: var(--ql-accent);
+	color: var(--lumen-accent);
 	font-size: 0.75rem;
 	font-weight: 500;
 	cursor: pointer;
@@ -257,7 +257,7 @@ const previewText = computed(() => {
 }
 
 .pop-open:hover {
-	background-color: var(--ql-accent);
+	background-color: var(--lumen-accent);
 	color: #ffffff;
 }
 </style>

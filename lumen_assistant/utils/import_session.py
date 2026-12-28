@@ -25,8 +25,9 @@ import itertools
 import os
 import re
 import time
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
-from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
+from typing import Any, Optional
 from urllib.parse import urlparse
 
 import frappe
@@ -55,17 +56,17 @@ DELIMITERS = (",", ";", "\t", "|")  # a CSV's, in the order a tie goes
 class SheetSummary:
     """What the assistant gets to see of one sheet."""
 
-    name: Optional[str]  # None for a .csv file
-    columns: List[str] = field(default_factory=list)
+    name: str | None  # None for a .csv file
+    columns: list[str] = field(default_factory=list)
     row_count: int = 0
-    sample_rows: List[List[str]] = field(default_factory=list)
+    sample_rows: list[list[str]] = field(default_factory=list)
     header_row: int = 1  # the sheet's row holding the headings, counted from 1 (#34403)
     header_sure: bool = True  # False when rows above the headings hold several values too
-    first_rows: List[List[str]] = field(default_factory=list)  # the top rows, when not on row 1
-    rows: Optional[List[List[str]]] = None  # the headings and every row under them, when kept
-    encoding: Optional[str] = None  # a CSV's, as read (csv_encoding); never stored
+    first_rows: list[list[str]] = field(default_factory=list)  # the top rows, when not on row 1
+    rows: list[list[str]] | None = None  # the headings and every row under them, when kept
+    encoding: str | None = None  # a CSV's, as read (csv_encoding); never stored
 
-    def as_dict(self) -> Dict[str, Any]:
+    def as_dict(self) -> dict[str, Any]:
         """What the session stores: no sample rows, so no data from the file. The headings' row
         when it isn't the first: a corrected file is read on it when the guess misses (#34541)."""
         out = {"name": self.name, "columns": self.columns, "row_count": self.row_count}
@@ -76,7 +77,7 @@ class SheetSummary:
 
 @dataclass
 class SpreadsheetRead:
-    sheets: List[SheetSummary]  # every sheet, in workbook order
+    sheets: list[SheetSummary]  # every sheet, in workbook order
     chosen: SheetSummary  # the sheet the session works on
 
 
@@ -230,7 +231,7 @@ def readable_session_file(session):
 
 
 def read_spreadsheet(
-    file_doc, sheet: Optional[str] = None, header_row: Optional[int] = None, keep_rows: bool = False
+    file_doc, sheet: str | None = None, header_row: int | None = None, keep_rows: bool = False
 ) -> SpreadsheetRead:
     """Summarise every sheet of ``file_doc`` and choose the one to work on.
 
@@ -247,7 +248,7 @@ def read_spreadsheet(
         content = file_bytes(file_doc)
         # Sheets stream past, so a large workbook is never held in memory as rows: only the
         # sheet the session may work on is kept.
-        sheets: List[SheetSummary] = []
+        sheets: list[SheetSummary] = []
         for name, rows in _iter_sheets(content, extension, "," if is_session_copy(file_doc) else None):
             found = any(s.columns and s.row_count for s in sheets)
             mine = extension == "csv" or (name == sheet if sheet else not found)
@@ -283,7 +284,7 @@ def check_size(file_doc) -> None:
         )
 
 
-def read_sheet_rows(file_doc, sheet: Optional[str] = None) -> List[List[str]]:
+def read_sheet_rows(file_doc, sheet: str | None = None) -> list[list[str]]:
     """Every row of one sheet as text, header first, for the engine (never the model).
 
     Blank rows stay in place as empty rows, so a row's position is its line in the
@@ -327,7 +328,7 @@ CENTRAL_EUROPEAN = set("ąćęłńśźżčďěňřšťůžőűĺľŕĄĆĘŁŃŚ
 WESTERN_EUROPEAN = set("àâãäåæçèêëìîïñòôõöøùûüýÿÀÂÃÄÅÆÇÈÊËÌÎÏÑÒÔÕÖØÙÛÜÝ£")
 
 
-def decode_csv(content: bytes, fallbacks: Tuple[str, ...] = ("windows-1250", "windows-1252")) -> str:
+def decode_csv(content: bytes, fallbacks: tuple[str, ...] = ("windows-1250", "windows-1252")) -> str:
     """A CSV's text (#34404). A byte-order mark names UTF-16, as Excel's "Unicode Text" writes
     it, or UTF-8; else UTF-8, then each fallback in turn, the last of which never fails. Of
     windows-1250 and windows-1252, the one whose text reads as its own languages is taken."""
@@ -383,7 +384,7 @@ def csv_delimiter(text: str) -> str:
     return best
 
 
-def _in_text(sample: List[str], first: str, delimiter: str) -> bool:
+def _in_text(sample: list[str], first: str, delimiter: str) -> bool:
     """Whether ``delimiter`` is punctuation inside the cells, not what separates them (#34536): it
     isn't in the first row, so splitting on it would take that row for a title, and most of the
     times it occurs a space follows ("Steel rod; 12mm", "Sharma & Sons; Pune"), which an export's
@@ -453,7 +454,7 @@ def discard_session_copy(copy) -> None:
         frappe.delete_doc("File", copy.name, force=True, ignore_permissions=True)
 
 
-def _all_text_rows(rows: Iterable) -> List[List[str]]:
+def _all_text_rows(rows: Iterable) -> list[list[str]]:
     width = None
     out = []
     for raw in rows:
@@ -465,7 +466,7 @@ def _all_text_rows(rows: Iterable) -> List[List[str]]:
     return out
 
 
-def _choose(sheets: List[SheetSummary], sheet: Optional[str]) -> SheetSummary:
+def _choose(sheets: list[SheetSummary], sheet: str | None) -> SheetSummary:
     if sheet:
         for summary in sheets:
             if summary.name == sheet:
@@ -490,8 +491,8 @@ def _describe_read_error(e: Exception) -> str:
 
 
 def _iter_sheets(
-    content: bytes, extension: str, delimiter: Optional[str] = None
-) -> Iterator[Tuple[Optional[str], Iterable]]:
+    content: bytes, extension: str, delimiter: str | None = None
+) -> Iterator[tuple[str | None, Iterable]]:
     """Yield (sheet name, rows) pairs. Rows hold raw cell values. A CSV is split on ``delimiter``,
     else on the one it is found to have."""
     if extension == "csv":
@@ -513,7 +514,7 @@ def _iter_sheets(
             yield xls_sheet.name, (_xls_row(book, xls_sheet, i) for i in range(xls_sheet.nrows))
 
 
-def _csv_cells(content: bytes, delimiter: Optional[str] = None) -> Iterator[List[str]]:
+def _csv_cells(content: bytes, delimiter: str | None = None) -> Iterator[list[str]]:
     """A CSV's rows, decoded and split on ``delimiter`` or its own, cells trimmed as Frappe trims them."""
     text = decode_csv(content)
     for row in csv.reader(io.StringIO(text, newline=""), delimiter=delimiter or csv_delimiter(text)):
@@ -536,7 +537,7 @@ def _xls_row(book, xls_sheet, index: int) -> list:
     return values
 
 
-def _heading_index(top: List[List[str]]) -> Tuple[int, bool]:
+def _heading_index(top: list[list[str]]) -> tuple[int, bool]:
     """Where a sheet's headings are among its top rows (0-based), and whether that is sure (#34403).
 
     Exports from Tally, Busy or Zoho put a title (the company, the report) above them. The
@@ -557,7 +558,7 @@ def _heading_index(top: List[List[str]]) -> Tuple[int, bool]:
 
 
 def _summarise(
-    name: Optional[str], rows: Iterable, header_row: Optional[int] = None, keep: bool = False
+    name: str | None, rows: Iterable, header_row: int | None = None, keep: bool = False
 ) -> SheetSummary:
     """One sheet: its headings (on ``header_row``, else found), then every non-blank data row
     counted, as text cut to the headings' width. Trailing empty heading cells are formatting, not
@@ -583,7 +584,7 @@ def _summarise(
         summary.first_rows = [
             [shown_cell(cell) for cell in _trimmed(row)] for row in top[: max(FIRST_ROWS_SHOWN, index + 2)]
         ]
-    kept: Optional[List[List[str]]] = [] if keep else None
+    kept: list[list[str]] | None = [] if keep else None
     # Kept rows become the session's CSV copy, which can't pass the site's Max File Size: stop
     # once they do, before a small compressed workbook fills the memory (#34405)
     budget, used = (max_file_size(), 0) if keep else (None, 0)
@@ -625,7 +626,7 @@ def shown_cell(value: str) -> str:
     return value if len(value) <= CELL_CHARS_SHOWN else value[:CELL_CHARS_SHOWN] + "…"
 
 
-def _trimmed(row: List[str]) -> List[str]:
+def _trimmed(row: list[str]) -> list[str]:
     """A row without its trailing empty cells."""
     end = max((i + 1 for i, v in enumerate(row) if v.strip()), default=0)
     return row[:end]
@@ -679,7 +680,7 @@ HOLDING_STATUSES = (
 )
 
 
-def holding_session(file_name: str, user: Optional[str] = None) -> Optional[str]:
+def holding_session(file_name: str, user: str | None = None) -> str | None:
     """The open import session of ``user`` (default: the current one) that holds File
     ``file_name``, or None (#34003, #34437). The import tools read that file, showing the model its
     headers, samples and summaries only, never all its rows. Both are held: the file the user gave,
@@ -717,7 +718,7 @@ def max_import_rows() -> int:
     return cint(value) or DEFAULT_MAX_IMPORT_ROWS
 
 
-def row_limit_problem(row_count: int) -> Optional[str]:
+def row_limit_problem(row_count: int) -> str | None:
     """Why a file of ``row_count`` rows can't be imported in one go, or None (#34003)."""
     limit = max_import_rows()
     if cint(row_count) <= limit:
@@ -732,7 +733,7 @@ def row_limit_problem(row_count: int) -> Optional[str]:
 # -- target DocType ----------------------------------------------------------------
 
 
-def import_target_problem(doctype: str, import_type: str = "Insert New Records") -> Optional[str]:
+def import_target_problem(doctype: str, import_type: str = "Insert New Records") -> str | None:
     """Why the current user cannot import into ``doctype``, or None when they can.
 
     Data Import itself requires the DocType to allow import and the user to hold

@@ -31,30 +31,30 @@ const subject = computed(() => {
 
 <style scoped>
 .pa {
-	padding: var(--ql-space-3);
-	background: var(--ql-surface);
-	border: 1px solid var(--ql-border);
-	border-radius: var(--ql-radius-xl);
+	padding: var(--lumen-space-3);
+	background: var(--lumen-surface);
+	border: 1px solid var(--lumen-border);
+	border-radius: var(--lumen-radius-xl);
 	min-width: 0;
 }
 .pa-label {
 	margin: 0;
-	font-size: var(--ql-label-size); font-weight: 600; text-transform: uppercase;
-	letter-spacing: var(--ql-label-tracking); color: var(--ql-text-muted);
+	font-size: var(--lumen-label-size); font-weight: 600; text-transform: uppercase;
+	letter-spacing: var(--lumen-label-tracking); color: var(--lumen-text-muted);
 }
 .pa-subject {
-	margin: var(--ql-space-1) 0 var(--ql-space-2);
-	font-size: 14px; font-weight: 500; color: var(--ql-text);
+	margin: var(--lumen-space-1) 0 var(--lumen-space-2);
+	font-size: 14px; font-weight: 500; color: var(--lumen-text);
 	overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.pa-chips { display: flex; flex-wrap: wrap; gap: var(--ql-space-2); }
+.pa-chips { display: flex; flex-wrap: wrap; gap: var(--lumen-space-2); }
 .pa-chip {
-	min-height: 36px; padding: var(--ql-space-1) var(--ql-space-3);
+	min-height: 36px; padding: var(--lumen-space-1) var(--lumen-space-3);
 	max-width: 100%; text-align: left; cursor: pointer;
-	font-family: var(--ql-font-sans); font-size: 13px; line-height: 1.3; color: var(--ql-accent);
-	background: var(--ql-accent-soft); border: 1px solid transparent; border-radius: 999px;
+	font-family: var(--lumen-font-sans); font-size: 13px; line-height: 1.3; color: var(--lumen-accent);
+	background: var(--lumen-accent-soft); border: 1px solid transparent; border-radius: 999px;
 	transition: border-color 0.15s ease;
 }
-.pa-chip:hover { border-color: var(--ql-accent); }
-.pa-chip:focus-visible { outline: 2px solid var(--ql-accent); outline-offset: 2px; }
+.pa-chip:hover { border-color: var(--lumen-accent); }
+.pa-chip:focus-visible { outline: 2px solid var(--lumen-accent); outline-offset: 2px; }
 </style>

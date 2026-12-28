@@ -21,7 +21,7 @@ checks, creation and a first report are here; the full report follows.
 
 from dataclasses import dataclass
 from types import SimpleNamespace
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Optional
 
 import frappe
 from frappe import _
@@ -63,7 +63,7 @@ class OpeningBalancesProblem(Exception):
     """Opening balances can't be set up, checked or created. The message is shown to the user."""
 
 
-def settings(session) -> Dict[str, Any]:
+def settings(session) -> dict[str, Any]:
     options = frappe.parse_json(session.template_options or "{}") or {}
     return dict(options.get("opening_balances") or {})
 
@@ -72,7 +72,7 @@ def is_opening_balances(session) -> bool:
     return bool(settings(session))
 
 
-def temporary_account(company: str) -> Optional[str]:
+def temporary_account(company: str) -> str | None:
     return opening_invoices.temporary_account(company)
 
 
@@ -80,9 +80,9 @@ def setup_problem(
     company: str,
     cut_off: str,
     profit_and_loss: str,
-    retained_earnings_account: Optional[str],
+    retained_earnings_account: str | None,
     session=None,
-) -> Optional[str]:
+) -> str | None:
     """Why opening balances can't be set up with these values, or None."""
     if not frappe.has_permission(TARGET, "create") or not frappe.has_permission(TARGET, "submit"):
         return _(
@@ -154,10 +154,10 @@ def setup(
     session,
     company: str,
     cut_off: str,
-    columns: Dict[str, str],
+    columns: dict[str, str],
     profit_and_loss: str = "stop",
-    retained_earnings_account: Optional[str] = None,
-) -> Dict[str, Any]:
+    retained_earnings_account: str | None = None,
+) -> dict[str, Any]:
     """Store the company, cut-off, Profit and Loss handling and columns on the session, which
     becomes Mapped. Raises OpeningBalancesProblem, listing every wrong column at once."""
     if session.status not in ("File Read", "Mapped", "Dry Run Failed", "Ready to Import"):
@@ -198,7 +198,7 @@ def setup(
 
     headers = session_headers(session)
     mapping, extra, given, problems = {}, {}, set(), []
-    column_of: Dict[str, str] = {}  # field -> the column mapped to it first
+    column_of: dict[str, str] = {}  # field -> the column mapped to it first
     for column, field in (columns or {}).items():
         if column not in headers:
             problems.append(_("There is no column '{0}'. Columns: {1}.").format(column, ", ".join(headers)))
@@ -287,7 +287,7 @@ def check_can_run(session) -> None:
 # -- reading the file ------------------------------------------------------------------------
 
 
-def balance_of(cells: Dict[str, str]) -> Tuple[float, float]:
+def balance_of(cells: dict[str, str]) -> tuple[float, float]:
     """(debit, credit) of a row. From the debit and credit cells when either has a number, else
     from the signed balance (positive is a debit; negative or in parentheses, a credit). A row
     with both a debit and a credit is returned as is: the check reports it. Raises ValueError
@@ -302,13 +302,13 @@ def balance_of(cells: Dict[str, str]) -> Tuple[float, float]:
     return debit or 0, credit or 0
 
 
-def is_totals_row(cells: Dict[str, str]) -> bool:
+def is_totals_row(cells: dict[str, str]) -> bool:
     account = cstr(cells.get("account")).strip()
     has_amount = any(cstr(cells.get(name)).strip() for name in ("debit", "credit", "balance"))
     return has_amount and (not account or bool(opening_stock.TOTALS.match(account)))
 
 
-def read_lines(session) -> List[opening_stock.Line]:
+def read_lines(session) -> list[opening_stock.Line]:
     """Every non-blank row of the session's sheet, as field -> text, with value maps applied."""
     from lumen_assistant.utils.import_dry_run import column_to_field_map
     from lumen_assistant.utils.import_fixes import apply_value_maps
@@ -335,7 +335,7 @@ def read_lines(session) -> List[opening_stock.Line]:
 ACCOUNT_FIELDS = ["name", "company", "is_group", "disabled", "report_type", "account_type", "root_type"]
 
 
-def find_account(company: str, abbr: str, text: str) -> Optional[frappe._dict]:
+def find_account(company: str, abbr: str, text: str) -> frappe._dict | None:
     """The account the file means, in order: the exact account name; '<text> - <abbreviation>';
     the account number; the one ledger account of the company with that account name. None when
     nothing matches or several do."""
@@ -461,7 +461,7 @@ def _problem(cause: str, field: str, value: str, message: str):
     return key, info
 
 
-def _line_problem(line: opening_stock.Line, balances: Dict[str, Any], find, seen: Dict[str, int]):
+def _line_problem(line: opening_stock.Line, balances: dict[str, Any], find, seen: dict[str, int]):
     """The line's problem as (key, info), or the Ready line. ``seen`` holds the accounts of the
     rows before it, as account -> row."""
     from lumen_assistant.utils import import_dry_run as dry_run
@@ -578,8 +578,8 @@ def _line_problem(line: opening_stock.Line, balances: Dict[str, Any], find, seen
 
 
 def _check_lines(
-    session, checker: _AccountChecker, lines: Optional[List[opening_stock.Line]] = None
-) -> List[Ready]:
+    session, checker: _AccountChecker, lines: list[opening_stock.Line] | None = None
+) -> list[Ready]:
     from lumen_assistant.utils import import_dry_run as dry_run
 
     balances, excluded = settings(session), dry_run._excluded_rows(session)
@@ -597,7 +597,7 @@ def _check_lines(
     return ready
 
 
-def ready_lines(session) -> List[Ready]:
+def ready_lines(session) -> list[Ready]:
     """The lines that pass the row checks now (ERPNext's own validation is not run)."""
     return _check_lines(session, _AccountChecker())
 
@@ -605,7 +605,7 @@ def ready_lines(session) -> List[Ready]:
 # -- the balance check -----------------------------------------------------------------------
 
 
-def _file_totals(session, lines: Optional[List[opening_stock.Line]] = None) -> Tuple[float, float, int]:
+def _file_totals(session, lines: list[opening_stock.Line] | None = None) -> tuple[float, float, int]:
     """(debit, credit, finer) over every readable row, whatever happens to it later: each row
     rounded to the currency precision first, as the entry posts it (#34433), and how many rows
     had more decimals than that."""
@@ -625,7 +625,7 @@ def _file_totals(session, lines: Optional[List[opening_stock.Line]] = None) -> T
     return debit, credit, finer
 
 
-def file_balance(session, lines: Optional[List[opening_stock.Line]] = None) -> Dict[str, float]:
+def file_balance(session, lines: list[opening_stock.Line] | None = None) -> dict[str, float]:
     """Total debit, total credit and their difference over every row of the file that can be
     read: before leave-outs and before the account checks."""
     precision = _precision()
@@ -637,7 +637,7 @@ def file_balance(session, lines: Optional[List[opening_stock.Line]] = None) -> D
     }
 
 
-def is_balanced(session, lines: Optional[List[opening_stock.Line]] = None) -> bool:
+def is_balanced(session, lines: list[opening_stock.Line] | None = None) -> bool:
     """Debits equal credits, each row rounded to the currency precision. Only a row with more
     decimals than that brings rounding: half a unit of the smallest digit each (#34433)."""
     precision = _precision()
@@ -648,7 +648,7 @@ def is_balanced(session, lines: Optional[List[opening_stock.Line]] = None) -> bo
 # -- the entry -------------------------------------------------------------------------------
 
 
-def entry_lines(balances: Dict[str, Any], ready: List[Ready]) -> List[Dict[str, Any]]:
+def entry_lines(balances: dict[str, Any], ready: list[Ready]) -> list[dict[str, Any]]:
     """The Journal Entry Account rows: each ready row that isn't covered, as the file has it;
     Profit and Loss rows folded into one line on the retained-earnings account when that is
     chosen; then one line to the Temporary Opening account when the others don't balance."""
@@ -695,12 +695,12 @@ def entry_lines(balances: Dict[str, Any], ready: List[Ready]) -> List[Dict[str, 
     return lines
 
 
-def folded_accounts(balances: Dict[str, Any], ready: List[Ready]) -> Dict[str, float]:
+def folded_accounts(balances: dict[str, Any], ready: list[Ready]) -> dict[str, float]:
     """The Profit and Loss accounts folded into the retained-earnings line, with the file's net."""
     if balances.get("profit_and_loss") != "retained_earnings":
         return {}
     precision = _precision()
-    folded: Dict[str, float] = {}
+    folded: dict[str, float] = {}
     for row in ready:
         if not row.covered and row.report_type == "Profit and Loss":
             folded[row.account] = flt(folded.get(row.account, 0) + row.debit - row.credit, precision)
@@ -715,11 +715,11 @@ CARD_AMOUNTS = ("balancing_amount", "covered_debit", "covered_credit", "excluded
 
 def card_amounts(
     session,
-    balances: Dict[str, Any],
-    ready: List[Ready],
-    lines: List[opening_stock.Line],
-    entry: List[Dict[str, Any]],
-) -> Dict[str, float]:
+    balances: dict[str, Any],
+    ready: list[Ready],
+    lines: list[opening_stock.Line],
+    entry: list[dict[str, Any]],
+) -> dict[str, float]:
     """CARD_AMOUNTS for the ready rows of ``lines`` and the ``entry`` lines made of them."""
     from lumen_assistant.utils import import_dry_run as dry_run
 
@@ -747,7 +747,7 @@ def card_amounts(
     }
 
 
-def balancing_line(balances: Dict[str, Any], lines: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+def balancing_line(balances: dict[str, Any], lines: list[dict[str, Any]]) -> dict[str, Any] | None:
     """The line to the Temporary Opening account among ``lines``, as {account, debit, credit}."""
     if lines and lines[-1]["account"] == balances.get("temporary_opening_account"):
         last = lines[-1]
@@ -759,7 +759,7 @@ def balancing_line(balances: Dict[str, Any], lines: List[Dict[str, Any]]) -> Opt
     return None
 
 
-def build_entry(balances: Dict[str, Any], ready: List[Ready]):
+def build_entry(balances: dict[str, Any], ready: list[Ready]):
     """An unsaved opening Journal Entry of the ready rows."""
     return frappe.get_doc(
         {
@@ -788,7 +788,7 @@ def _submit_now(entry) -> None:
         frappe.throw(_("{0} was not submitted.").format(entry.name or _("The entry")))
 
 
-def _entry_error(balances: Dict[str, Any], ready: List[Ready]) -> Optional[Exception]:
+def _entry_error(balances: dict[str, Any], ready: list[Ready]) -> Exception | None:
     """None when ERPNext accepts the entry, inserted and submitted, else why not. Rolled back."""
     from lumen_assistant.utils import import_dry_run as dry_run
 
@@ -808,8 +808,8 @@ def _entry_error(balances: Dict[str, Any], ready: List[Ready]) -> Optional[Excep
 
 
 def _erpnext_check(
-    session, ready: List[Ready], checker: _AccountChecker, balances: Optional[Dict[str, Any]] = None
-) -> List[Ready]:
+    session, ready: list[Ready], checker: _AccountChecker, balances: dict[str, Any] | None = None
+) -> list[Ready]:
     """ERPNext's own validation of the entry as a whole, inside a savepoint that is rolled back.
     When it refuses, every ready row fails with its message. With no line to post (only covered
     rows) there is nothing to ask ERPNext."""
@@ -842,7 +842,7 @@ def _has_transactions(company: str) -> bool:
     return bool(frappe.db.exists("GL Entry", {"company": company, "is_cancelled": 0}))
 
 
-def run(session_name: str, commit_progress: bool = False) -> Dict[str, Any]:
+def run(session_name: str, commit_progress: bool = False) -> dict[str, Any]:
     """The dry run of an opening-balances session: the file's balance, every row checked, ERPNext's
     own validation of the entry, the result stored the dry run's way, with the totals."""
     from lumen_assistant.utils import import_dry_run as dry_run
@@ -955,11 +955,11 @@ def check_card(session, company, cut_off, rows, total_debit, total_credit, amoun
         )
 
 
-def _expected(balances: Dict[str, Any], lines: List[Dict[str, Any]], ready: List[Ready]):
+def _expected(balances: dict[str, Any], lines: list[dict[str, Any]], ready: list[Ready]):
     """Per account, what the file says the books should hold from this import: the entry's lines
     and the covered rows (which the other imports bring in)."""
     precision = _precision()
-    expected: Dict[str, Dict[str, float]] = {}
+    expected: dict[str, dict[str, float]] = {}
 
     def add(account: str, debit: float, credit: float) -> None:
         held = expected.setdefault(account, {"debit": 0, "credit": 0})
@@ -1086,7 +1086,7 @@ DIFFERENCES_SHOWN = 50
 COVERED_SOURCE = "opening invoices / opening stock"
 
 
-def _erpnext_sums(company: str, cut_off: str, accounts: List[str]) -> Dict[str, Dict[str, float]]:
+def _erpnext_sums(company: str, cut_off: str, accounts: list[str]) -> dict[str, dict[str, float]]:
     """Debit and credit of each account's GL Entries up to the cut-off: one query, read only.
     Summed with frappe.qb: Frappe v16 refuses SQL functions in get_all's fields."""
     from frappe.query_builder.functions import Sum
@@ -1108,7 +1108,7 @@ def _erpnext_sums(company: str, cut_off: str, accounts: List[str]) -> Dict[str, 
     return {row.account: {"debit": flt(row.debit), "credit": flt(row.credit)} for row in rows}
 
 
-def _not_brought_in(session, precision: int) -> List[Dict[str, Any]]:
+def _not_brought_in(session, precision: int) -> list[dict[str, Any]]:
     """The rows left out, by reason, with the file's amounts when the sheet can be read."""
     from lumen_assistant.utils import import_fixes
 
@@ -1120,7 +1120,7 @@ def _not_brought_in(session, precision: int) -> List[Dict[str, Any]]:
     except Exception:
         frappe.clear_messages()
         cells = {}
-    groups: Dict[str, Dict[str, Any]] = {}
+    groups: dict[str, dict[str, Any]] = {}
     for entry in left_out:
         reason = entry["reason"] or _("Left out by the user")
         group = groups.setdefault(reason, {"reason": reason, "rows": [], "debit": 0.0, "credit": 0.0})
@@ -1143,7 +1143,7 @@ def _not_brought_in(session, precision: int) -> List[Dict[str, Any]]:
     ]
 
 
-def report(session) -> Dict[str, Any]:
+def report(session) -> dict[str, Any]:
     """The opening entry against ERPNext's ledger at the cut-off, account by account: each
     account whose balance differs from the file, the covered rows (brought in by the opening
     invoices and stock), the Temporary Opening balance and the rows left out. Read only."""
@@ -1152,7 +1152,7 @@ def report(session) -> Dict[str, Any]:
     name = next(iter(created), None)
     held = created.get(name) or {}
     precision = _precision()
-    out: Dict[str, Any] = {
+    out: dict[str, Any] = {
         "status": session.status,
         "journal_entry": name,
         "lines": held.get("lines"),
@@ -1180,7 +1180,7 @@ def report(session) -> Dict[str, Any]:
         )
     }
 
-    def net(sums: Dict[str, float]) -> float:
+    def net(sums: dict[str, float]) -> float:
         return flt(flt(sums.get("debit")) - flt(sums.get("credit")), precision)
 
     differences, covered = [], []
@@ -1293,13 +1293,13 @@ def report(session) -> Dict[str, Any]:
 COVERED_REASON = "Brought in by the opening invoices and opening stock imports"
 
 
-def _entry_status(balances: Dict[str, Any]) -> Tuple[Optional[str], bool]:
+def _entry_status(balances: dict[str, Any]) -> tuple[str | None, bool]:
     """The session's opening entry, and whether it is still submitted."""
     name = next(iter(balances.get("created") or {}), None)
     return name, bool(name) and frappe.db.get_value(TARGET, name, "docstatus") == 1
 
 
-def outcomes(session) -> List[Dict[str, Any]]:
+def outcomes(session) -> list[dict[str, Any]]:
     """Every row of the file and where it stands now: imported (its account is in the submitted
     opening entry), left out (by the user, or a Receivable, Payable or Stock account the other
     opening imports bring in), failed (with why) or not imported yet, with its debit and credit
@@ -1368,7 +1368,7 @@ def outcomes(session) -> List[Dict[str, Any]]:
     return out
 
 
-def summary(session) -> Dict[str, Any]:
+def summary(session) -> dict[str, Any]:
     """The sign-off report's view of this session: its rows, debits and credits per status, and
     ERPNext's ledger at the cut-off against the file, account by account. Writes nothing."""
     from lumen_assistant.utils.import_signoff import tally
@@ -1377,7 +1377,7 @@ def summary(session) -> Dict[str, Any]:
     precision = _precision()
     out = tally(outcomes(session), ("debit", "credit"), precision)
     name, submitted = _entry_status(balances)
-    erpnext: Dict[str, Any] = {
+    erpnext: dict[str, Any] = {
         "journal_entry": name,
         "no_longer_submitted": int(bool(name) and not submitted),
     }

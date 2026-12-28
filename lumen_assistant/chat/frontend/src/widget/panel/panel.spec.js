@@ -52,7 +52,7 @@ describe("router shim", () => {
 		const open = vi.spyOn(window, "open").mockImplementation(() => null);
 		const router = createRouterShim();
 		await router.push("/pages/sales?tab=plans");
-		expect(open).toHaveBeenCalledWith("/copilot/pages/sales?tab=plans", "_blank", "noopener");
+		expect(open).toHaveBeenCalledWith("/lumen/pages/sales?tab=plans", "_blank", "noopener");
 		// The shim has no pages of its own: the navigation itself must be cancelled.
 		expect(router.currentRoute.value.fullPath).toBe("/");
 	});
@@ -62,7 +62,7 @@ describe("router shim named routes", () => {
 	it("resolves a push by route name to Lumen Chat's path ", async () => {
 		const open = vi.spyOn(window, "open").mockImplementation(() => null);
 		await createRouterShim().push({ name: "pages" });
-		expect(open).toHaveBeenCalledWith("/copilot/pages", "_blank", "noopener");
+		expect(open).toHaveBeenCalledWith("/lumen/pages", "_blank", "noopener");
 	});
 
 	it("knows every named route Lumen Chat's router has, so a rename there cannot silently break Desk", async () => {
@@ -130,7 +130,7 @@ describe("widget panel", () => {
 		const w = mount(WidgetPanel, { global: { stubs } });
 		for (const [test, name] of [
 			["new-chat", "New chat"],
-			["expand", "Open Full Assistant"],
+			["expand", "Open Lumen Chat"],
 			["close", "Close"],
 		]) {
 			const button = w.find(`[data-test="${test}"]`);
@@ -162,7 +162,7 @@ describe("widget panel", () => {
 		expect(emit).toHaveBeenCalledWith("close");
 		await w.find('[data-test="expand"]').trigger("click");
 		expect(JSON.parse(sessionStorage.getItem("lumen_active_session")).id).toBe("lumen_1");
-		expect(assign).toHaveBeenCalledWith("/copilot");
+		expect(assign).toHaveBeenCalledWith("/lumen");
 	});
 
 	describe("new chat", () => {
@@ -244,7 +244,7 @@ describe("widget panel", () => {
 		];
 		chatStore.handleTaskActivity({ task_id: "a", label: "Reading Sales Invoice list…" });
 		await nextTick();
-		expect(w.find(".wps-status").text()).toBe("⠿ Running 2 in parallel · 0 of 2 done");
+		expect(w.find(".wps-status").text()).toContain("Running 2 in parallel · 0 of 2 done");
 		expect(w.find(".wps-activity").text()).toBe("— Reading Sales Invoice list…");
 	});
 
@@ -252,7 +252,7 @@ describe("widget panel", () => {
 		const w = mount(WidgetPanel, { global: { stubs } });
 		const chatStore = useChatStore();
 		// get_session_history returns the row's `aborted` flag as 1; Stop's optimistic path
-		// (abortStream) sets it to true on the live message. The plan keeps the statuses AR
+		// (abortStream) sets it to true on the live message. The plan keeps the statuses Lumen Chat
 		// last streamed before the stream closed.
 		chatStore.messages = [
 			{ role: "user", content: "compare A and B", blocks: [] },
@@ -272,7 +272,7 @@ describe("widget panel", () => {
 			},
 		];
 		await nextTick();
-		expect(w.find(".wps-heading").text()).toBe("⊘ Stopped after 0 of 2 steps");
+		expect(w.find(".wps-heading").text()).toContain("Stopped after 0 of 2 steps");
 	});
 
 	describe("plan strip on a turn waiting on the user", () => {
@@ -377,7 +377,7 @@ describe("widget panel", () => {
 				newer,
 			];
 			await nextTick();
-			expect(w.find(".wps-status").text()).toBe("⠿ Working through 3 steps · 0 of 3 done");
+			expect(w.find(".wps-status").text()).toContain("Working through 3 steps · 0 of 3 done");
 			// The newer turn's running row, not the older turn's.
 			expect(w.find(".wps-activity").text()).toBe("— New step");
 
@@ -386,7 +386,7 @@ describe("widget panel", () => {
 			chatStore.messages[3].blocks[0].tasks[0].status = "done";
 			await nextTick();
 			const toggle = w.find(".wps-heading");
-			expect(toggle.text()).toBe("✓ Completed 1 of 3 steps");
+			expect(toggle.text()).toContain("Completed 1 of 3 steps");
 			expect(toggle.attributes("aria-expanded")).toBe("false");
 			expect(w.find(".task-row").exists()).toBe(false);
 		});
@@ -466,7 +466,7 @@ describe("widget panel", () => {
 		onTestFinished(() => setHost(null));
 		const chatStore = useChatStore();
 		chatStore.sendMessage = vi.fn().mockResolvedValue();
-		// A turn AR stopped at its credit budget (turn_budget_reached) is the bubble offering Continue.
+		// A turn Lumen Chat stopped at its credit budget (turn_budget_reached) is the bubble offering Continue.
 		chatStore.messages = [{ role: "assistant", content: "Part one", blocks: [], budgetReached: true }];
 		useModelStore().selectedModel = "claude-sonnet-4-6";
 		const w = mount(WidgetPanel, { global: { stubs } });

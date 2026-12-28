@@ -37,14 +37,14 @@ class TestHeartbeat(BaseAssistantTest):
         live_turn.bind(self.sid, BlockBuilder())
         self.assertGreaterEqual(live_turn.get(self.sid)["last_progress_at"], before)
 
-    def test_a_bound_turn_keeps_the_starting_bound_until_ar_responds(self):
+    def test_a_bound_turn_keeps_the_starting_bound_until_lumen_responds(self):
         turn = live_turn.start(self.sid)
         live = live_turn.bind(self.sid, BlockBuilder(), turn=turn)
-        # AR can take minutes to send its first byte (its own queue, a busy wait); 120 s is real.
+        # Lumen Chat can take minutes to send its first byte (its own queue, a busy wait); 120 s is real.
         entry = _aged(self.sid, 120)
         self.assertEqual(entry["status"], "starting")
         self.assertFalse(live_turn.is_stale(entry))
-        live.ar_responded()
+        live.lumen_responded()
         entry = _aged(self.sid, 61)
         self.assertEqual(entry["status"], "streaming")
         self.assertTrue(live_turn.is_stale(entry))
@@ -52,7 +52,7 @@ class TestHeartbeat(BaseAssistantTest):
     def test_a_turn_ended_elsewhere_is_never_rewritten(self):
         turn = live_turn.start(self.sid)
         live = live_turn.bind(self.sid, BlockBuilder(), turn=turn)
-        live.ar_responded()
+        live.lumen_responded()
         # mark_turn_interrupted (or a Retry's new turn) took the entry from this relay.
         live_turn.clear(self.sid)
         live.record({"event": "tool_call_start"})
@@ -66,7 +66,7 @@ class TestHeartbeat(BaseAssistantTest):
         clock = iter([100.0, 100.0, 110.0, 116.0, 116.0])
         with patch.object(live_turn, "_clock", side_effect=lambda: next(clock)):
             live = live_turn.bind(self.sid, BlockBuilder())
-            live.ar_responded()
+            live.lumen_responded()
             # A SIGKILLed worker stops writing; a write 30 s ago is that worker's last.
             _aged(self.sid, 30)
             live.record({"event": "heartbeat"})  # +10 s: under HEARTBEAT_SECONDS, not written
@@ -75,7 +75,7 @@ class TestHeartbeat(BaseAssistantTest):
         self.assertLess(time.time() - live_turn.get(self.sid)["last_progress_at"], 5)
 
     def test_streaming_entry_stale_after_60s(self):
-        live_turn.bind(self.sid, BlockBuilder()).ar_responded()
+        live_turn.bind(self.sid, BlockBuilder()).lumen_responded()
         # A SIGKILLed worker stops writing; last_progress_at 61 s ago is that state.
         entry = _aged(self.sid, 61)
         self.assertTrue(live_turn.is_stale(entry))
@@ -125,7 +125,7 @@ class TestMarkTurnInterrupted(BaseAssistantTest):
     def _dead_streaming_turn(self, seconds=61):
         builder = BlockBuilder(existing_blocks=[{"type": "text", "id": "t0", "content": "Half an ans"}])
         live = live_turn.bind(self.sid, builder, message_id="m-dead")
-        live.ar_responded()
+        live.lumen_responded()
         # The relay thread died with its worker: nothing unbinds it, nothing writes again.
         live_turn._registry().pop(self.sid, None)
         _aged(self.sid, seconds)
@@ -251,11 +251,11 @@ class TestRelayAfterInterruption(BaseAssistantTest):
             turn = live_turn.start(self.sid)
             live_turn.clear(self.sid, turn)
             if resume:
-                relay._relay_ar_interrupt_resume(
+                relay._relay_lumen_interrupt_resume(
                     self.sid, "[]", "Administrator", frappe.local.site, message_id="m1", live_turn_token=turn
                 )
             else:
-                relay._relay_ar_stream(
+                relay._relay_lumen_stream(
                     self.sid,
                     full_prompt="hi",
                     original_message="hi",
@@ -279,7 +279,7 @@ class TestRelayAfterInterruption(BaseAssistantTest):
             try:
                 yield {"event": "stream_start", "data": {"message_id": "m-old"}}
                 yield {"event": "stream_chunk", "data": {"content": "Slow first "}}
-                # The SPA marked the turn interrupted while AR was slow; the user may already
+                # The SPA marked the turn interrupted while Lumen Chat was slow; the user may already
                 # have pressed Retry.
                 live_turn.clear(self.sid)
                 turn_cleared.append(True)
@@ -314,7 +314,7 @@ class TestRelayAfterInterruption(BaseAssistantTest):
                 ),
             ),
         ):
-            relay._relay_ar_stream(
+            relay._relay_lumen_stream(
                 self.sid,
                 full_prompt="hi",
                 original_message="hi",

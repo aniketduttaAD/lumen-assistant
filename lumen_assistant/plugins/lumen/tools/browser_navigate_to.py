@@ -149,8 +149,8 @@ class BrowserNavigateTo(BaseBrowserTool):
                 "error": _("Only same-site http(s) navigation allowed"),
             }
 
-        session_id = getattr(frappe.local, "ar_session_id", None)
-        client_type = resolve_call_client(session_id, getattr(frappe.local, "ar_client_type", None))
+        session_id = getattr(frappe.local, "lumen_session_id", None)
+        client_type = resolve_call_client(session_id, getattr(frappe.local, "lumen_client_type", None))
         # Nothing waits for this call, so the chat app cannot answer it: say so here (#34515).
         if client_type == SPA_CLIENT:
             return {"success": False, "error": desk_only_in_chat_app_error()}

@@ -19,7 +19,7 @@ Get Import Schema Tool for Core Plugin.
 The short list of fields an import can fill on a DocType, for mapping a migration file.
 """
 
-from typing import Any, Dict
+from typing import Any
 
 import frappe
 from frappe import _
@@ -63,7 +63,7 @@ class GetImportSchema(BaseTool):
             "required": ["doctype"],
         }
 
-    def execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, arguments: dict[str, Any]) -> dict[str, Any]:
         try:
             doctype = arguments.get("doctype")
             # Refuse before any work when the user could never import into it.

@@ -6,7 +6,7 @@
 
 Callers: chat/engine/context.py user_prompt, chat/api/public.py whoami, chat/party_bind.py.
 No existing module resolves Website User Customer links. Reads User, Contact, Dynamic Link, Portal User.
-User instruction: Implement the plan as specified.
+
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ def resolve(user: str | None = None) -> dict:
     roles = [role for role in frappe.get_roles(user) if role not in ("All", "Guest")]
     customers = linked_customers(user)
     staff_role = bool(SALES_ROLES.intersection(roles)) or user == "Administrator"
-    # Callers: prompt_block and party_bind. Website Users, or Customer-linked users with no Desk sales role, are customer mode. User instruction: Implement the plan as specified.
+    # Callers: prompt_block and party_bind. Website Users, or Customer-linked users with no Desk sales role, are customer mode.
     mode = "customer" if user_type == "Website User" or (customers and not staff_role) else "staff"
 
     return {

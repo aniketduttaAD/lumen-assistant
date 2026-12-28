@@ -27,7 +27,7 @@ import traceback
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Optional
 
 import frappe
 
@@ -54,10 +54,10 @@ class PluginInfo:
     description: str
     version: str
     state: PluginState
-    tools: List[str]
-    error_message: Optional[str] = None
+    tools: list[str]
+    error_message: str | None = None
     chat_ui_only: bool = False
-    tool_packs: List[ToolPack] = field(default_factory=list)
+    tool_packs: list[ToolPack] = field(default_factory=list)
 
 
 @dataclass
@@ -108,7 +108,7 @@ class PluginDiscovery:
     def __init__(self):
         self.logger = frappe.logger("plugin_discovery")
 
-    def discover_plugins(self) -> Dict[str, PluginInfo]:
+    def discover_plugins(self) -> dict[str, PluginInfo]:
         """Discover all available plugins"""
         plugins = {}
         plugins_dir = PluginConfig.get_plugins_directory()
@@ -137,7 +137,7 @@ class PluginDiscovery:
 
         return plugins
 
-    def _discover_plugin(self, plugin_dir: Path) -> Optional[PluginInfo]:
+    def _discover_plugin(self, plugin_dir: Path) -> PluginInfo | None:
         """Discover a single plugin"""
         plugin_file = plugin_dir / PluginConfig.DISCOVERY_PATTERN
         if not plugin_file.exists():
@@ -168,7 +168,7 @@ class PluginDiscovery:
         return None
 
 
-def read_legacy_enabled_plugins() -> Set[str]:
+def read_legacy_enabled_plugins() -> set[str]:
     """The plugins `Lumen Settings.enabled_plugins_list` names, plus core.
 
     An empty, missing or unreadable list means core only, which is what production has always
@@ -194,7 +194,7 @@ class PluginPersistence:
     def __init__(self):
         self.logger = frappe.logger("plugin_persistence")
 
-    def load_enabled_plugins(self) -> Set[str]:
+    def load_enabled_plugins(self) -> set[str]:
         """Load enabled plugin names from Lumen Settings store."""
         try:
             from lumen_assistant.utils import settings_store
@@ -240,7 +240,7 @@ class PluginPersistence:
             self.logger.error(f"Failed to save plugin state for '{plugin_name}': {e}")
             return False
 
-    def save_enabled_plugins(self, enabled_plugins: Set[str]) -> bool:
+    def save_enabled_plugins(self, enabled_plugins: set[str]) -> bool:
         """Mirror enabled plugin names into settings_store (plugins_config_json).
 
         Does not write the legacy ``enabled_plugins_list`` field — that field is
@@ -272,14 +272,14 @@ class PluginManager:
 
     def __init__(self):
         self._lock = threading.RLock()
-        self._discovered_plugins: Dict[str, PluginInfo] = {}
-        self._enabled_plugins: Set[str] = set()
-        self._loaded_tools: Dict[str, ToolInfo] = {}
+        self._discovered_plugins: dict[str, PluginInfo] = {}
+        self._enabled_plugins: set[str] = set()
+        self._loaded_tools: dict[str, ToolInfo] = {}
         # Diagnostic: tool_name -> reason for any tool that failed to load
         # (dependency validation failure or import/instantiation exception).
         # Surfaced via the get_skipped_tools API so admins can see WHY a tool is
         # missing on a given server without shell access.
-        self.skipped_tools: Dict[str, str] = {}
+        self.skipped_tools: dict[str, str] = {}
         self._discovery = PluginDiscovery()
         self._persistence = PluginPersistence()
         self.logger = frappe.logger("plugin_manager")
@@ -314,7 +314,7 @@ class PluginManager:
             self.logger.error(f"Failed to refresh plugin manager: {e}")
             return False
 
-    def get_discovered_plugins(self) -> List[Dict[str, Any]]:
+    def get_discovered_plugins(self) -> list[dict[str, Any]]:
         """Get all discovered plugins in legacy format for compatibility"""
         with self._lock:
             plugins = []
@@ -334,7 +334,7 @@ class PluginManager:
                 )
             return plugins
 
-    def get_enabled_plugins(self) -> Set[str]:
+    def get_enabled_plugins(self) -> set[str]:
         """Get currently enabled plugin names.
 
         Always reads from database to ensure consistency across workers.
@@ -350,7 +350,7 @@ class PluginManager:
 
             return self._enabled_plugins.copy()
 
-    def get_all_tools(self) -> Dict[str, ToolInfo]:
+    def get_all_tools(self) -> dict[str, ToolInfo]:
         """Get tools from enabled plugins only.
 
         Ensures state is synced from database for cross-worker consistency.
@@ -364,7 +364,7 @@ class PluginManager:
 
             return self._loaded_tools.copy()
 
-    def get_tool_packs(self) -> List[ToolPack]:
+    def get_tool_packs(self) -> list[ToolPack]:
         """Tool packs declared by enabled plugins, ordered by pack id."""
         with self._lock:
             enabled = self.get_enabled_plugins()
@@ -376,7 +376,7 @@ class PluginManager:
             ]
             return sorted(packs, key=lambda pack: pack.id)
 
-    def get_chat_ui_only_tools(self) -> Set[str]:
+    def get_chat_ui_only_tools(self) -> set[str]:
         """Names of loaded tools whose plugin declared ``is_chat_ui_only()``.
 
         MCP callers must neither see nor be able to invoke these.
@@ -391,7 +391,7 @@ class PluginManager:
                 if getattr(self._discovered_plugins.get(tool_info.plugin_name), "chat_ui_only", False)
             }
 
-    def get_declared_chat_ui_only_tools(self) -> Set[str]:
+    def get_declared_chat_ui_only_tools(self) -> set[str]:
         """Names of the tools a chat-UI-only plugin declares, whether or not it is enabled.
 
         For what documents those tools, such as their skills: a site that switched the plugin off
@@ -501,7 +501,7 @@ class PluginManager:
                 except Exception as e:
                     self.logger.error(f"Failed to load tools for plugin '{plugin_name}': {e}")
 
-    def _load_plugin_tools(self, plugin_name: str, plugin_info: PluginInfo) -> Dict[str, ToolInfo]:
+    def _load_plugin_tools(self, plugin_name: str, plugin_info: PluginInfo) -> dict[str, ToolInfo]:
         """Load tools for a specific plugin"""
         tools = {}
 
@@ -562,12 +562,12 @@ class PluginManager:
 
     # Legacy compatibility properties
     @property
-    def loaded_plugins(self) -> Dict[str, Any]:
+    def loaded_plugins(self) -> dict[str, Any]:
         """Legacy compatibility property"""
         return {name: None for name in self._enabled_plugins}
 
     @property
-    def plugin_tools(self) -> Dict[str, List[Any]]:
+    def plugin_tools(self) -> dict[str, list[Any]]:
         """Legacy compatibility property"""
         tools_by_plugin = {}
         for tool_info in self._loaded_tools.values():
@@ -578,7 +578,7 @@ class PluginManager:
 
 
 # Global service instance with thread safety
-_plugin_manager: Optional[PluginManager] = None
+_plugin_manager: PluginManager | None = None
 _manager_lock = threading.Lock()
 
 

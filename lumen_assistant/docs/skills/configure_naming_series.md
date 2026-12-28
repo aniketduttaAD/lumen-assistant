@@ -2,7 +2,7 @@
 
 ## Overview
 
-Changes how documents are numbered, for example "invoices should be INV/2026-27/0001" or "each branch needs its own invoice numbers". A doctype with a `naming_series` field takes its choices from that field's options. You change them with two `Property Setter` records, which is what **Document Naming Settings** does itself. Follow `get_skill("setup-change-protocol")` for the plan, the confirmation and the change log.
+Changes how documents are numbered, for example "invoices should be INV/2026-27/0001" or "each branch needs its own invoice numbers". A doctype with a `naming_series` field takes its choices from that field's options. You change them with two `Property Setter` records, which is what **Document Naming Settings** does itself. Follow `load_skill("setup-change-protocol")` for the plan, the confirmation and the change log.
 
 **Only a System Manager can do this.** `Property Setter` is write-protected for every other role.
 

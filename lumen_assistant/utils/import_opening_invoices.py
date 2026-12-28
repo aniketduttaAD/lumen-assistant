@@ -22,7 +22,7 @@ keeps its settings in ``template_options.opening_invoices``.
 import datetime
 import re
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 import frappe
 from dateutil import parser as date_parser
@@ -52,7 +52,7 @@ class OpeningInvoicesProblem(Exception):
     """Opening invoices can't be set up, checked or created. The message is shown to the user."""
 
 
-def settings(session) -> Dict[str, Any]:
+def settings(session) -> dict[str, Any]:
     options = frappe.parse_json(session.template_options or "{}") or {}
     return dict(options.get("opening_invoices") or {})
 
@@ -66,7 +66,7 @@ def is_party(session, doctype: str) -> bool:
     return bool(session) and settings(session).get("party_type") == doctype
 
 
-def temporary_account(company: str) -> Optional[str]:
+def temporary_account(company: str) -> str | None:
     """The account the openings balance on: of several Temporary accounts, the company's own, the
     oldest (its chart's "Temporary Opening"), never whichever the database returns first (#34433)."""
     return frappe.db.get_value(
@@ -80,7 +80,7 @@ def in_fiscal_year(date, company: str) -> bool:
     return bool(get_fiscal_year(date, company=company, boolean=True))
 
 
-def setup_problem(company: str, invoice_type: str, cut_off: str) -> Optional[str]:
+def setup_problem(company: str, invoice_type: str, cut_off: str) -> str | None:
     """Why opening invoices can't be set up with these values, or None."""
     doctype = INVOICE_DOCTYPES.get(cstr(invoice_type))
     if not doctype:
@@ -111,7 +111,7 @@ def setup_problem(company: str, invoice_type: str, cut_off: str) -> Optional[str
     return None
 
 
-def setup(session, company: str, invoice_type: str, cut_off: str, columns: Dict[str, str]) -> Dict[str, Any]:
+def setup(session, company: str, invoice_type: str, cut_off: str, columns: dict[str, str]) -> dict[str, Any]:
     """Store the company, the invoice type, the cut-off and the columns on the session, which
     becomes Mapped. Raises OpeningInvoicesProblem, listing every wrong column at once."""
     if session.status not in ("File Read", "Mapped", "Dry Run Failed", "Ready to Import"):
@@ -211,7 +211,7 @@ def check_can_run(session) -> None:
         )
 
 
-def run(session_name: str, commit_progress: bool = False) -> Dict[str, Any]:
+def run(session_name: str, commit_progress: bool = False) -> dict[str, Any]:
     """The dry run of an opening-invoices session: every row checked, ERPNext's own validation of
     the ready rows, the result stored the dry run's way, with the totals."""
     from lumen_assistant.utils import import_dry_run as dry_run
@@ -246,7 +246,7 @@ def run(session_name: str, commit_progress: bool = False) -> Dict[str, Any]:
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}(?:[T ]|$)")
 
 
-def date_of(text) -> Optional[str]:
+def date_of(text) -> str | None:
     """A date as the file writes it, as YYYY-MM-DD; None when blank. ISO dates are read as ISO;
     others day first when the site writes dates day first. Raises ValueError otherwise."""
     text = cstr(text).strip()
@@ -263,7 +263,7 @@ def date_of(text) -> Optional[str]:
         raise ValueError(text) from e
 
 
-def is_totals_row(cells: Dict[str, str]) -> bool:
+def is_totals_row(cells: dict[str, str]) -> bool:
     party = cstr(cells.get("party")).strip()
     has_amount = bool(cstr(cells.get("outstanding_amount")).strip())
     return has_amount and (not party or bool(opening_stock.TOTALS.match(party)))
@@ -284,7 +284,7 @@ def _found_party(party_type: str, value: str):
     return found[key]
 
 
-def invoice_key(invoices: Dict[str, Any], cells: Dict[str, str]) -> str:
+def invoice_key(invoices: dict[str, Any], cells: dict[str, str]) -> str:
     """What says a row is in, matched against the invoices earlier imports made: the invoice
     number (with the supplier for purchases, as suppliers reuse numbers), or, without one, the
     party, date and amount as they resolve: the party's name, the ISO date and the amount to the
@@ -314,7 +314,7 @@ def invoice_key(invoices: Dict[str, Any], cells: Dict[str, str]) -> str:
     return f"{party}|{date}|{amount}"
 
 
-def read_lines(session) -> List[opening_stock.Line]:
+def read_lines(session) -> list[opening_stock.Line]:
     """Every non-blank row of the session's sheet, as field -> text, with value maps applied."""
     from lumen_assistant.utils.import_dry_run import column_to_field_map
     from lumen_assistant.utils.import_fixes import apply_value_maps
@@ -392,11 +392,11 @@ class _InvoiceChecker(opening_stock._StockChecker):
         self.doctype = doctype
 
 
-def _precision(invoices: Dict[str, Any]) -> int:
+def _precision(invoices: dict[str, Any]) -> int:
     return frappe.get_precision(invoices["doctype"], "outstanding_amount") or 2
 
 
-def _problem(invoices: Dict[str, Any], cause: str, field: str, value: str, message: str):
+def _problem(invoices: dict[str, Any], cause: str, field: str, value: str, message: str):
     from lumen_assistant.utils import import_dry_run as dry_run
 
     by_value = cause in BY_VALUE or cause == dry_run.CAUSE_MISSING_LINK
@@ -429,7 +429,7 @@ def find_party(party_type: str, text: str):
 
 
 def _fiscal_years(company: str):
-    known: Dict[str, bool] = {}
+    known: dict[str, bool] = {}
 
     def has_year(date: str) -> bool:
         if date not in known:
@@ -440,7 +440,7 @@ def _fiscal_years(company: str):
 
 
 def _line_problem(
-    line: opening_stock.Line, invoices: Dict[str, Any], post_at_cutoff: bool, has_year, coming=None
+    line: opening_stock.Line, invoices: dict[str, Any], post_at_cutoff: bool, has_year, coming=None
 ):
     """The line's problem as (key, info), or the Ready line. ``coming``: in a migration plan, the
     records its earlier files bring (import_plan.planned_names)."""
@@ -563,7 +563,7 @@ def _line_problem(
     )
 
 
-def _number_used(invoices: Dict[str, Any], line: Ready) -> bool:
+def _number_used(invoices: dict[str, Any], line: Ready) -> bool:
     if invoices["invoice_type"] == "Sales":
         return bool(frappe.db.exists(invoices["doctype"], line.invoice_number))
     return bool(
@@ -574,12 +574,12 @@ def _number_used(invoices: Dict[str, Any], line: Ready) -> bool:
     )
 
 
-def _already_opened(invoices: Dict[str, Any], own: set):
+def _already_opened(invoices: dict[str, Any], own: set):
     """How many submitted opening invoices ERPNext already has for a party, date and amount,
     leaving out ``own`` (this session's invoices that a row of the file finds by its key): an
     invoice without a number is known only by those, so the same file brought in by another
     session, or a row whose key changed, would otherwise post it twice."""
-    known: Dict[tuple, int] = {}
+    known: dict[tuple, int] = {}
     precision = _precision(invoices)
 
     def count(line: Ready) -> int:
@@ -611,8 +611,8 @@ def _post_at_cutoff(session) -> bool:
 
 
 def _check_lines(
-    session, checker: _InvoiceChecker, lines: Optional[List[opening_stock.Line]] = None
-) -> List[Ready]:
+    session, checker: _InvoiceChecker, lines: list[opening_stock.Line] | None = None
+) -> list[Ready]:
     from lumen_assistant.utils import import_dry_run as dry_run
     from lumen_assistant.utils import import_plan
 
@@ -697,7 +697,7 @@ def _check_lines(
     return ready
 
 
-def _totals(invoices: Dict[str, Any], ready: List[Ready]) -> Dict[str, Any]:
+def _totals(invoices: dict[str, Any], ready: list[Ready]) -> dict[str, Any]:
     return {
         "invoice_type": invoices["invoice_type"],
         "party_type": invoices["party_type"],
@@ -707,7 +707,7 @@ def _totals(invoices: Dict[str, Any], ready: List[Ready]) -> Dict[str, Any]:
     }
 
 
-def ready_lines(session) -> List[Ready]:
+def ready_lines(session) -> list[Ready]:
     """The lines that pass the row checks now."""
     return _check_lines(session, _InvoiceChecker(settings(session)["doctype"]))
 
@@ -731,7 +731,7 @@ def imported_keys(session) -> set:
 # -- the invoice, as ERPNext's tool makes it ---------------------------------------------------
 
 
-def build_invoice(invoices: Dict[str, Any], line: Ready):
+def build_invoice(invoices: dict[str, Any], line: Ready):
     """An unsaved opening invoice of ``line``, built by ERPNext's Opening Invoice Creation Tool's
     own code: one line of the outstanding amount against the Temporary Opening account, no stock,
     no taxes, rounding off. The tool itself is never saved."""
@@ -767,7 +767,7 @@ def build_invoice(invoices: Dict[str, Any], line: Ready):
     return doc
 
 
-def make_invoice(invoices: Dict[str, Any], line: Ready):
+def make_invoice(invoices: dict[str, Any], line: Ready):
     """Insert and submit the opening invoice of ``line``. The caller holds the savepoint."""
     doc = build_invoice(invoices, line)
     sales_number = line.invoice_number if invoices["invoice_type"] == "Sales" else None
@@ -779,7 +779,7 @@ def make_invoice(invoices: Dict[str, Any], line: Ready):
 SAVEPOINT = "lumen_opening_invoice_check"
 
 
-def _invoice_error(invoices: Dict[str, Any], line: Ready) -> Optional[Exception]:
+def _invoice_error(invoices: dict[str, Any], line: Ready) -> Exception | None:
     """None when ERPNext accepts ``line``'s invoice, inserted and submitted, else why not. Rolled back."""
     from lumen_assistant.utils import import_dry_run as dry_run
 
@@ -797,8 +797,8 @@ def _invoice_error(invoices: Dict[str, Any], line: Ready) -> Optional[Exception]
 
 
 def _erpnext_check(
-    session, ready: List[Ready], checker: _InvoiceChecker, commit_progress: bool = False
-) -> List[Ready]:
+    session, ready: list[Ready], checker: _InvoiceChecker, commit_progress: bool = False
+) -> list[Ready]:
     """Each ready row's invoice, inserted and submitted inside a savepoint and rolled back:
     ERPNext's own validation, GL entries included. One group per message ERPNext gives."""
     from lumen_assistant.utils import import_dry_run as dry_run
@@ -845,7 +845,7 @@ def _leaf(doctype: str, name: str) -> bool:
     return bool(name) and bool(frappe.db.exists(doctype, {"name": name, "is_group": 0}))
 
 
-def party_data(doctype: str, value: str) -> Dict[str, Any]:
+def party_data(doctype: str, value: str) -> dict[str, Any]:
     """The missing party as masters_plan proposes it: its name, a company, and the default group
     (and territory) from Selling or Buying Settings when that can hold records."""
     data = {PARTY_NAME_FIELDS[doctype]: value, PARTY_KIND_FIELDS[doctype]: "Company"}
@@ -856,7 +856,7 @@ def party_data(doctype: str, value: str) -> Dict[str, Any]:
     return data
 
 
-def party_choices(doctype: str, data: Dict[str, Any]) -> Dict[str, List[str]]:
+def party_choices(doctype: str, data: dict[str, Any]) -> dict[str, list[str]]:
     """For each group or territory ``data`` lacks (the Settings default is a group node, so
     the plan can't propose it): the leaves the user may pick from, as far as they can read."""
     return {
@@ -866,7 +866,7 @@ def party_choices(doctype: str, data: Dict[str, Any]) -> Dict[str, List[str]]:
     }
 
 
-def party_problem(doctype: str, data: Dict[str, Any]) -> Optional[str]:
+def party_problem(doctype: str, data: dict[str, Any]) -> str | None:
     """Why ``data`` isn't a party masters_plan could have proposed, or None."""
     name_field, kind_field = PARTY_NAME_FIELDS[doctype], PARTY_KIND_FIELDS[doctype]
     allowed = {name_field, kind_field, *PARTY_LINKS[doctype]}
@@ -1040,7 +1040,7 @@ def _record(session_name: str, position: int, doctype: str, name: str) -> None:
     ).db_insert()
 
 
-def _keep(session_name: str, created: Dict[str, Any], failed: Dict[str, Any], done: int, total: int) -> None:
+def _keep(session_name: str, created: dict[str, Any], failed: dict[str, Any], done: int, total: int) -> None:
     """What this import made and refused so far, on the session, in the same transaction as the invoices."""
     from lumen_assistant.utils import import_dry_run as dry_run
 
@@ -1057,7 +1057,7 @@ def _keep(session_name: str, created: Dict[str, Any], failed: Dict[str, Any], do
     )
 
 
-def _import(session_name: str, lines: List[Ready], commit: bool) -> None:
+def _import(session_name: str, lines: list[Ready], commit: bool) -> None:
     from lumen_assistant.utils import import_dry_run as dry_run
 
     session = dry_run.engine_session(session_name)
@@ -1091,7 +1091,7 @@ def _import(session_name: str, lines: List[Ready], commit: bool) -> None:
         frappe.db.commit()  # nosemgrep: frappe-manual-commit — a background job commits its own work
 
 
-def _finish(session_name: str, total: int, failed: Dict[str, Any]) -> None:
+def _finish(session_name: str, total: int, failed: dict[str, Any]) -> None:
     from lumen_assistant.utils import import_dry_run as dry_run
 
     session = dry_run.engine_session(session_name)
@@ -1157,10 +1157,10 @@ def _settle(session) -> None:
     session.reload()
 
 
-def _failed_groups(failed: Dict[str, Any], precision: int) -> List[Dict[str, Any]]:
+def _failed_groups(failed: dict[str, Any], precision: int) -> list[dict[str, Any]]:
     from lumen_assistant.utils.import_fixes import row_ranges
 
-    groups: Dict[str, Dict[str, Any]] = {}
+    groups: dict[str, dict[str, Any]] = {}
     for row, entry in sorted(failed.items(), key=lambda item: int(item[0])):
         group = groups.setdefault(
             entry["message"],
@@ -1174,7 +1174,7 @@ def _failed_groups(failed: Dict[str, Any], precision: int) -> List[Dict[str, Any
     ]
 
 
-def _file_amounts(session, precision: int) -> Optional[Dict[str, float]]:
+def _file_amounts(session, precision: int) -> dict[str, float] | None:
     """The file's total over every invoice row, and over the rows imported, read from the file
     now; None when it can't be read."""
     from lumen_assistant.utils.import_session import FileProblem
@@ -1186,7 +1186,7 @@ def _file_amounts(session, precision: int) -> Optional[Dict[str, float]]:
         return None
 
 
-def report(session) -> Dict[str, Any]:
+def report(session) -> dict[str, Any]:
     """The total of the invoices made, per party type, against the file's amounts for the rows
     imported and for the whole file, and each invoice that differs from its row; the rows refused
     and left out. An invoice's total is its grand total: a payment after go-live lowers what is
@@ -1309,7 +1309,7 @@ def report(session) -> Dict[str, Any]:
 # -- every row, for the sign-off report (reads only) -------------------------------------------
 
 
-def outcomes(session) -> List[Dict[str, Any]]:
+def outcomes(session) -> list[dict[str, Any]]:
     """Every row of the file and where it stands now: imported (its invoice is submitted), left
     out, failed (the check or ERPNext refused it, with why) or not imported yet, with its amount
     as the file writes it. Writes nothing."""
@@ -1355,7 +1355,7 @@ def outcomes(session) -> List[Dict[str, Any]]:
     return out
 
 
-def erpnext_side(session) -> Dict[str, Any]:
+def erpnext_side(session) -> dict[str, Any]:
     """The invoices this session made that are still submitted: how many, their total (their
     grand total, which a payment after go-live doesn't change), and what is still outstanding."""
     invoices = settings(session)
@@ -1376,7 +1376,7 @@ def erpnext_side(session) -> Dict[str, Any]:
     }
 
 
-def summary(session) -> Dict[str, Any]:
+def summary(session) -> dict[str, Any]:
     """The sign-off report's view of this session: its rows and amounts per status, and ERPNext's
     total against the file's amount for the rows imported. Writes nothing."""
     from lumen_assistant.utils.import_signoff import tally

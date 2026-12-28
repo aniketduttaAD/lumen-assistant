@@ -142,7 +142,7 @@ describe("reconcile with a dead relay", () => {
 
 	it("a live but quiet stream is probed again, not ended", async () => {
 		vi.useFakeTimers();
-		// A long tool call: AR heartbeats keep the entry fresh even when nothing reaches this tab.
+		// A long tool call: Lumen Chat heartbeats keep the entry fresh even when nothing reaches this tab.
 		api.chat.getLiveTurn.mockResolvedValue({ turn: "t-1", status: "streaming", message_id: "m1", stale: false });
 		store.resetActivityTimeout();
 
