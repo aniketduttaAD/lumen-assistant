@@ -1,0 +1,12 @@
+.cursor
+.github
+.ruff_cache
+.impeccable
+**/node_modules
+**/__pycache__
+**/*.pyc
+lumen_assistant/chat/frontend/dist
+lumen_assistant/chat/frontend/node_modules
+lumen_assistant/public/chat/spa
+lumen_assistant/public/chat/widget-app
+lumen_assistant/www/lumen.html
