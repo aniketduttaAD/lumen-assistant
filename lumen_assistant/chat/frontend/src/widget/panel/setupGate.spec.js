@@ -34,10 +34,13 @@ describe("widget setup screen", () => {
 		expect(w.find("button").text()).toContain("Complete Setup");
 	});
 
-	it("treats consent as the user's own, admin or not", () => {
+	it("does not ask a ready user to finish a setup tour", () => {
 		const w = render({ privacyConsentComplete: false });
 
-		expect(w.find("button").text()).toContain("Complete Setup");
+		expect(w.text()).not.toContain("Almost There");
+		expect(w.text()).not.toContain("quick setup");
+		expect(w.text()).not.toContain("Connect Your Account");
+		expect(w.find("button").exists()).toBe(false);
 	});
 
 	it("keeps connecting the site itself an admin's job", () => {

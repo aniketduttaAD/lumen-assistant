@@ -20,11 +20,9 @@ async function call(method) {
 	}
 }
 
-// The launcher shows a dot only for users who could act on it, as the old widget did:
-// seated, registered, and past privacy consent.
+// The launcher shows a dot only for users who could act on it: seated and ready to chat.
 async function isFullySetUp(access) {
 	if (!access.can_use) return false;
-	if (!(access.preferences && access.preferences.privacy_consent_complete)) return false;
 	const auth = await call("lumen_assistant.chat.api.auth.get_user_auth_status");
 	return !!(auth && auth.success && auth.ready);
 }

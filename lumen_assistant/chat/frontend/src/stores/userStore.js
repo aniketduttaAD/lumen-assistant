@@ -31,7 +31,7 @@ export const useUserStore = defineStore("user", () => {
 	// Backend capabilities
 	const capabilities = ref(null);
 	const memoryEnabled = ref(false); // default false — no onboarding without memory app
-	const privacyConsentComplete = ref(false); // default false — must complete privacy consent screen
+	const privacyConsentComplete = ref(false);
 	// Settings → Home switch for progress, plus the stored discovery state.
 	const discoveryPrefs = ref(null);
 
@@ -308,11 +308,25 @@ export const useUserStore = defineStore("user", () => {
 					access.preferences.privacy_consent_complete || false;
 				discoveryPrefs.value = access.preferences.discovery || null;
 			}
-
 			// Hydrate user auth
 			if (data.user_auth) {
 				userAuthStatus.value = data.user_auth;
 				isUserSetupComplete.value = data.user_auth.ready || false;
+			}
+
+			// First chat no longer waits on the onboarding tour. Record the
+			// privacy flag so older gates stay open, with memory left off.
+			if (
+				registrationStatus.value === "ready" &&
+				isUserSetupComplete.value &&
+				!privacyConsentComplete.value
+			) {
+				try {
+					await api.privacy.saveInitialConsent(false);
+				} catch (err) {
+					logger.warn("Could not record initial privacy consent:", err);
+				}
+				privacyConsentComplete.value = true;
 			}
 
 			// Hydrate Lumen Chat terms gate

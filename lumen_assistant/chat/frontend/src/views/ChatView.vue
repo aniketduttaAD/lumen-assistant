@@ -80,12 +80,10 @@
 						:access-reason-code="accessReasonCode"
 						:is-admin="isAdmin"
 						:is-user-setup-complete="isUserSetupComplete"
-						:privacy-consent-complete="privacyConsentComplete"
 						:messages="messages"
 						:is-loading="isLoading"
 						:is-streaming="isStreaming"
 						:is-resuming="chatStore.isSubmittingInterrupts"
-						@feature-tour-complete="handleFeatureTourComplete"
 						@suggestion="handleSuggestion"
 						@navigate="handleNavigate"
 						@open-session="handleSessionSelect"
@@ -119,7 +117,6 @@
 					v-if="
 						registrationStatus === 'ready' &&
 						isUserSetupComplete &&
-						privacyConsentComplete &&
 						!composerInHero
 					"
 					v-bind="composerBindings"
@@ -251,7 +248,6 @@ const {
 	isAdmin,
 	isUserSetupComplete,
 	userAuthStatus,
-	privacyConsentComplete,
 	user,
 } = storeToRefs(userStore);
 
@@ -302,16 +298,10 @@ useSupportFromRoute({ route, router, supportStore: useSupportStore() });
 // File pre-upload flow (matches widget — upload on select, attach on send)
 const { handleFileUpload, consumeUploadedFiles } = useMessageFileUpload();
 
-// True during onboarding screens (registration, user setup, feature tour) — hides sidebar & topbar
+// Access and boot screens hide the sidebar and top bar.
 const isOnboarding = computed(() => {
 	if (registrationStatus.value === "no_role") return true;
 	if (registrationStatus.value === "checking") return true;
-	if (
-		registrationStatus.value === "ready" &&
-		isUserSetupComplete.value &&
-		!privacyConsentComplete.value
-	)
-		return true;
 	return false;
 });
 
@@ -400,26 +390,6 @@ function resumeFollow() {
 
 // --- Handlers ---
 
-async function handleFeatureTourComplete(payload) {
-	// Only treat the tour as done in-session when consent actually saved. If it
-	// failed, leave the flag unset so the tour reappears to retry — matching the
-	// server, which likewise did not set privacy_consent_complete on failure.
-	if (payload?.consentSaved !== false) {
-		userStore.privacyConsentComplete = true;
-	}
-	if (payload?.seedPrompt) {
-		pendingPrompt.value = payload.seedPrompt;
-	}
-	// Fresh-from-onboarding users often hit empty lists (models, sidebar menus
-	// gated by capabilities, etc.) because the initial fetches ran before Lumen Chat
-	// had fully provisioned the subscription. Re-fetch everything now that
-	// the tour is done and the tenant is guaranteed to be ready.
-	await userStore.loadCapabilities();
-	chatStore.loadSessions();
-	suggestionStore.loadSuggestions({}, { force: true });
-	setTimeout(() => modelStore.loadModels(), 500);
-}
-
 function handleNavigate(target) {
 	router.push(target);
 }
@@ -452,8 +422,7 @@ const composerInHero = computed(
 		messages.value.length === 0 &&
 		!isLoading.value &&
 		registrationStatus.value === "ready" &&
-		isUserSetupComplete.value &&
-		privacyConsentComplete.value
+		isUserSetupComplete.value
 );
 
 // Shared bindings so hero and dock are guaranteed identical. camelCase on*

@@ -6,7 +6,7 @@
 	<div v-else-if="state === 'error'" class="wsg" role="status" aria-live="polite">
 		<p>{{ t("Lumen is unavailable right now. Try again later.") }}</p>
 	</div>
-	<div v-else class="wsg">
+	<div v-else-if="copy" class="wsg">
 		<h2>{{ copy.title }}</h2>
 		<p>{{ copy.subtitle }}</p>
 		<div v-if="showButton" class="wsg-action">
@@ -25,11 +25,10 @@ const props = defineProps({
 	status: { type: String, default: "checking" },
 	isAdmin: { type: Boolean, default: false },
 	userSetupComplete: { type: Boolean, default: false },
-	privacyConsentComplete: { type: Boolean, default: false },
 });
 
-// Connecting the site is the only step that belongs to an admin. The other two
-// belong to the person in front of us: this gate is reached only when can_use is
+// Connecting the site is the only step that belongs to an admin. Account setup
+// belongs to the person in front of us: this gate is reached only when can_use is
 // true, and can_use is the access check for this signed-in user.
 // "checking" is the userStore default until initialize_spa resolves; "error" is a failed
 // access call. Neither says anything about registration, so neither may show its copy.
@@ -38,7 +37,7 @@ const state = computed(() => {
 	if (props.status === "error") return "error";
 	if (props.status !== "ready") return "not_registered";
 	if (!props.userSetupComplete) return "needs_user_auth";
-	return "needs_consent";
+	return "ready";
 });
 
 const copy = computed(
@@ -56,12 +55,6 @@ const copy = computed(
 				subtitle: t("Your site is connected. Complete setup to start chatting."),
 				action: t("Complete Setup"),
 				hint: t("Opens Lumen Assistant to connect your account."),
-			},
-			needs_consent: {
-				title: t("Almost There!"),
-				subtitle: t("Complete a quick setup to start chatting."),
-				action: t("Complete Setup"),
-				hint: t("Takes less than a minute."),
 			},
 		})[state.value]
 );

@@ -5,7 +5,6 @@
 			:status="userStore.registrationStatus"
 			:is-admin="userStore.isAdmin"
 			:user-setup-complete="userStore.isUserSetupComplete"
-			:privacy-consent-complete="userStore.privacyConsentComplete"
 		/>
 		<WidgetPanel v-else />
 		<ToastContainer />
@@ -38,8 +37,7 @@ onUnmounted(stopConfirms);
 const ready = computed(
 	() =>
 		userStore.registrationStatus === "ready" &&
-		userStore.isUserSetupComplete &&
-		userStore.privacyConsentComplete
+		userStore.isUserSetupComplete
 );
 
 onMounted(async () => {

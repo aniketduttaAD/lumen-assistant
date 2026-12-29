@@ -2,14 +2,6 @@
 	<!-- Access Denied (user not added by admin, or missing role) -->
 	<AccessDeniedScreen v-if="registrationStatus === 'no_role'" :reason-code="accessReasonCode" />
 
-	<!-- Feature Tour (after user setup, before first chat) -->
-	<FeatureTour
-		v-else-if="
-			registrationStatus === 'ready' && isUserSetupComplete && !privacyConsentComplete
-		"
-		@complete="$emit('feature-tour-complete', $event)"
-	/>
-
 	<!-- Welcome screen for new chats -->
 	<WelcomeScreen
 		v-else-if="
@@ -53,9 +45,6 @@ import ChatInterface from "@/components/chat/ChatInterface.vue";
 import ChatLoadingState from "@/components/chat/ChatLoadingState.vue";
 
 // Shown at most once per user — lazy so returning users do not pay the bundle cost.
-const FeatureTour = defineAsyncComponent(
-	() => import("@/components/onboarding/FeatureTour.vue"),
-);
 const AccessDeniedScreen = defineAsyncComponent(
 	() => import("@/components/onboarding/AccessDeniedScreen.vue"),
 );
@@ -66,7 +55,6 @@ defineProps({
 	accessReasonCode: { type: String, default: null },
 	isAdmin: { type: Boolean, default: false },
 	isUserSetupComplete: { type: Boolean, default: false },
-	privacyConsentComplete: { type: Boolean, default: false },
 	messages: { type: Array, default: () => [] },
 	isLoading: { type: Boolean, default: false },
 	isStreaming: { type: Boolean, default: false },
@@ -74,7 +62,6 @@ defineProps({
 });
 
 defineEmits([
-		"feature-tour-complete",
 	"suggestion",
 	"navigate",
 	"open-session",

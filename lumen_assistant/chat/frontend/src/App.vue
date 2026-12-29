@@ -22,8 +22,6 @@
 		<!-- Global toast notifications (success/error/info from useToast()) -->
 		<ToastContainer />
 
-		<!-- Global tour modal — opens via tourStore.open() from anywhere -->
-		<TourPlayer />
 		<SpotlightHost />
 		<MemoryConsentPrompt />
 	</div>
@@ -42,7 +40,6 @@ import { useApprovalAttention } from "@/composables/useApprovalAttention";
 import { storeToRefs } from "pinia";
 import LumenMark from "@/components/common/LumenMark.vue";
 import ToastContainer from "@/components/ui/ToastContainer.vue";
-import TourPlayer from "@/components/onboarding/TourPlayer.vue";
 import SpotlightHost from "@/components/spotlight/SpotlightHost.vue";
 import MemoryConsentPrompt from "@/components/privacy/MemoryConsentPrompt.vue";
 import NotificationHost from "@/components/notifications/NotificationHost.vue";
@@ -88,8 +85,6 @@ onMounted(async () => {
 	discovery.markRoute(router.currentRoute.value.path);
 	router.afterEach((to) => discovery.markRoute(to.path));
 
-	// Auto-play the reel for returning users on a new tour version.
-	// First-time users hit the inline onboarding wizard instead.
 	tourStore.init();
 });
 </script>

@@ -292,10 +292,9 @@ export const useDiscoveryStore = defineStore("discovery", () => {
 	}
 
 	// ── 3-stop tour ─────────────────────────────────────────────────────
-	/** Auto-start once, for a first-time user who just finished onboarding. */
-	function maybeStartCoach({ dayOne }) {
-		if (coachRequested.value) return true;
-		return started.value && dayOne && !state.value.coach_done;
+	/** The home coach starts only when Settings asks for it. */
+	function maybeStartCoach() {
+		return coachRequested.value;
 	}
 
 	/** Settings → Help → "Show me around" asks for the tour again. */
