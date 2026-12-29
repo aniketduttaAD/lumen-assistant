@@ -1,7 +1,7 @@
 /* ============================================================================
    Lumen tokens — single design-token source of truth for the SPA.
    Light and dark follow the indigo mark. Applied via
-   [data-theme="dark"]; .high-contrast is the third theme.
+   [data-theme="dark"].
    Callers: src/main.js and widget/panel/main.js. Reads no schema; sets CSS variables.
 
    ============================================================================ */
@@ -157,50 +157,6 @@
 }
 
 /* ============================================================================
-   HIGH CONTRAST — third theme. Maximum legibility with the indigo accent.
-   ============================================================================ */
-.high-contrast,
-[data-theme="high-contrast"] {
-  --lumen-bg: #FFFFFF;
-  --lumen-surface: #FFFFFF;
-  --lumen-subtle: #F2F2F2;
-  --lumen-border: #000000;
-  --lumen-border-hover: #000000;
-
-  --lumen-edge: #000000;
-
-  --lumen-text: #000000;
-  --lumen-text-secondary: #1A1A17;
-  --lumen-text-muted: #333333;
-
-  --lumen-accent: #312E81;
-  --lumen-accent-hover: #1E1B4B;
-  --lumen-accent-soft: rgba(49, 46, 129, 0.16);
-
-  --lumen-gold: #0E7490;
-  --lumen-gold-soft: rgba(14, 116, 144, 0.18);
-  --lumen-highlight: #0E7490;
-  --lumen-highlight-soft: rgba(14, 116, 144, 0.18);
-
-  --lumen-success: #115E59;
-  --lumen-warning: #92400E;
-  --lumen-danger: #991B1B;
-  --lumen-focus: #312E81;
-
-  --lumen-code-keyword: #6B1F5E;
-  --lumen-code-string: #1E5A2C;
-  --lumen-code-number: #7A4208;
-  --lumen-code-title: #12468A;
-
-  --lumen-power-1: #312E81;
-  --lumen-power-2: #0E7490;
-  --lumen-power-3: #3730A3;
-  --lumen-power-4: #155E75;
-  --lumen-power-5: #1E3A8A;
-  --lumen-power-6: #334155;
-}
-
-/* ============================================================================
    BASE — migrated out of the retired theme.css.
    ============================================================================ */
 html, body, #app {
@@ -246,10 +202,6 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-html.large-text {
-  font-size: 112.5%;
 }
 
 /* Jump-to-message flash */

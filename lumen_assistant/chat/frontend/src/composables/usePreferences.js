@@ -9,8 +9,6 @@ const preferences = reactive({
 	// default because it is the feature, switchable because it is standing.
 	showRoutingChip: true,
 	reduceMotion: false,
-	highContrast: false,
-	largeText: false,
 	chatWidth: "wide",
 });
 
@@ -43,8 +41,7 @@ function save() {
 function applyAccessibility() {
 	const root = document.documentElement;
 	root.classList.toggle("reduce-motion", preferences.reduceMotion);
-	root.classList.toggle("high-contrast", preferences.highContrast);
-	root.classList.toggle("large-text", preferences.largeText);
+	root.classList.remove("high-contrast", "large-text");
 }
 
 export function usePreferences() {

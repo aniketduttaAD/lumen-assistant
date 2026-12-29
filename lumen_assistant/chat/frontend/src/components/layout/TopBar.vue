@@ -55,18 +55,6 @@
 
 			<!-- Right Section - Actions (hidden when user has no access) -->
 			<div class="top-bar-actions">
-				<label class="display-toggle">
-					<input
-						type="checkbox"
-						:checked="preferences.highContrast"
-						@change="toggleHighContrast"
-					/>
-					{{ __("High contrast") }}
-				</label>
-				<label class="display-toggle">
-					<input type="checkbox" :checked="preferences.largeText" @change="toggleLargeText" />
-					{{ __("Large text") }}
-				</label>
 				<slot v-if="showActions" name="actions"></slot>
 			</div>
 		</div>
@@ -76,19 +64,8 @@
 <script setup>
 import { useNavToggle } from "@/composables/useNavToggle";
 import { useInlineTitleEdit, TITLE_MAX_LENGTH } from "@/composables/useInlineTitleEdit";
-import { usePreferences } from "@/composables/usePreferences";
 import { __ } from "@/utils/i18n";
 import VectorIcon from "@/components/common/VectorIcon.vue";
-
-const { preferences, savePreferences } = usePreferences();
-const toggleHighContrast = () => {
-	preferences.highContrast = !preferences.highContrast;
-	savePreferences();
-};
-const toggleLargeText = () => {
-	preferences.largeText = !preferences.largeText;
-	savePreferences();
-};
 
 const { onHamburger } = useNavToggle();
 
