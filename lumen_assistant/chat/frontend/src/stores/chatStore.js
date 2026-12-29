@@ -26,10 +26,17 @@ import { __ } from "@/utils/i18n";
 import { isApprovalInteraction } from "./chat/interactionRegime";
 import { getSurface, surfaceClientSignals } from "./chat/surface";
 import { useAnswerRatingStore } from "./answerRatingStore";
-import { useComposerModesStore } from "./composerModesStore";
 import { useModelStore } from "./modelStore";
 import { useSpotlightStore } from "./spotlightStore";
 import { useUserStore } from "./userStore";
+
+// Composer no longer exposes web search or thinking. Explicit offs keep
+// Lumen Chat from treating an omitted flag as "search available".
+const COMPOSER_FLAGS_OFF = {
+	web_search: false,
+	reasoning_effort: "off",
+	thinking_enabled: false,
+};
 
 export const SESSIONS_PAGE_SIZE = 30;
 
@@ -633,7 +640,6 @@ export const useChatStore = defineStore("chat", () => {
 		}
 		if (!currentSessionId.value) {
 			await createSession();
-			useComposerModesStore().adoptPendingSession(currentSessionId.value);
 		}
 
 		const userMessage = {
@@ -677,7 +683,6 @@ export const useChatStore = defineStore("chat", () => {
 			messages.value.push(assistantMessage);
 			const bubble = messages.value[messages.value.length - 1];
 
-			const modes = useComposerModesStore().modesFor(currentSessionId.value);
 			const surface = getSurface();
 			const signals = surfaceClientSignals();
 			const send = () =>
@@ -689,10 +694,7 @@ export const useChatStore = defineStore("chat", () => {
 					modelId ?? surface.modelId,
 					attachments,
 					{
-						web_search: modes.webSearch,
-						reasoning_effort: modes.effort,
-						// Older Lumen Chat servers only read the boolean.
-						thinking_enabled: modes.effort !== "off",
+						...COMPOSER_FLAGS_OFF,
 						// A Stop names this request by the same id (streamManager.abortStream).
 						client_turn_id: assistantMessage._requestId,
 						client_type: surface.clientType,
@@ -754,14 +756,10 @@ export const useChatStore = defineStore("chat", () => {
 		const bubble = messages.value[messages.value.length - 1];
 
 		try {
-			const modes = useComposerModesStore().modesFor(sessionId);
 			const ack = await sendWithRestartRetry(
 				() =>
 					api.chat.retryTurn(sessionId, userMessageName, {
-						web_search: modes.webSearch,
-						reasoning_effort: modes.effort,
-						// Older Lumen Chat servers only read the boolean.
-						thinking_enabled: modes.effort !== "off",
+						...COMPOSER_FLAGS_OFF,
 						client_turn_id: bubble._requestId,
 						client_type: getSurface().clientType,
 					}),
@@ -820,15 +818,11 @@ export const useChatStore = defineStore("chat", () => {
 		stream.startStreamTimeout();
 
 		try {
-			// A continuation is the same turn finishing — it has to run under the
-			// toggles the turn was sent with, not Lumen Chat's absence defaults.
-			const modes = useComposerModesStore().modesFor(currentSessionId.value);
+			// Keep search and thinking explicitly off. Omitting the flags reaches
+			// Lumen Chat as absence, which it reads as "search available".
 			const ack = await sendWithRestartRetry(() =>
 				api.chat.continueResponse(currentSessionId.value, messageId, {
-					web_search: modes.webSearch,
-					reasoning_effort: modes.effort,
-					// Older Lumen Chat servers only read the boolean.
-					thinking_enabled: modes.effort !== "off",
+					...COMPOSER_FLAGS_OFF,
 					client_turn_id: lastMsg._requestId,
 					client_type: getSurface().clientType,
 					...(currentProjectId.value ? { project: currentProjectId.value } : {}),
@@ -979,19 +973,13 @@ export const useChatStore = defineStore("chat", () => {
 		isSubmittingInterrupts.value = true;
 		try {
 			const { call } = await import("frappe-ui");
-			// A resume continues the very turn the user approved, so it must
-			// carry that turn's toggles. Omitting them reaches Lumen Chat as absence,
-			// which Lumen Chat reads as "search available" — silently re-enabling web
-			// search against a pill the user has switched off.
-			const modes = useComposerModesStore().modesFor(sessionId);
+			// Keep search and thinking explicitly off on resume. Omitting the flags
+			// reaches Lumen Chat as absence, which it reads as "search available".
 			const payload = {
 				session_id: sessionId,
 				interrupt_response: JSON.stringify(batch.responses),
 				message_id: resumingRowId,
-				web_search: modes.webSearch,
-				reasoning_effort: modes.effort,
-				// Older Lumen Chat servers only read the boolean.
-				thinking_enabled: modes.effort !== "off",
+				...COMPOSER_FLAGS_OFF,
 				client_turn_id: clientTurnId,
 				client_type: getSurface().clientType,
 				...(currentProjectId.value ? { project: currentProjectId.value } : {}),

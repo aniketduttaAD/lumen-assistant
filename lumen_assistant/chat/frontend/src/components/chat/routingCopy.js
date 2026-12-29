@@ -7,7 +7,7 @@
  * and carries nothing extra.
  */
 
-import { LEVEL_LABELS } from "@/stores/composerModesStore";
+import { LEVEL_LABELS } from "@/stores/effortLevels";
 import { __ } from "@/utils/i18n";
 
 export const TIER_LABELS = {

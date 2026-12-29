@@ -35,18 +35,16 @@ describe("InputArea keeps the composer focused while its buttons are pressed", (
 		expect(pressDown(send.querySelector("path")).defaultPrevented).toBe(true);
 	});
 
-	it("on the attach, plus and mic buttons", () => {
-		for (const selector of ["[data-composer-attach-trigger]", "[data-composer-plus-trigger]", ".mic-btn"]) {
+	it("on the attach and mic buttons", () => {
+		for (const selector of ["[data-composer-attach-trigger]", ".mic-btn"]) {
 			expect(pressDown(wrapper.find(selector).element).defaultPrevented, selector).toBe(true);
 		}
 	});
 
-	it("on the plus menu's items", async () => {
-		await wrapper.find("[data-composer-plus-trigger]").trigger("click");
-		await nextTick();
-		const items = wrapper.findAll(".plus-menu button");
-		expect(items.length).toBeGreaterThan(0);
-		for (const item of items) expect(pressDown(item.element).defaultPrevented).toBe(true);
+	it("does not offer web search or thinking", () => {
+		expect(wrapper.find('[aria-label="Composer options"]').exists()).toBe(false);
+		expect(wrapper.text()).not.toContain("Web search");
+		expect(wrapper.text()).not.toContain("Thinking");
 	});
 
 	it("but leaves presses in the text box alone, so the caret and selection still work", () => {

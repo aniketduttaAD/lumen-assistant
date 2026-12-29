@@ -12,16 +12,7 @@
 				{{ turnLabel(message) }}
 			</div>
 
-			<!-- File Attachments -->
-			<div v-if="message.files?.length" class="message-files">
-				<div v-for="file in message.files" :key="file.url || file.name" class="file-attachment">
-					<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-							d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-				</svg>
-					<span>{{ file.name || file.file_name }}</span>
-				</div>
-			</div>
+			<MessageFiles v-if="message.files?.length" :files="message.files" />
 
 			<!-- Single render path: block renderer handles both structured blocks
 			     and a lone text/markdown block. -->
@@ -102,6 +93,7 @@
 import { computed, ref, onMounted } from "vue";
 import { useUserStore } from "@/stores/userStore";
 import MessageBlockRenderer from "./MessageBlockRenderer.vue";
+import MessageFiles from "./MessageFiles.vue";
 import MessageFooter from "./MessageFooter.vue";
 import AnswerRating from "./feedback/AnswerRating.vue";
 import ReportFailedTurn from "./feedback/ReportFailedTurn.vue";
@@ -300,24 +292,6 @@ function copyMessage() {
 .lumen-turn-content :deep(.lumen-num) {
 	font-variant-numeric: tabular-nums;
 	font-family: var(--lumen-font-mono);
-}
-
-.message-files {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.5rem;
-	margin-bottom: 0.5rem;
-}
-
-.file-attachment {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.375rem;
-	padding: 0.25rem 0.5rem;
-	background-color: var(--lumen-subtle);
-	border-radius: 0.375rem;
-	font-size: 0.75rem;
-	color: var(--lumen-text-secondary);
 }
 
 .queued-chip {

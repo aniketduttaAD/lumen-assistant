@@ -2,7 +2,7 @@ import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import { api } from "@/api/client";
 import { logger } from "@/utils/logger";
-import { EFFORT_LEVELS, LEVEL_LABELS } from "@/stores/composerModesStore";
+import { EFFORT_LEVELS, LEVEL_LABELS } from "@/stores/effortLevels";
 
 // localStorage is a cache of the server-side choice (Lumen Chat User Preferences.selected_model)
 const STORAGE_KEY = "lumen_selected_model";

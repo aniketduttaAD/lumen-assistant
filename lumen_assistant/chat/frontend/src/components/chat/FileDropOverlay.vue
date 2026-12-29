@@ -11,7 +11,7 @@
 				/>
 			</svg>
 			<span class="file-drop-title">Drop files to attach</span>
-			<span class="file-drop-hint">PDF, images, CSV, Excel, text, JSON or XML</span>
+			<span class="file-drop-hint">PDF, images, spreadsheets, CSV, or text. Up to 5 files.</span>
 		</div>
 	</div>
 </template>

@@ -1,11 +1,11 @@
 <template>
 	<div class="input-toolbar">
-		<!-- Left cluster: attach + modes menu + markdown toggle + context chip -->
+		<!-- Left cluster: attach + markdown toggle + context chip -->
 		<div class="toolbar-left">
 			<button
 				@click="$emit('attach')"
 				data-composer-attach-trigger
-				class="toolbar-btn"
+				class="toolbar-btn toolbar-btn-attach"
 				:disabled="isStreaming"
 				aria-label="Attach a file"
 				title="Attach a file"
@@ -14,26 +14,6 @@
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
 						d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
 				</svg>
-			</button>
-
-			<button
-				@click="$emit('toggle-plus')"
-				data-composer-plus-trigger
-				class="toolbar-btn toolbar-btn-plus"
-				:class="{ 'toolbar-btn-active': plusOpen || webSearch || thinkingLevel !== 'off' }"
-				:disabled="isStreaming"
-				:aria-pressed="plusOpen"
-				aria-label="Composer options"
-				title="Web search, Thinking & Attach"
-			>
-				<svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14" />
-				</svg>
-				<span
-					v-if="webSearch || thinkingLevel !== 'off'"
-					class="plus-active-dot"
-					aria-hidden="true"
-				></span>
 			</button>
 
 			<button
@@ -156,13 +136,6 @@ defineProps({
 	hasMarkdown: { type: Boolean, default: false },
 	showMarkdownPreview: { type: Boolean, default: false },
 	context: { type: Object, default: null },
-	plusOpen: { type: Boolean, default: false },
-	webSearch: { type: Boolean, default: false },
-	thinkingLevel: { type: String, default: "off" },
-	thinkingLabel: { type: String, default: "Thinking" },
-	thinkingOpen: { type: Boolean, default: false },
-	webSearchAvailable: { type: Boolean, default: false },
-	thinkingAvailable: { type: Boolean, default: true },
 	// Auto-approve mode: shown only when this site offers it. `autoApprove` is whether
 	// it applies to the next message, which it does not until its notice has been seen.
 	autoApproveAvailable: { type: Boolean, default: false },
@@ -172,9 +145,6 @@ defineProps({
 
 defineEmits([
 	"attach",
-	"toggle-plus",
-	"toggle-web-search",
-	"toggle-thinking",
 	"toggle-auto-approve",
 	"transcribed",
 	"voice-error",
@@ -244,23 +214,14 @@ defineEmits([
 	height: 1.125rem;
 }
 
-.toolbar-btn-plus {
-	position: relative;
+.toolbar-btn-attach {
+	background: var(--lumen-subtle);
+	color: var(--lumen-text-secondary);
 }
 
-.toolbar-btn-plus svg {
-	width: 1.25rem;
-	height: 1.25rem;
-}
-
-.plus-active-dot {
-	position: absolute;
-	top: 0.25rem;
-	right: 0.25rem;
-	width: 0.375rem;
-	height: 0.375rem;
-	border-radius: 9999px;
-	background: var(--lumen-accent);
+.toolbar-btn-attach:hover:not(:disabled) {
+	background: var(--lumen-accent-soft);
+	color: var(--lumen-accent);
 }
 
 .toolbar-btn-pill {

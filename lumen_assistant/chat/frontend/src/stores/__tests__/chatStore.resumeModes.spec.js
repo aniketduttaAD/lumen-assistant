@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { setActivePinia, createPinia } from "pinia";
 import { useChatStore } from "@/stores/chatStore";
-import { useComposerModesStore } from "@/stores/composerModesStore";
 import { call } from "frappe-ui";
 
 vi.mock("@/api/client", () => ({
@@ -10,15 +9,9 @@ vi.mock("@/api/client", () => ({
 vi.mock("frappe-ui", () => ({ call: vi.fn().mockResolvedValue({}) }));
 
 /**
- * A HITL resume continues the very turn the user approved, so it has to run
- * under that turn's composer toggles.
- *
- * Absence is a value the SPA never chooses: composerModesStore defaults
- * webSearch:false and always sends it explicitly. A resume that forwards
- * nothing therefore reaches Lumen Chat as absence — and Lumen Chat reads absence as "search
- * available", so every approval silently re-enabled web search against the
- * state the pill was showing, potentially egressing agent-composed text to a
- * search provider on a turn the user marked search-off.
+ * A HITL resume continues the approved turn. Search and thinking are no longer
+ * composer options, so the resume must still send explicit offs. Omitting them
+ * reaches Lumen Chat as absence, and absence is read as "search available".
  */
 describe("chatStore.submitInterruptDecision — composer modes", () => {
 	let store;
@@ -60,38 +53,18 @@ describe("chatStore.submitInterruptDecision — composer modes", () => {
 		return call.mock.calls[0][1];
 	}
 
-	it("forwards the conversation's toggles on resume", async () => {
-		const modes = useComposerModesStore();
-		modes.setEffort("s1", "high");
-		pauseOnAnApproval();
-
-		const payload = await approve();
-
-		expect(payload.web_search).toBe(false);
-		expect(payload.reasoning_effort).toBe("high");
-		expect(payload.thinking_enabled).toBe(true);
-	});
-
-	it("never lets an approval re-enable a search the user switched off", async () => {
-		// webSearch defaults false and stays false — the explicit off must be on
-		// the wire, not merely absent from it.
-		pauseOnAnApproval();
-
-		const payload = await approve();
-
-		expect(payload).toHaveProperty("web_search", false);
-		expect(payload).toHaveProperty("reasoning_effort", "off");
-		expect(payload).toHaveProperty("thinking_enabled", false);
-	});
-
-	it("reads the modes of the session being resumed, not another conversation's", async () => {
-		const modes = useComposerModesStore();
-		modes.toggle("other-session", "webSearch");
+	it("keeps web search and thinking explicitly off on resume", async () => {
+		localStorage.setItem(
+			"lumen_composer_modes",
+			JSON.stringify({ s1: { webSearch: true, effort: "high" } })
+		);
 		pauseOnAnApproval();
 
 		const payload = await approve();
 
 		expect(payload.session_id).toBe("s1");
-		expect(payload.web_search).toBe(false);
+		expect(payload).toHaveProperty("web_search", false);
+		expect(payload).toHaveProperty("reasoning_effort", "off");
+		expect(payload).toHaveProperty("thinking_enabled", false);
 	});
 });

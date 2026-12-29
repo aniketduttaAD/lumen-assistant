@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { setActivePinia, createPinia } from "pinia";
 import { useChatStore } from "../chatStore";
-import { useComposerModesStore } from "../composerModesStore";
 import { api } from "@/api/client";
 
 vi.mock("@/api/client", () => ({
@@ -15,8 +14,6 @@ vi.mock("@/api/client", () => ({
 describe("chatStore.continueMessage", () => {
 	beforeEach(() => {
 		setActivePinia(createPinia());
-		// composerModesStore hydrates from localStorage at construction; a leaked
-		// entry from another spec would make the forwarded flags non-deterministic.
 		localStorage.clear();
 		vi.clearAllMocks();
 	});
@@ -76,15 +73,11 @@ describe("chatStore.continueMessage", () => {
 		expect(store.messages.every((m) => m.role !== "user")).toBe(true);
 	});
 
-	it("carries the conversation's composer toggles into the continuation", async () => {
-		// A continuation that forwards nothing reaches Lumen Chat as absence, and Lumen Chat
-		// reads absence as "search available" — so a turn the user marked
-		// search-off would finish with search silently back on.
-		const modes = useComposerModesStore();
-		modes.toggle("session-42", "webSearch");
-		modes.setEffort("session-42", "high");
-		modes.toggle("session-42", "webSearch"); // back off — the state the pill shows
-
+	it("keeps search and thinking off on continuation", async () => {
+		localStorage.setItem(
+			"lumen_composer_modes",
+			JSON.stringify({ "session-42": { webSearch: true, effort: "high" } })
+		);
 		const store = useChatStore();
 		store.currentSessionId = "session-42";
 		store.messages.push({
@@ -100,8 +93,8 @@ describe("chatStore.continueMessage", () => {
 
 		expect(api.chat.continueResponse).toHaveBeenCalledWith("session-42", "msg-42", {
 			web_search: false,
-			reasoning_effort: "high",
-			thinking_enabled: true,
+			reasoning_effort: "off",
+			thinking_enabled: false,
 			client_turn_id: expect.any(String),
 			client_type: "spa",
 		});

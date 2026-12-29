@@ -26,34 +26,12 @@
 					@pick="handleSlashPick"
 					@browse-all="handleBrowseAll"
 				/>
-				<ComposerPlusMenu
-					:open="plusOpen"
-					:web-search-available="webSearchAvailable"
-					:web-search="modes.webSearch"
-					:thinking-level="modes.effort"
-					:thinking-state-text="thinkingStateText"
-					:thinking-open="thinkingMenuOpen"
-					:thinking-available="modelStore.thinkingHonoured"
-					@attach="onMenuAttach"
-					@toggle-web-search="composerModesStore.toggle(chatStore.currentSessionId, 'webSearch')"
-					@toggle-thinking="toggleThinkingMenu"
-					@close="plusOpen = false"
-				/>
-				<ThinkingLevelMenu
-					:open="thinkingMenuOpen"
-					:levels="modelStore.effortLevels"
-					:selected="modes.effort"
-					:legacy="modelStore.legacyMode"
-					:off-floor="modelStore.offFloor"
-					:hint-for="modelStore.hintFor"
-					@select="(level) => composerModesStore.setEffort(chatStore.currentSessionId, level)"
-					@close="thinkingMenuOpen = false"
-				/>
 				<div class="input-box">
 					<!-- Hidden File Input -->
 					<input
 						ref="fileInput"
 						type="file"
+						multiple
 						:accept="UPLOAD_ACCEPT_ATTR"
 						class="hidden-file-input"
 						@change="handleFileSelect"
@@ -78,21 +56,11 @@
 						:has-markdown="hasMarkdown"
 						:show-markdown-preview="showMarkdownPreview"
 						:context="context"
-						:plus-open="plusOpen"
-						:web-search="modes.webSearch"
-						:thinking-level="modes.effort"
-						:thinking-label="thinkingLabel"
-						:thinking-open="thinkingMenuOpen"
-						:thinking-available="modelStore.thinkingHonoured"
-						:web-search-available="webSearchAvailable"
 						:auto-approve-available="approvalModeStore.available"
 						:auto-approve="approvalModeStore.active"
 						:auto-approve-saving="approvalModeStore.saving"
 						@toggle-auto-approve="approvalModeStore.setOn(!approvalModeStore.active)"
 						@attach="triggerFileInput"
-						@toggle-plus="plusOpen = !plusOpen"
-						@toggle-web-search="composerModesStore.toggle(chatStore.currentSessionId, 'webSearch')"
-						@toggle-thinking="toggleThinkingMenu"
 						@transcribed="onTranscribed"
 						@voice-error="onVoiceError"
 						@toggle-markdown="showMarkdownPreview = !showMarkdownPreview"
@@ -108,9 +76,7 @@
 <script setup>
 import { ref, computed, nextTick, watch, onMounted, onBeforeUnmount, defineAsyncComponent } from "vue";
 import SlashMenu from "@/components/chat/SlashMenu.vue";
-import ComposerPlusMenu from "@/components/chat/ComposerPlusMenu.vue";
 import AutoApproveNotice from "@/components/chat/AutoApproveNotice.vue";
-import ThinkingLevelMenu from "@/components/chat/ThinkingLevelMenu.vue";
 import AttachedFilePreview from "@/components/chat/AttachedFilePreview.vue";
 import InputToolbar from "@/components/chat/InputToolbar.vue";
 import { keepComposerFocus, onComposerFocusRequest } from "@/composables/useComposerFocus";
@@ -120,10 +86,6 @@ import {
 	UPLOAD_ACCEPT_ATTR,
 } from "@/composables/useComposerAttachments";
 import { useApprovalModeStore } from "@/stores/approvalModeStore";
-import { useComposerModesStore, LEVEL_LABELS } from "@/stores/composerModesStore";
-import { useChatStore } from "@/stores/chatStore";
-import { useUserStore } from "@/stores/userStore";
-import { useModelStore } from "@/stores/modelStore";
 import { renderMarkdown, ensureHljs } from "@/utils/markdown.js";
 import { useToast } from "@/composables/useToast";
 
@@ -134,11 +96,7 @@ const MarkdownPreviewPanel = defineAsyncComponent(
 );
 
 const { showError } = useToast();
-const composerModesStore = useComposerModesStore();
 const approvalModeStore = useApprovalModeStore();
-const chatStore = useChatStore();
-const userStore = useUserStore();
-const modelStore = useModelStore();
 
 const props = defineProps({
 	disabled: { type: Boolean, default: false },
@@ -174,46 +132,6 @@ const textInput = ref(null);
 onComposerFocusRequest(() => textInput.value?.focus());
 const showMarkdownPreview = ref(false);
 const slashMenuRef = ref(null);
-
-// Sticky per-conversation composer toggles (Web search, Thinking). Held in
-// composerModesStore, not a local ref, because this component is destroyed
-// and recreated when composerInHero flips at first send.
-const plusOpen = ref(false);
-const modes = computed(() => composerModesStore.modesFor(chatStore.currentSessionId));
-const thinkingMenuOpen = ref(false);
-// Until the model list arrives every model is "legacy", so a saved level would
-// read as "On"; and a model that cannot think shows no level at all.
-const showThinkingLevel = computed(
-	() => modelStore.models.length > 0 && modelStore.thinkingHonoured,
-);
-const thinkingStateText = computed(() => {
-	if (modelStore.models.length === 0) return "";
-	if (modelStore.legacyMode) return modes.value.effort === "off" ? "Off" : "On";
-	return LEVEL_LABELS[modes.value.effort] || modes.value.effort;
-});
-const thinkingLabel = computed(() =>
-	modes.value.effort === "off" || !showThinkingLevel.value
-		? "Thinking"
-		: `Thinking: ${thinkingStateText.value}`,
-);
-
-watch(
-	() => modelStore.thinkingHonoured,
-	(honoured) => {
-		if (!honoured) thinkingMenuOpen.value = false;
-	},
-);
-
-function toggleThinkingMenu() {
-	thinkingMenuOpen.value = !thinkingMenuOpen.value;
-	plusOpen.value = false;
-}
-const webSearchAvailable = computed(() => userStore.capabilities?.features?.web_search === true);
-
-function onMenuAttach() {
-	triggerFileInput();
-	plusOpen.value = false;
-}
 
 // Slash-command detection: cursor must be inside a leading "/query" token —
 // i.e. the slash is at position 0 (or preceded only by a linebreak/space) and

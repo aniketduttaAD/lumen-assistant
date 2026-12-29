@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { setActivePinia, createPinia } from "pinia";
 import { useChatStore } from "@/stores/chatStore";
-import { useComposerModesStore } from "@/stores/composerModesStore";
 import { api } from "@/api/client";
 
 vi.mock("@/api/client", () => ({
@@ -15,7 +14,7 @@ vi.mock("@/api/client", () => ({
 }));
 vi.mock("frappe-ui", () => ({ call: vi.fn().mockResolvedValue({}) }));
 
-describe("chatStore send — thinking level", () => {
+describe("chatStore send — thinking and web search stay off", () => {
 	let store;
 	beforeEach(() => {
 		setActivePinia(createPinia());
@@ -27,15 +26,16 @@ describe("chatStore send — thinking level", () => {
 
 	const sentOptions = () => api.chat.send.mock.calls[0][6];
 
-	it("sends the level and the legacy boolean when a level is chosen", async () => {
-		useComposerModesStore().setEffort("s1", "medium");
+	it("always sends thinking off and web search off", async () => {
+		localStorage.setItem(
+			"lumen_composer_modes",
+			JSON.stringify({ s1: { webSearch: true, effort: "high" } })
+		);
 		await store.sendMessage("hi", [], null, "m1");
-		expect(sentOptions()).toMatchObject({ reasoning_effort: "medium", thinking_enabled: true });
-	});
-
-	it("sends thinking_enabled false when off", async () => {
-		useComposerModesStore().setEffort("s1", "off");
-		await store.sendMessage("hi", [], null, "m1");
-		expect(sentOptions()).toMatchObject({ reasoning_effort: "off", thinking_enabled: false });
+		expect(sentOptions()).toMatchObject({
+			web_search: false,
+			reasoning_effort: "off",
+			thinking_enabled: false,
+		});
 	});
 });
