@@ -41,9 +41,9 @@ def set_preferred_model(user: str, model_id: str | None) -> None:
 
 
 def thinking_level(model: str, reasoning_effort: str | None, thinking_enabled: bool | None) -> str | None:
-    levels = constants.MODELS[model]["thinking_levels"]
     if thinking_enabled is False or reasoning_effort == "off":
-        return levels[0]
+        return None
+    levels = constants.MODELS[model]["thinking_levels"]
     effort = {"xhigh": "high", "max": "high"}.get(reasoning_effort, reasoning_effort)
     if effort in levels:
         return effort

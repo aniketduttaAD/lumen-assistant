@@ -47,7 +47,9 @@ from lumen_assistant.api.admin.server import (  # noqa: F401
 
 # Skill management
 from lumen_assistant.api.admin.skills import (  # noqa: F401
+    delete_skill,
     get_skills_list,
+    save_skill,
     toggle_skill_status,
 )
 

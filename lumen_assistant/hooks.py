@@ -103,6 +103,8 @@ after_uninstall = "lumen_assistant.utils.migration_hooks.after_uninstall"
 # Fired before ANY app is uninstalled (including other apps). Used to clean up
 # Lumen skill rows registered by that app via its assistant_skills hook.
 before_app_uninstall = "lumen_assistant.utils.migration_hooks.before_app_uninstall"
+after_app_install = "lumen_assistant.utils.migration_hooks.on_app_install"
+after_app_uninstall = "lumen_assistant.utils.migration_hooks.on_app_uninstall"
 
 # Desk Notifications
 # ------------------
@@ -198,24 +200,11 @@ scheduler_events = {
 
 # before_tests = "lumen_assistant.install.before_tests"
 
-# Overriding Methods
-# ------------------------------
-#
-# Override Frappe's OAuth endpoints
-# - openid_configuration: Add MCP-required fields
-# - get_token: Properly handle Basic auth for client authentication
-override_whitelisted_methods = {
-    "frappe.integrations.oauth2.openid_configuration": "lumen_assistant.api.oauth_discovery.openid_configuration",
-    "frappe.integrations.oauth2.get_token": "lumen_assistant.api.oauth_token.get_token",
-}
-
 # Custom Page Renderers
 # ----------------------
 
-# Handle .well-known OAuth endpoints with custom renderer, and serve Lumen Chat's
-# service worker at /lumen/sw.js (in scope for the SPA; see chat/service_worker.py)
+# Serve Lumen Chat's service worker at /lumen/sw.js (in scope for the SPA; see chat/service_worker.py)
 page_renderer = [
-    "lumen_assistant.api.oauth_wellknown_renderer.WellKnownRenderer",
     "lumen_assistant.chat.service_worker.LumenChatServiceWorker",
 ]
 
@@ -271,14 +260,6 @@ ignore_links_on_delete = ["Lumen Import Key Map"]
 # auth_hooks = [
 # "lumen_assistant.auth.validate"
 # ]
-
-# Request Hooks
-# -------------
-
-# Handle CORS for OAuth endpoints (dynamic client registration, token endpoints, etc.)
-# Sets frappe.conf.allow_cors (V15) and frappe.local.allow_cors (V16+) based on
-# "Allowed Public Client Origins" setting - works immediately without restart
-before_request = ["lumen_assistant.api.oauth_cors.set_cors_for_oauth_endpoints"]
 
 # Automatically update python controller files with type annotations for DocTypes
 # Use Developer Mode in Bench set up to auto append type annotation

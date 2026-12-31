@@ -70,6 +70,7 @@ STANDARD_JSON_KINDS = (
 CODE_FIELDS = (
     "html",
     "css",
+    "style",
     "script",
     "javascript",
     "condition",
@@ -83,6 +84,7 @@ CODE_FIELDS = (
     "main_section_html",
     "client_script",
     "template",
+    "topic",
     "content",
     "assign_condition",
     "unassign_condition",
@@ -302,11 +304,6 @@ DECL = re.compile(r"^(?:export\s+)?(?:async\s+)?(?:function|class)\s+([\w$]+)", 
 def public_js_names(text: str) -> list[str]:
     """Namespaces, functions and classes a public JS file defines (client_api_reference uses it)."""
     return sorted(set(PROVIDE.findall(text)) | set(ASSIGN.findall(text)) | set(DECL.findall(text)))
-
-
-def _line_of(text: str, needle: str) -> int:
-    i = text.find(needle)
-    return text.count("\n", 0, i) + 1 if i >= 0 else 1
 
 
 def _json_rows(kind: str, path: str, text: str, folder: str) -> list[dict]:

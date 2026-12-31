@@ -1,0 +1,46 @@
+{
+ "actions": [],
+ "creation": "2026-12-31 19:50:00.000000",
+ "doctype": "DocType",
+ "document_type": "Setup",
+ "engine": "InnoDB",
+ "field_order": [
+  "faq_html"
+ ],
+ "fields": [
+  {
+   "fieldname": "faq_html",
+   "fieldtype": "HTML",
+   "label": "FAQs & Troubleshooting"
+  }
+ ],
+ "hide_toolbar": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-31 19:50:00.000000",
+ "modified_by": "Administrator",
+ "module": "Lumen",
+ "name": "Lumen FAQ",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "role": "System Manager"
+  },
+  {
+   "read": 1,
+   "role": "Lumen Admin"
+  },
+  {
+   "read": 1,
+   "role": "Lumen User"
+  },
+  {
+   "read": 1,
+   "role": "All"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

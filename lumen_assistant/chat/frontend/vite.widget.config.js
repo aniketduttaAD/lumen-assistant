@@ -9,6 +9,7 @@ import { widgetGuards } from "./build/widgetGuards.js";
 // into its own root, retargeted from :root/[data-theme] to :host.
 export default defineConfig({
 	base: "/assets/lumen_assistant/chat/widget-app/",
+	publicDir: false,
 	plugins: [widgetGuards(), vue()],
 	resolve: {
 		// Exact matches: the object form prefix-matches, which would rewrite subpath imports

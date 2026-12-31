@@ -432,8 +432,9 @@ class PluginManager:
                 if not self._persistence.save_plugin_state(plugin_name, True, plugin_info):
                     raise PluginError("Failed to persist plugin state")
 
-                # Also update legacy JSON for backward compatibility
-                self._persistence.save_enabled_plugins(self._enabled_plugins)
+                # Invoke plugin lifecycle hook if instantiated
+                if plugin_info.instance and hasattr(plugin_info.instance, "on_enable"):
+                    plugin_info.instance.on_enable()
 
                 # Update plugin state
                 plugin_info.state = PluginState.ENABLED
@@ -475,8 +476,9 @@ class PluginManager:
                 if not self._persistence.save_plugin_state(plugin_name, False, plugin_info):
                     raise PluginError("Failed to persist plugin state")
 
-                # Also update legacy JSON for backward compatibility
-                self._persistence.save_enabled_plugins(self._enabled_plugins)
+                # Invoke plugin lifecycle hook if instantiated
+                if plugin_info and plugin_info.instance and hasattr(plugin_info.instance, "on_disable"):
+                    plugin_info.instance.on_disable()
 
                 self.logger.info(f"Plugin '{plugin_name}' disabled successfully")
                 return True
@@ -503,6 +505,11 @@ class PluginManager:
 
     def _load_plugin_tools(self, plugin_name: str, plugin_info: PluginInfo) -> dict[str, ToolInfo]:
         """Load tools for a specific plugin"""
+        # External app tools from assistant_tools hooks are loaded by ToolRegistry._get_external_tools(),
+        # not from plugins/custom_tools/tools/*.py.
+        if plugin_name == "custom_tools":
+            return {}
+
         tools = {}
 
         for tool_name in plugin_info.tools:

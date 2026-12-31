@@ -264,6 +264,20 @@ def before_app_uninstall(app_name: str):
             frappe.logger("migration_hooks").info(
                 f"Removed {removed} skill(s) registered by uninstalled app '{app_name}'"
             )
+
+        # Also prune tool config rows belonging to the uninstalled external app
+        tools = settings_store.get_tools()
+        tools_removed = 0
+        for tname, tcfg in list(tools.items()):
+            if isinstance(tcfg, dict) and tcfg.get("source_app") == app_name:
+                tools.pop(tname, None)
+                tools_removed += 1
+        if tools_removed:
+            settings_store.save_tools(tools)
+            frappe.db.commit()
+            frappe.logger("migration_hooks").info(
+                f"Removed {tools_removed} tool config(s) registered by uninstalled app '{app_name}'"
+            )
     except Exception as e:
         frappe.logger("migration_hooks").warning(
             f"Failed to clean up skills for uninstalled app '{app_name}': {str(e)}"
@@ -524,6 +538,9 @@ def _install_app_skills():
                     "skill_type": skill_data.get("skill_type", "Workflow"),
                     "linked_tool": skill_data.get("linked_tool"),
                     "category": skill_data.get("category"),
+                    "risk": skill_data.get("risk"),
+                    "governs": skill_data.get("governs"),
+                    "disabled": int(skill_data.get("disabled", 0)),
                     "content": content or existing.get("content", ""),
                     "owner_user": existing.get("owner_user") or "Administrator",
                     "source_app": app_name,

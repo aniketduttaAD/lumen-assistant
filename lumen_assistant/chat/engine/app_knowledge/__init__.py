@@ -94,31 +94,29 @@ def _fulltext_index_ready() -> bool:
     )
 
 
-def _boolean_fulltext(words: list[str]) -> str:
+def _boolean_fulltext(words: list[str], *, require_all: bool = True) -> str:
     parts = []
     for word in words:
         cleaned = re.sub(r"[^\w]+", "", word)
         if len(cleaned) < 2:
             continue
         token = cleaned + "*" if len(cleaned) > 3 else cleaned
-        parts.append(f"+{token}")
+        parts.append(f"+{token}" if require_all else token)
     return " ".join(parts)
 
 
-def _search_fulltext(
-    words: list[str],
+def _run_fulltext_query(
+    boolean_q: str,
+    first_word: str,
     *,
     app: str | None,
     kind: str | None,
     kinds: tuple | None,
     limit: int,
 ) -> list[dict] | None:
-    boolean_q = _boolean_fulltext(words)
-    if not boolean_q:
-        return None
     table = f"tab{ENTRY}"
     field_list = ", ".join(f"`{c}`" for c in COLUMNS)
-    conditions = ["MATCH(`title`, `content`, `path`, `symbol`) AGAINST (%s IN BOOLEAN MODE)"]
+    conditions = ["MATCH(`title`, `summary`, `content`, `path`, `symbol`) AGAINST (%s IN BOOLEAN MODE)"]
     values: list = [boolean_q]
     if app:
         conditions.append("`app` = %s")
@@ -136,10 +134,15 @@ def _search_fulltext(
     secondary_apps = list(KNOWLEDGE_SECONDARY_APPS)
     secondary_placeholders = ", ".join(["%s"] * len(secondary_apps))
     custom_first = f"CASE WHEN `app` IN ({secondary_placeholders}) THEN 1 ELSE 0 END"
-    order = f"({custom_first}) ASC, MATCH(`title`, `content`, `path`, `symbol`) AGAINST (%s IN BOOLEAN MODE) DESC"
+    symbol_boost = "(CASE WHEN `symbol` LIKE %s THEN 2 ELSE 0 END + CASE WHEN `title` LIKE %s THEN 1 ELSE 0 END)"
+    order = (
+        f"({custom_first}) ASC, "
+        f"{symbol_boost} DESC, "
+        "MATCH(`title`, `summary`, `content`, `path`, `symbol`) AGAINST (%s IN BOOLEAN MODE) DESC"
+    )
     values.extend(secondary_apps)
-    values.append(boolean_q)
-    values.append(limit)
+    prefix = f"{first_word}%"
+    values.extend([prefix, prefix, boolean_q, limit])
     sql = (
         f"SELECT {field_list} FROM `{table}` WHERE "
         + " AND ".join(conditions)
@@ -150,6 +153,29 @@ def _search_fulltext(
     except Exception:
         frappe.log_error(title="App knowledge FULLTEXT search failed")
         return None
+
+
+def _search_fulltext(
+    words: list[str],
+    *,
+    app: str | None,
+    kind: str | None,
+    kinds: tuple | None,
+    limit: int,
+) -> list[dict] | None:
+    strict_q = _boolean_fulltext(words, require_all=True)
+    if not strict_q:
+        return None
+    first_word = re.sub(r"[^\w]+", "", words[0])
+    rows = _run_fulltext_query(strict_q, first_word, app=app, kind=kind, kinds=kinds, limit=limit)
+    if rows:
+        return rows
+    # Relaxed OR-scored FULLTEXT pass avoids falling back to full-table LIKE scans on multi-word NL queries
+    if len(words) > 1:
+        relaxed_q = _boolean_fulltext(words, require_all=False)
+        if relaxed_q and relaxed_q != strict_q:
+            return _run_fulltext_query(relaxed_q, first_word, app=app, kind=kind, kinds=kinds, limit=limit)
+    return rows
 
 
 def _search_like(
@@ -167,6 +193,7 @@ def _search_like(
         matches.append(
             entry.symbol.like(pattern)
             | entry.title.like(pattern)
+            | entry.summary.like(pattern)
             | entry.path.like(pattern)
             | entry.content.like(pattern)
         )
@@ -219,16 +246,17 @@ def ensure_fulltext_index() -> bool:
                 ("tabLumen App Knowledge Entry", "lumen_ak_content_ft"),
             )
             names = [row[0] for row in columns]
-            if names == ["title", "content", "path", "symbol"]:
+            if names == ["title", "summary", "content", "path", "symbol"]:
                 return True
             frappe.db.sql("ALTER TABLE `tabLumen App Knowledge Entry` DROP INDEX `lumen_ak_content_ft`")
             _fulltext_index_ready.cache_clear()
         frappe.db.sql(
             """
             ALTER TABLE `tabLumen App Knowledge Entry`
-            ADD FULLTEXT INDEX `lumen_ak_content_ft` (`title`, `content`, `path`, `symbol`)
+            ADD FULLTEXT INDEX `lumen_ak_content_ft` (`title`, `summary`, `content`, `path`, `symbol`)
             """
         )
+        _fulltext_index_ready.cache_clear()
         frappe.logger("app_knowledge").info("Created FULLTEXT index lumen_ak_content_ft")
         return True
     except Exception as e:

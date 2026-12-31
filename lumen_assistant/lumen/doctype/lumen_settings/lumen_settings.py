@@ -52,7 +52,6 @@ class LumenSettings(Document):
         """Helper to populate endpoint URLs based on current site"""
         frappe_url = frappe.utils.get_url()
         self.mcp_endpoint_url = f"{frappe_url}/api/method/lumen_assistant.api.lumen_endpoint.handle_mcp"
-        self.oauth_discovery_url = f"{frappe_url}/.well-known/openid-configuration"
 
     def validate(self):
         """Validate settings before saving"""

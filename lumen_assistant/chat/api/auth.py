@@ -10,14 +10,6 @@ from frappe import _
 from lumen_assistant.chat.gate import is_chat_enabled
 
 
-# OAuth callback must accept guest requests by definition; returns a static
-# 200 with no state side effects, so it cannot leak anything.
-@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
-def oauth_callback() -> dict:
-    """Placeholder OAuth callback endpoint, required by the OAuth Client doctype."""
-    return {"status": "ok"}
-
-
 @frappe.whitelist(methods=["GET"])
 def get_user_auth_status() -> dict:
     """Whether the session user can chat. The engine runs in this site, so a logged-in user is ready."""

@@ -607,9 +607,9 @@ class Turn:
         yield _event("stream_chunk", content=note)
 
     def _thinking(self) -> str | None:
+        if self.thinking_enabled is False or self.reasoning_effort == "off":
+            return None
         if self.provider.own_routing:
-            if self.thinking_enabled is False or self.reasoning_effort == "off":
-                return "low"
             effort = {"xhigh": "high", "max": "high"}.get(self.reasoning_effort, self.reasoning_effort)
             return effort or policy.TIERS[self.tier].thinking
         requested = self.reasoning_effort

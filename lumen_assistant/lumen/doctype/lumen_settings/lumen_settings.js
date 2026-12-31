@@ -33,6 +33,10 @@ frappe.ui.form.on("Lumen Settings", {
 			frappe.set_route("lumen-pages");
 		}, __("Go To"));
 
+		frm.add_custom_button(__("FAQs & Help"), () => {
+			frappe.set_route("Form", "Lumen FAQ");
+		}, __("Go To"));
+
 		_init_namespace(frm);
 
 		// Render all interactive tab shells immediately so tabs are never blank

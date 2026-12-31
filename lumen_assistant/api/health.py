@@ -204,22 +204,6 @@ def _token_optimization() -> tuple[bool, str | None]:
     return True, None
 
 
-def _oauth_migration_hint() -> tuple[bool, str | None]:
-    from lumen_assistant.utils.oauth_compat import get_oauth_settings, is_frappe_v16_or_later
-
-    if is_frappe_v16_or_later():
-        return True, None
-    oauth = get_oauth_settings()
-    hints = []
-    if not oauth.get("show_auth_server_metadata"):
-        hints.append(_("Enable OAuth authorization-server metadata on Lumen Settings for MCP clients."))
-    if not oauth.get("enable_dynamic_client_registration"):
-        hints.append(_("Enable dynamic client registration if desktop MCP clients should self-register."))
-    if hints:
-        return False, " ".join(hints)
-    return True, None
-
-
 @frappe.whitelist(methods=["GET"])
 def setup_checklist() -> list[dict]:
     """The first-run steps, each with whether it is done."""
@@ -228,7 +212,6 @@ def setup_checklist() -> list[dict]:
     users = frappe.db.count("Has Role", {"role": ["in", ["Lumen User", "Lumen Admin"]]})
     index_ok, index_hint = _app_knowledge_index()
     token_ok, token_hint = _token_optimization()
-    oauth_ok, oauth_hint = _oauth_migration_hint()
     steps: list[tuple[str, bool, str | None]] = [
         (_("Add a model provider key in Lumen Chat Settings"), _provider() == "ok", None),
         (_("Give users the Lumen User or Lumen Admin role"), bool(users), None),
@@ -240,7 +223,6 @@ def setup_checklist() -> list[dict]:
         (_("Build the app knowledge index (how-to / source search)"), index_ok, index_hint),
         (_("Keep Classic token mode off (tier routing)"), token_ok, token_hint),
         (_("Run chat turns as background jobs (recommended for production)"), _turns_are_queued(), None),
-        (_("Configure OAuth metadata for MCP clients (Frappe v15)"), oauth_ok, oauth_hint),
         (
             _("Send a test message in chat"),
             bool(frappe.db.exists("Lumen Chat Usage Log", {"purpose": "turn", "success": 1})),

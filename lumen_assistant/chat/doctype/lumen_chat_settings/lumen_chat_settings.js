@@ -26,6 +26,9 @@ frappe.ui.form.on("Lumen Chat Settings", {
 		frm.add_custom_button(__("Open Lumen Knowledge"), () => {
 			frappe.set_route("List", "Lumen Knowledge");
 		}, __("Go To"));
+		frm.add_custom_button(__("FAQs & Help"), () => {
+			frappe.set_route("Form", "Lumen FAQ");
+		}, __("Go To"));
 	},
 
 	add_operations_buttons(frm) {
@@ -104,7 +107,8 @@ frappe.ui.form.on("Lumen Chat Settings", {
 			return;
 		}
 		if (status) {
-			frm.dashboard.add_indicator(__("App knowledge index"), "blue");
+			const stamp = status.split(": ", 1)[0];
+			frm.dashboard.add_indicator(__("App knowledge: {0}", [stamp]), "blue");
 		}
 		frm.add_custom_button(__("App Knowledge Sync"), () => {
 			frappe.set_route("List", "Lumen App Knowledge Sync");

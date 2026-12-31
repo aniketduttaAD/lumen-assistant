@@ -204,6 +204,15 @@ body {
   }
 }
 
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
 /* Jump-to-message flash */
 .lumen-jump-flash {
   animation: lumen-jump-flash 1.2s ease-out;
@@ -218,6 +227,12 @@ body {
     outline: 2px solid var(--lumen-accent);
     outline-offset: 2px;
   }
+}
+
+html.reduce-motion .lumen-jump-flash {
+  animation: none;
+  outline: 2px solid var(--lumen-accent);
+  outline-offset: 2px;
 }
 
 /* iOS zooms the whole page into any focused field whose text is under 16px, and a home-screen

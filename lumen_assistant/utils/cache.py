@@ -119,12 +119,10 @@ def get_cached_server_settings():
     # Get full server URL for MCP endpoint
     frappe_url = frappe.utils.get_url()
     mcp_endpoint_url = f"{frappe_url}/api/method/lumen_assistant.api.lumen_endpoint.handle_mcp"
-    oauth_discovery_url = f"{frappe_url}/.well-known/openid-configuration"
 
     return {
         "server_enabled": settings.server_enabled,
         "mcp_endpoint_url": mcp_endpoint_url,
-        "oauth_discovery_url": oauth_discovery_url,
     }
 
 

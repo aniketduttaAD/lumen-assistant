@@ -47,7 +47,6 @@ from .approval_mode import (
 # ── Auth ───────────────────────────────────────────────────────
 from .auth import (
     get_user_auth_status,
-    oauth_callback,
 )
 
 # ── Chat & Streaming ────────────────────────────────────────────────

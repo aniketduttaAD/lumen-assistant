@@ -123,10 +123,6 @@ class VisualizationPlugin(BasePlugin):
             # Initialize visualization environment
             self._setup_visualization_environment()
 
-
-            # Setup default templates
-            self._verify_templates()
-
             # Log successful enable
             self.logger.info("Visualization plugin enabled successfully")
 
@@ -180,39 +176,6 @@ class VisualizationPlugin(BasePlugin):
             self.logger.warning(f"Failed to check Insights integration: {str(e)}")
 
 
-    def _verify_templates(self):
-        """Verify that all dashboard templates are properly loaded"""
-        try:
-            import json
-            import os
-
-            template_dir = os.path.join(os.path.dirname(__file__), "templates")
-            template_files = [
-                "sales_template.json",
-                "financial_template.json",
-                "inventory_template.json",
-                "hr_template.json",
-                "executive_template.json",
-            ]
-
-            loaded_templates = []
-            for template_file in template_files:
-                template_path = os.path.join(template_dir, template_file)
-                if os.path.exists(template_path):
-                    # nosemgrep: frappe-security-file-traversal — template_dir is derived from __file__ and template_file is an allow-listed constant
-                    with open(template_path) as f:
-                        template_data = json.load(f)
-                        loaded_templates.append(template_data["name"])
-                else:
-                    self.logger.warning(f"Template file not found: {template_file}")
-
-            self.logger.info(
-                f"Verified {len(loaded_templates)} dashboard templates: {', '.join(loaded_templates)}"
-            )
-
-        except Exception as e:
-            self.logger.warning(f"Template verification failed: {str(e)}")
-
     def _cleanup_visualization_environment(self):
         """Cleanup visualization resources"""
         try:
@@ -228,59 +191,34 @@ class VisualizationPlugin(BasePlugin):
         """Get usage examples for the plugin"""
         return [
             {
-                "title": "Create Sales Dashboard from Template",
-                "description": "Quick setup of comprehensive sales analytics",
+                "title": "Create Sales Dashboard",
+                "description": "Create a Frappe Dashboard with charts and cards",
                 "example": {
-                    "tool": "create_dashboard_from_template",
+                    "tool": "create_dashboard",
                     "arguments": {
-                        "template_type": "sales",
                         "dashboard_name": "Q4 Sales Performance",
-                        "time_period": "current_quarter",
-                        "share_with": ["Sales Manager", "VP Sales"],
+                        "module": "Selling",
                     },
                 },
             },
             {
-                "title": "AI-Powered Chart Suggestions",
-                "description": "Get intelligent recommendations for data visualization",
+                "title": "Create Dashboard Chart",
+                "description": "Create a Frappe Dashboard Chart for a DocType",
                 "example": {
-                    "tool": "suggest_visualizations",
+                    "tool": "create_dashboard_chart",
                     "arguments": {
-                        "doctype": "Sales Invoice",
-                        "user_intent": "Track monthly revenue trends and customer performance",
-                        "analysis_depth": "detailed",
+                        "chart_name": "Monthly Revenue",
+                        "chart_type": "Sum",
+                        "document_type": "Sales Invoice",
                     },
                 },
             },
             {
-                "title": "Interactive KPI Card",
-                "description": "Create dynamic KPI cards with trend indicators",
+                "title": "List User Dashboards",
+                "description": "List dashboards accessible to the current user",
                 "example": {
-                    "tool": "create_kpi_card",
-                    "arguments": {
-                        "doctype": "Sales Invoice",
-                        "metric_field": "grand_total",
-                        "metric_name": "Monthly Revenue",
-                        "comparison_type": "previous_month",
-                        "format": "currency",
-                    },
-                },
-            },
-            {
-                "title": "Share Dashboard with Team",
-                "description": "Configure sharing and automated reporting",
-                "example": {
-                    "tool": "share_dashboard",
-                    "arguments": {
-                        "dashboard_name": "Executive Dashboard",
-                        "share_with": ["executive_team"],
-                        "permissions": "read",
-                        "email_schedule": {
-                            "enabled": True,
-                            "frequency": "weekly",
-                            "recipients": ["ceo@company.com", "cfo@company.com"],
-                        },
-                    },
+                    "tool": "list_user_dashboards",
+                    "arguments": {},
                 },
             },
         ]

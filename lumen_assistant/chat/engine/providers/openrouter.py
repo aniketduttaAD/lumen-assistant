@@ -28,7 +28,7 @@ from lumen_assistant.chat.engine.tokens import policy
 URL = "https://openrouter.ai/api/v1/chat/completions"
 DEFAULT_MODEL = "@preset/lumen"
 _RETRYABLE = {429, 500, 502, 503, 504}
-_NEEDS_CACHE_CONTROL = ("anthropic/", "claude")
+_NEEDS_CACHE_CONTROL = ("anthropic/", "claude", "@preset/")
 _EFFORTS = {"minimal": "low", "low": "low", "medium": "medium", "high": "high"}
 
 

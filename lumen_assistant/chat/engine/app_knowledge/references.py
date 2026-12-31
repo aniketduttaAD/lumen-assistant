@@ -125,12 +125,6 @@ def client_api() -> dict:
     return data
 
 
-def known_client_names() -> set:
-    """Every dotted name scripts may call: frappe.* functions and app namespaces."""
-    data = client_api()
-    return {n for names in data["names_by_app"].values() for n in names}
-
-
 def _walk(node, prefix: str, depth: int, out: set, seen: set):
     if depth > 4 or id(node) in seen:
         return

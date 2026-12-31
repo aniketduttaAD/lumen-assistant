@@ -10,7 +10,6 @@
   "dashboard_header_html",
   "server_enabled",
   "mcp_endpoint_url",
-  "oauth_discovery_url",
   "lumen_chat_tab",
   "lumen_chat_description",
   "enable_lumen_chat",
@@ -41,20 +40,6 @@
   "mcp_transport_type",
   "skills_section",
   "skill_mode",
-  "oauth_tab",
-  "oauth_authorization_section",
-  "enable_dynamic_client_registration",
-  "allowed_public_client_origins",
-  "oauth_advanced_section",
-  "show_auth_server_metadata",
-  "show_protected_resource_metadata",
-  "oauth_metadata_section",
-  "resource_name",
-  "resource_documentation",
-  "oauth_column_break_2",
-  "resource_policy_uri",
-  "resource_tos_uri",
-  "scopes_supported",
   "plugins_config_json",
   "tools_config_json",
   "skills_config_json",
@@ -84,14 +69,7 @@
    "fieldtype": "Data",
    "label": "MCP Endpoint URL",
    "read_only": 1,
-   "description": "Main MCP StreamableHTTP endpoint URL. Use this URL when connecting Claude Desktop or MCP Inspector."
-  },
-  {
-   "fieldname": "oauth_discovery_url",
-   "fieldtype": "Data",
-   "label": "OAuth Discovery URL",
-   "read_only": 1,
-   "description": "OAuth/OIDC discovery endpoint for auto-configuration. MCP clients use this to discover authentication endpoints."
+   "description": "Main MCP StreamableHTTP endpoint URL. Authenticate with ERPNext API Key/Secret (Authorization: token api_key:api_secret) or an active ERPNext session."
   },
   {
    "fieldname": "lumen_chat_tab",
@@ -257,97 +235,6 @@
    "fieldtype": "Select",
    "label": "Skill Mode",
    "options": "supplementary\nreplace"
-  },
-  {
-   "fieldname": "oauth_tab",
-   "fieldtype": "Tab Break",
-   "label": "OAuth",
-   "depends_on": "eval:!frappe.boot.versions?.frappe?.startsWith('16')"
-  },
-  {
-   "fieldname": "oauth_authorization_section",
-   "fieldtype": "Section Break",
-   "label": "OAuth Configuration",
-   "description": "Configure OAuth 2.0 settings for MCP clients (e.g., Claude Desktop, MCP Inspector)"
-  },
-  {
-   "default": "0",
-   "description": "Enable automatic OAuth client registration for MCP tools. When enabled, tools like MCP Inspector can connect without manual OAuth client setup.",
-   "fieldname": "enable_dynamic_client_registration",
-   "fieldtype": "Check",
-   "label": "Enable Dynamic Client Registration"
-  },
-  {
-   "description": "<b>⚠️ EXPERIMENTAL - Use site_config.json instead (recommended)</b><br><br><b>For MCP Inspector testing only.</b> Claude and Chatgpt do NOT need this.<br><br>Use this field (one origin per line). Leave blank for production.",
-   "fieldname": "allowed_public_client_origins",
-   "fieldtype": "Small Text",
-   "label": "Allowed Public Client Origins (Experimental)",
-   "depends_on": "eval:doc.enable_dynamic_client_registration"
-  },
-  {
-   "fieldname": "oauth_advanced_section",
-   "fieldtype": "Section Break",
-   "label": "Advanced Discovery Settings",
-   "collapsible": 1,
-   "collapsible_depends_on": "eval:0",
-   "description": "Controls which OAuth discovery endpoints are exposed. Most users should leave these enabled."
-  },
-  {
-   "default": "1",
-   "description": "Exposes OAuth server capabilities at <code>/.well-known/oauth-authorization-server</code>. Required for auto-discovery.",
-   "fieldname": "show_auth_server_metadata",
-   "fieldtype": "Check",
-   "label": "Show Authorization Server Metadata"
-  },
-  {
-   "default": "1",
-   "description": "Exposes resource server info at <code>/.well-known/oauth-protected-resource</code>",
-   "fieldname": "show_protected_resource_metadata",
-   "fieldtype": "Check",
-   "label": "Show Protected Resource Metadata"
-  },
-  {
-   "fieldname": "oauth_metadata_section",
-   "fieldtype": "Section Break",
-   "label": "Resource Metadata (Optional)",
-   "collapsible": 1,
-   "collapsible_depends_on": "eval:0"
-  },
-  {
-   "default": "Lumen Assistant",
-   "description": "Display name for your resource server",
-   "fieldname": "resource_name",
-   "fieldtype": "Data",
-   "label": "Resource Name"
-  },
-  {
-   "default": "https://github.com/aniketduttaAD/lumen-assistant",
-   "description": "Documentation URL for developers",
-   "fieldname": "resource_documentation",
-   "fieldtype": "Data",
-   "label": "Documentation URL"
-  },
-  {
-   "fieldname": "oauth_column_break_2",
-   "fieldtype": "Column Break"
-  },
-  {
-   "description": "Privacy policy URL",
-   "fieldname": "resource_policy_uri",
-   "fieldtype": "Data",
-   "label": "Policy URI"
-  },
-  {
-   "description": "Terms of service URL",
-   "fieldname": "resource_tos_uri",
-   "fieldtype": "Data",
-   "label": "Terms of Service URI"
-  },
-  {
-   "description": "Supported OAuth scopes (one per line). Leave blank to use default scopes (all, openid).",
-   "fieldname": "scopes_supported",
-   "fieldtype": "Small Text",
-   "label": "Supported Scopes"
   },
   {
    "fieldname": "skills_tab",

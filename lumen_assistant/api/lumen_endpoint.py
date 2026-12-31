@@ -209,237 +209,30 @@ def _requested_mcp_method() -> str | None:
     return method if isinstance(method, str) else None
 
 
-def _authenticate_mcp_request():
-    """
-    Authenticate MCP requests using OAuth Bearer tokens, API key/secret,
-    or an active Frappe/ERPNext user session.
-
-    Supports three authentication methods:
-    1. OAuth 2.0 Bearer tokens: "Authorization: Bearer <token>"
-    2. API Key/Secret: "Authorization: token <api_key>:<api_secret>"
-    3. Active ERPNext session cookie (when logged in as a non-Guest user)
-
-    Returns:
-        str: Authenticated username
-        Response: Authentication failed (returns 401 response directly)
-    """
-    from werkzeug.wrappers import Response
-
-    from lumen_assistant.api.oauth_discovery import get_public_base_url
-
-    auth_header = frappe.request.headers.get("Authorization", "")
-
-    # Try OAuth Bearer token authentication first
-    if auth_header.startswith("Bearer "):
-        token = auth_header[7:]  # Remove "Bearer " prefix
-        try:
-            # Validate token using Frappe's OAuth Bearer Token doctype
-            bearer_token = frappe.get_doc("OAuth Bearer Token", {"access_token": token})
-
-            # Check if token is active
-            if bearer_token.status != "Active":
-                frappe.logger().error(f"Token is not active. Status: {bearer_token.status}")
-                raise frappe.AuthenticationError("Token is not active")
-
-            # Check if token has expired
-            # Use Frappe's now_datetime() for timezone-aware comparison
-            from frappe.utils import now_datetime
-
-            current_time = now_datetime()
-            if bearer_token.expiration_time < current_time:
-                frappe.logger().error(
-                    f"Token has expired. Expiration: {bearer_token.expiration_time}, Now: {current_time}"
-                )
-                raise frappe.AuthenticationError("Token has expired")
-
-            # Set the user session
-            # nosemgrep: frappe-setuser — user resolved from validated, non-expired OAuth bearer token
-            frappe.set_user(bearer_token.user)
-            frappe.logger().info(f"OAuth token validated successfully for user: {bearer_token.user}")
-            return bearer_token.user
-
-        except frappe.DoesNotExistError:
-            frappe.logger().error("OAuth Bearer Token not found")
-            # Token not found - return 401
-            frappe_url = get_public_base_url()
-            metadata_url = f"{frappe_url}/.well-known/oauth-protected-resource"
-
-            response = Response()
-            response.status_code = 401
-            response.headers["WWW-Authenticate"] = (
-                f'Bearer realm="Lumen Assistant", '
-                f'error="invalid_token", '
-                f'error_description="Token not found", '
-                f'resource_metadata="{metadata_url}"'
-            )
-            response.headers["Content-Type"] = "application/json"
-            response.data = frappe.as_json({"error": "invalid_token", "message": "Token not found"})
-            return response
-
-        except Exception as e:
-            # Log the error for debugging
-            frappe.logger().error(f"OAuth token validation error: {type(e).__name__}: {str(e)}")
-            frappe.log_error(title="OAuth Token Validation Error", message=f"{type(e).__name__}: {str(e)}")
-
-            # Return 401 for invalid/expired tokens
-            frappe_url = get_public_base_url()
-            metadata_url = f"{frappe_url}/.well-known/oauth-protected-resource"
-
-            response = Response()
-            response.status_code = 401
-            response.headers["WWW-Authenticate"] = (
-                f'Bearer realm="Lumen Assistant", '
-                f'error="invalid_token", '
-                f'error_description="{str(e)}", '
-                f'resource_metadata="{metadata_url}"'
-            )
-            response.headers["Content-Type"] = "application/json"
-            response.data = frappe.as_json({"error": "invalid_token", "message": str(e)})
-            return response
-
-    # Try API Key/Secret authentication (for STDIO clients)
-    elif auth_header.startswith("token "):
-        try:
-            # Extract token from "token api_key:api_secret" format
-            token_part = auth_header[6:]  # Remove "token " prefix
-            if ":" in token_part:
-                api_key, api_secret = token_part.split(":", 1)
-                frappe.logger().debug("Attempting API key authentication")
-
-                # Validate using database lookup
-                user_data = frappe.db.get_value(
-                    "User", {"api_key": api_key, "enabled": 1}, ["name", "api_secret"]
-                )
-
-                if user_data:
-                    user, _ = user_data
-                    # Compare the provided secret with stored secret
-                    from frappe.utils.password import get_decrypted_password
-
-                    decrypted_secret = get_decrypted_password("User", user, "api_secret")
-
-                    if api_secret == decrypted_secret:
-                        # Set user context for this request
-                        # nosemgrep: frappe-setuser — user authenticated via API key:secret comparison above
-                        frappe.set_user(str(user))
-                        frappe.logger().info(f"API key authentication successful for user: {user}")
-                        return str(user)
-                    else:
-                        frappe.logger().warning("API secret mismatch")
-                        raise frappe.AuthenticationError("Invalid API credentials")
-                else:
-                    frappe.logger().warning("API key not found")
-                    raise frappe.AuthenticationError("Invalid API credentials")
-            else:
-                frappe.logger().warning("Invalid API key format - missing colon separator")
-                raise frappe.AuthenticationError("Invalid API key format")
-
-        except frappe.AuthenticationError as e:
-            # Return 401 for invalid API credentials
-            frappe_url = get_public_base_url()
-            metadata_url = f"{frappe_url}/.well-known/oauth-protected-resource"
-
-            response = Response()
-            response.status_code = 401
-            response.headers["WWW-Authenticate"] = (
-                f'Bearer realm="Lumen Assistant", resource_metadata="{metadata_url}"'
-            )
-            response.headers["Content-Type"] = "application/json"
-            response.data = frappe.as_json({"error": "invalid_credentials", "message": str(e)})
-            return response
-
-        except Exception as e:
-            frappe.logger().error(f"API key authentication error: {type(e).__name__}: {str(e)}")
-            frappe.log_error(title="API Key Authentication Error", message=f"{type(e).__name__}: {str(e)}")
-
-            # Return 401 for other errors
-            frappe_url = get_public_base_url()
-            metadata_url = f"{frappe_url}/.well-known/oauth-protected-resource"
-
-            response = Response()
-            response.status_code = 401
-            response.headers["WWW-Authenticate"] = (
-                f'Bearer realm="Lumen Assistant", resource_metadata="{metadata_url}"'
-            )
-            response.headers["Content-Type"] = "application/json"
-            response.data = frappe.as_json({"error": "authentication_error", "message": str(e)})
-            return response
-
-    # Fall back to active ERPNext/Frappe browser session when no Authorization header is sent
-    if not auth_header:
-        session_user = getattr(getattr(frappe, "session", None), "user", None)
-        if session_user and session_user != "Guest":
-            frappe.logger().info(f"Active ERPNext session authenticated for user: {session_user}")
-            return session_user
-
-    # No valid authentication method found
-    frappe.logger().warning("No valid authentication method found in request")
-    frappe_url = get_public_base_url()
-    metadata_url = f"{frappe_url}/.well-known/oauth-protected-resource"
-
-    response = Response()
-    response.status_code = 401
-    response.headers["WWW-Authenticate"] = (
-        f'Bearer realm="Lumen Assistant", resource_metadata="{metadata_url}"'
-    )
-    response.headers["Content-Type"] = "application/json"
-    response.data = frappe.as_json({"error": "unauthorized", "message": "Authentication required"})
-    return response
-
-
-@mcp.register(allow_guest=True, xss_safe=True, methods=["GET", "POST", "HEAD"])
+@mcp.register(allow_guest=False, xss_safe=True, methods=["GET", "POST", "HEAD"])
 def handle_mcp():
     """
     MCP StreamableHTTP endpoint.
 
-    This is the main entry point for all MCP requests. It uses our custom
-    MCP server implementation which properly handles JSON serialization.
+    Uses ERPNext's default authentication flow (allow_guest=False):
+    - API Key/Secret: "Authorization: token <api_key>:<api_secret>"
+    - Basic auth or active ERPNext/Frappe user session cookie
 
     Endpoint: /api/method/lumen_assistant.api.lumen_endpoint.handle_mcp
     Protocol: MCP StreamableHTTP, both eras: the initialize handshake (up to 2025-06-18)
     and the stateless 2026-07-28 revision (see ``mcp/protocol.py``).
-
-    Supports two authentication methods:
-    1. OAuth 2.0 Bearer tokens: "Authorization: Bearer <token>" (for web clients)
-    2. API Key/Secret: "Authorization: token <api_key>:<api_secret>" (for STDIO clients)
     """
     from werkzeug.wrappers import Response
 
-    from lumen_assistant.api.oauth_discovery import get_public_base_url
-
-    # Handle HEAD request for connectivity check (Claude Web uses this)
+    # Handle HEAD request for connectivity check (ERPNext already authenticated the request)
     if frappe.request.method == "HEAD":
-        auth_header = frappe.request.headers.get("Authorization", "")
-        session_user = getattr(getattr(frappe, "session", None), "user", None)
-        if not auth_header and session_user and session_user != "Guest":
-            response = Response()
-            response.status_code = 200
-            return response
-
-        # Return 401 with WWW-Authenticate header to indicate auth is required
-        frappe_url = get_public_base_url()
-        metadata_url = f"{frappe_url}/.well-known/oauth-protected-resource"
-
         response = Response()
-        response.status_code = 401
-        response.headers["WWW-Authenticate"] = (
-            f'Bearer realm="Lumen Assistant", resource_metadata="{metadata_url}"'
-        )
+        response.status_code = 200
         return response
 
-    # Before authentication, so guessing at tokens is limited too. Per address and generous:
-    # one assistant makes many calls in a burst, and several users can share an address.
+    # Per-IP and per-user rate limits
     enforce_rate_limit(f"mcp-ip:{ip_only()}", _mcp_limit("lumen_mcp_ip_rate_limit", 1200), 60)
-
-    # Authenticate the request (supports both OAuth and API key)
-    auth_result = _authenticate_mcp_request()
-
-    # If authentication failed, auth_result is a Response object with 401
-    if isinstance(auth_result, Response):
-        return auth_result
-
-    # Authentication successful - auth_result is the username
-    authenticated_user = auth_result
+    authenticated_user = frappe.session.user
     enforce_rate_limit(f"mcp-user:{authenticated_user}", _mcp_limit("lumen_mcp_rate_limit", 600), 60)
 
     # Conversation this call belongs to, when the caller is Lumen Chat. Browser tools

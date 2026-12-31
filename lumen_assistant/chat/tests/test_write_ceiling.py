@@ -2,13 +2,12 @@
 # Copyright (C) 2025-2026 Aniket Dutta
 # AGPL-3.0 License
 
-"""Write ceilings, unscoped approval, and OAuth registration fallback."""
+"""Write ceilings and unscoped approval."""
 
 from unittest.mock import patch
 
 from lumen_assistant.chat import approval_policy, write_policy
 from lumen_assistant.tests.base_test import BaseAssistantTest
-from lumen_assistant.utils.oauth_compat import _get_default_oauth_settings
 
 
 class _Tool:
@@ -59,7 +58,3 @@ class TestWriteCeiling(BaseAssistantTest):
         )
         self.assertIsNotNone(reason)
         self.assertEqual(reason["risk"], "outbound_message")
-
-    def test_oauth_fallback_disables_dynamic_registration(self):
-        settings = _get_default_oauth_settings()
-        self.assertFalse(settings.enable_dynamic_client_registration)
