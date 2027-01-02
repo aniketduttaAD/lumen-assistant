@@ -37,12 +37,12 @@ def execute():
         frappe.db.set_value("Custom Field", "User-lumen_enabled", "fieldname", "lumen_enabled")
     elif old_field and new_field:
         if frappe.db.has_column("User", _OLD_ENABLE_FIELD) and frappe.db.has_column("User", "lumen_enabled"):
-            frappe.db.sql(
-                f"""
-                UPDATE `tabUser`
-                SET lumen_enabled = `{_OLD_ENABLE_FIELD}`
-                WHERE lumen_enabled IS NULL OR lumen_enabled = 0
-                """
+            user = frappe.qb.DocType("User")
+            (
+                frappe.qb.update(user)
+                .set(user.lumen_enabled, user[_OLD_ENABLE_FIELD])
+                .where((user.lumen_enabled.isnull()) | (user.lumen_enabled == 0))
+                .run()
             )
         frappe.delete_doc("Custom Field", old_field, force=True, ignore_permissions=True)
 

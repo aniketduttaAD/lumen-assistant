@@ -16,7 +16,7 @@ PREFERENCES = "Lumen Chat User Preferences"
 
 def default_model() -> str:
     """The site's default as a concrete model (``auto`` and unknown values read as the built-in default)."""
-    model = frappe.db.get_value("Lumen Chat Settings", "Lumen Chat Settings", "default_model")
+    model = frappe.db.get_single_value("Lumen Chat Settings", "default_model")
     return model if model in constants.MODELS else constants.DEFAULT_MODEL
 
 
@@ -25,7 +25,7 @@ def preferred_model(user: str) -> str:
     choice = frappe.db.get_value(PREFERENCES, user, "selected_model")
     if choice == constants.AUTO or choice in constants.MODELS:
         return choice
-    site = frappe.db.get_value("Lumen Chat Settings", "Lumen Chat Settings", "default_model")
+    site = frappe.db.get_single_value("Lumen Chat Settings", "default_model")
     return constants.AUTO if site == constants.AUTO else default_model()
 
 

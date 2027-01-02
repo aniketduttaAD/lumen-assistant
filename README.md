@@ -21,22 +21,10 @@ Every tool call runs strictly inside the signed-in user's Frappe permissions, wi
 
 ---
 
-## Installation
+## Deployment Notes
 
-### Frappe Bench (Self-Hosted)
-
-```bash
-bench get-app https://github.com/aniketduttaAD/lumen-assistant.git
-bench --site <your-site> install-app lumen_assistant
-bench --site <your-site> migrate
-bench build --app lumen_assistant
-```
-
-### Frappe Cloud
-
-1. Add `https://github.com/aniketduttaAD/lumen-assistant.git` as a custom app on your Frappe Cloud bench (ensure the bench uses **Node >=22.12** for `bench build`).
-2. Install `lumen_assistant` on your site and run migrate.
-3. Shared Frappe Cloud sites without a dedicated `lumen_relay` worker automatically fall back to the in-process relay pool.
+- **Frappe Bench / Self-Hosted**: Install `lumen_assistant` onto your site, run migrations, and build assets (ensure **Node >=22.12** for Vite 8).
+- **Frappe Cloud**: Ensure the bench uses **Node >=22.12** for the asset build. Shared Frappe Cloud sites without a dedicated `lumen_relay` worker automatically fall back to the in-process relay pool.
 
 ---
 

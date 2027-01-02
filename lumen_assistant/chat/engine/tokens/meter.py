@@ -96,11 +96,15 @@ def cost_of(model: str, usage: dict) -> float:
 # ── Counters ─────────────────────────────────────────────────────────────────
 
 
-def _day_key(counter: str, user: str) -> bytes:
+def _day_key_name(counter: str, user: str) -> str:
     scope = f"user:{user}" if counter.startswith("user") else "site"
     unit = "tokens" if counter.endswith("tokens") else "cost"
+    return f"lumen_{unit}:{today()}:{scope}"
+
+
+def _day_key(counter: str, user: str) -> bytes:
     # Raw redis commands below take the prefixed key.
-    return frappe.cache.make_key(f"lumen_{unit}:{today()}:{scope}")
+    return frappe.cache.make_key(_day_key_name(counter, user))
 
 
 def _used_today(user: str | None) -> tuple[int, float]:
@@ -122,7 +126,8 @@ def _rebuild(user: str) -> None:
     site_tokens, site_cost = _used_today(None)
     values = (user_tokens, site_tokens, int(user_cost * MICRO), int(site_cost * MICRO))
     for counter, value in zip(_COUNTERS, values, strict=True):
-        frappe.cache.set(_day_key(counter, user), value, ex=_DAY_SECONDS, nx=True)
+        # _day_key() already calls make_key() for multitenancy; set_value() lacks nx=True.
+        frappe.cache.set(_day_key(counter, user), value, ex=_DAY_SECONDS, nx=True)  # nosemgrep: frappe-cache-breaks-multitenancy
 
 
 def check_rate(user: str) -> None:
@@ -360,11 +365,12 @@ def _maybe_alert(user: str, limits: dict) -> None:
         limit = int(limits[counter] * MICRO) if money else limits[counter]
         if not limit:
             continue
-        used = cint(frappe.cache.get(_day_key(counter, user)))
+        used = cint(frappe.cache.get_value(_day_key_name(counter, user)))
         if used * 100 < limit * constants.ALERT_AT_PERCENT:
             continue
         flag = frappe.cache.make_key(f"lumen_alerted:{today()}:{counter}")
-        if not frappe.cache.set(flag, 1, ex=_DAY_SECONDS, nx=True):
+        # flag already uses make_key() for multitenancy; set_value() lacks nx=True.
+        if not frappe.cache.set(flag, 1, ex=_DAY_SECONDS, nx=True):  # nosemgrep: frappe-cache-breaks-multitenancy
             continue
         frappe.enqueue(
             "lumen_assistant.chat.engine.tokens.meter.send_limit_alert",

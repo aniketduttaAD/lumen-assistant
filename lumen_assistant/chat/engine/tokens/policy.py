@@ -204,21 +204,7 @@ def suggested_replies() -> bool:
 def daily_limits(user: str) -> dict:
     """Token and USD ceilings per day; 0 means unlimited. A role limit replaces the per-user one
     with the largest limit among the user's roles."""
-    values = (
-        frappe.db.get_value(
-            SETTINGS,
-            SETTINGS,
-            [
-                "user_daily_token_limit",
-                "site_daily_token_limit",
-                "user_daily_cost_limit",
-                "site_daily_cost_limit",
-                "role_daily_cost_limits",
-            ],
-            as_dict=True,
-        )
-        or frappe._dict()
-    )
+    values = frappe.get_cached_doc(SETTINGS) or frappe._dict()
     user_cost = flt(values.get("user_daily_cost_limit"))
     by_role = parse_role_limits(values.get("role_daily_cost_limits"))
     if by_role:

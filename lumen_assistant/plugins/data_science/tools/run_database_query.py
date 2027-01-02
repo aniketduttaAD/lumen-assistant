@@ -381,7 +381,10 @@ class QueryAndAnalyse(BaseTool):
                 f"SET STATEMENT max_statement_time={STATEMENT_TIMEOUT_SECONDS} FOR {query}", as_dict=True
             )
         if frappe.db.db_type == "postgres":
-            frappe.db.sql(f"SET LOCAL statement_timeout = {STATEMENT_TIMEOUT_SECONDS * 1000}")
+            # Postgres SET LOCAL does not accept bound parameters; STATEMENT_TIMEOUT_SECONDS is an int constant.
+            frappe.db.sql(  # nosemgrep: frappe-sql-format-injection
+                f"SET LOCAL statement_timeout = {STATEMENT_TIMEOUT_SECONDS * 1000}"
+            )
         return frappe.db.sql(query, as_dict=True)
 
     def _execute_query(self, query: str, limit: int) -> dict[str, Any]:

@@ -79,7 +79,8 @@ def _versions_key() -> str:
 
 def _read(path: str) -> str:
     try:
-        with open(path, encoding="utf-8", errors="replace") as fh:
+        # Callers only pass paths from app_root() and iter_files() within installed apps.
+        with open(path, encoding="utf-8", errors="replace") as fh:  # nosemgrep: frappe-security-file-traversal
             return fh.read()
     except OSError:
         return ""

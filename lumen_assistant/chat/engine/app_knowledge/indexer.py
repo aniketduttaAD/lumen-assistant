@@ -347,7 +347,8 @@ def _json_rows(kind: str, path: str, text: str, folder: str) -> list[dict]:
                 symbol=folder,
                 title=data.get("name") or folder,
                 summary=f"{data.get('report_type')} on {data.get('ref_doctype')}; "
-                f"columns {', '.join(filter(None, cols)) or '-'}; filters {', '.join(filter(None, filters)) or '-'}",
+                f"columns {', '.join([c for c in cols if c]) or '-'}; "
+                f"filters {', '.join([f for f in filters if f]) or '-'}",
                 content=data.get("query") or data.get("report_script") or "",
             )
         ]
@@ -359,7 +360,7 @@ def _json_rows(kind: str, path: str, text: str, folder: str) -> list[dict]:
                 path,
                 symbol=data.get("name") or folder,
                 title=data.get("title") or data.get("name") or folder,
-                summary=f"Desk page /app/{data.get('name') or folder}; roles {', '.join(filter(None, roles)) or 'all'}",
+                summary=f"Desk page /app/{data.get('name') or folder}; roles {', '.join([r for r in roles if r]) or 'all'}",
             )
         ]
     links = [
@@ -374,7 +375,7 @@ def _json_rows(kind: str, path: str, text: str, folder: str) -> list[dict]:
             symbol=data.get("name") or folder,
             title=data.get("title") or data.get("label") or data.get("name") or folder,
             summary=f"{kind} for {data.get('doc_type') or data.get('document_type') or data.get('module') or '-'}; "
-            f"links {', '.join(filter(None, links))[:500] or '-'}",
+            f"links {', '.join([lk for lk in links if lk])[:500] or '-'}",
             content=json.dumps(code)[:CONTENT_CHARS],
         )
     ]
@@ -412,11 +413,16 @@ def extract(app: str, path: str, text: str, root: str) -> list[dict]:
             mod = line.split("#")[0].strip()
             if not mod or mod.startswith("["):
                 continue
-            mod_path = os.path.join(root, *mod.split()[0].split(".")) + ".py"
+            real_root = os.path.realpath(root)
+            mod_path = os.path.realpath(os.path.join(real_root, *mod.split()[0].split(".")) + ".py")
             doc = ""
-            if os.path.isfile(mod_path) and not os.path.islink(mod_path):
+            if (
+                os.path.commonpath([real_root, mod_path]) == real_root
+                and os.path.isfile(mod_path)
+                and not os.path.islink(mod_path)
+            ):
                 try:
-                    with open(mod_path, encoding="utf-8") as fh:
+                    with open(mod_path, encoding="utf-8") as fh:  # nosemgrep: frappe-security-file-traversal
                         doc = ast.get_docstring(ast.parse(fh.read())) or ""
                 except (OSError, SyntaxError, ValueError):
                     doc = ""
@@ -515,12 +521,18 @@ def app_root(app: str) -> str:
 
 def app_version(app: str, root: str) -> str:
     """Git commit when the app is a git checkout, else its __version__."""
-    head = os.path.join(root, ".git", "HEAD")
+    real_root = os.path.realpath(root)
+    head = os.path.realpath(os.path.join(real_root, ".git", "HEAD"))
     try:
-        with open(head) as fh:
+        if os.path.commonpath([real_root, head]) != real_root:
+            raise OSError("path outside app root")
+        with open(head) as fh:  # nosemgrep: frappe-security-file-traversal
             ref = fh.read().strip()
         if ref.startswith("ref: "):
-            with open(os.path.join(root, ".git", ref[5:])) as fh:
+            ref_path = os.path.realpath(os.path.join(real_root, ".git", ref[5:]))
+            if os.path.commonpath([real_root, ref_path]) != real_root:
+                raise OSError("ref outside app root")
+            with open(ref_path) as fh:  # nosemgrep: frappe-security-file-traversal
                 return fh.read().strip()[:12]
         return ref[:12]
     except OSError:
@@ -657,7 +669,8 @@ def index_app(app: str, full: bool = False) -> dict:
     for rel, full_path in iter_files(root):
         seen.add(rel)
         try:
-            with open(full_path, "rb") as fh:
+            # iter_files walks `root` with followlinks=False, so `full_path` stays inside the app.
+            with open(full_path, "rb") as fh:  # nosemgrep: frappe-security-file-traversal
                 raw = fh.read()
         except OSError:
             continue
@@ -980,7 +993,7 @@ def _index_apps(apps: list[str], full: bool) -> dict:
     totals = {"apps": 0, "parsed": 0, "removed": 0}
     for app in apps:
         _write_sync(app, status="Running")
-        frappe.db.commit()  # background job: Frappe does not commit for us
+        frappe.db.commit()  # nosemgrep: frappe-manual-commit - background job: Frappe does not commit for us
         try:
             counts = index_app(app, full=full)
         except Exception:
@@ -988,9 +1001,9 @@ def _index_apps(apps: list[str], full: bool) -> dict:
             error = frappe.get_traceback()
             frappe.log_error(title=f"Lumen app index: {app} failed", message=error)
             _write_sync(app, status="Error", last_error=error[-1000:])
-            frappe.db.commit()
+            frappe.db.commit()  # nosemgrep: frappe-manual-commit - background job: persist error status per app
             continue
-        frappe.db.commit()
+        frappe.db.commit()  # nosemgrep: frappe-manual-commit - background job: commit each indexed app independently
         totals["apps"] += 1
         totals["parsed"] += counts["parsed"]
         totals["removed"] += counts["removed"]
@@ -1005,7 +1018,7 @@ def _record_status(label: str, totals: dict) -> None:
         f"{totals['parsed']} files re-read, {totals['removed']} files removed."
     )
     frappe.db.set_single_value("Lumen Chat Settings", "knowledge_index_status", status, update_modified=False)
-    frappe.db.commit()  # background job: Frappe does not commit for us
+    frappe.db.commit()  # nosemgrep: frappe-manual-commit - background job: Frappe does not commit for us
 
 
 def rebuild(full: bool = False) -> dict:
@@ -1022,7 +1035,7 @@ def rebuild(full: bool = False) -> dict:
         frappe.db.rollback()
         frappe.log_error(title="Lumen app index: site records failed", message=frappe.get_traceback())
         totals["records"] = 0
-    frappe.db.commit()
+    frappe.db.commit()  # nosemgrep: frappe-manual-commit - background job: commit site records before status update
     _record_status("Full rebuild" if full else "Update", totals)
     return totals
 
@@ -1042,7 +1055,7 @@ def refetch(custom_only: bool = True, full: bool = False) -> dict:
         frappe.db.rollback()
         frappe.log_error(title="Lumen app index: site records failed", message=frappe.get_traceback())
         totals["records"] = 0
-    frappe.db.commit()
+    frappe.db.commit()  # nosemgrep: frappe-manual-commit - background job: commit site records before status update
     _record_status("Refetch of custom apps" if custom_only else "Refetch", totals)
     return totals
 
@@ -1081,7 +1094,7 @@ def sync_after_migrate() -> dict:
         frappe.db.rollback()
         frappe.log_error(title="Lumen app index: site records failed", message=frappe.get_traceback())
         totals["records"] = 0
-    frappe.db.commit()
+    frappe.db.commit()  # nosemgrep: frappe-manual-commit - background job: commit site records before status update
     _record_status(label, totals)
     return totals
 

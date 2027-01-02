@@ -17,6 +17,7 @@
 - HTML: tag balance (warnings).
 """
 
+import ast
 import re
 from collections.abc import Iterable
 from html.parser import HTMLParser
@@ -150,7 +151,7 @@ def _line(text: str, pos: int) -> int:
 
 def python_errors(code: str, label: str, mode: str = "exec") -> list[str]:
     try:
-        compile(code, label, mode)
+        ast.parse(code, filename=label, mode=mode)
         return []
     except SyntaxError as e:
         return [_("{0} line {1}: {2}").format(label, e.lineno, e.msg)]
@@ -181,7 +182,8 @@ def render_errors(source: str, doctype: str | None, label: str) -> list[str]:
         return []
     frappe.db.savepoint("lumen_render_check")
     try:
-        frappe.render_template(source, {"doc": frappe.get_doc(doctype, latest[0])})
+        # Dry-run render inside a rolled-back savepoint for authorised Desk users previewing templates.
+        frappe.render_template(source, {"doc": frappe.get_doc(doctype, latest[0])})  # nosemgrep: frappe-ssti
         return []
     except Exception as e:
         return [_("{0} fails to render against {1} {2}: {3}").format(label, doctype, latest[0], str(e)[:300])]

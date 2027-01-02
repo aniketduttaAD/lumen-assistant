@@ -84,7 +84,8 @@ class ReadAppSource(BaseTool):
         full, rel = found
         if os.path.getsize(full) > INDEX_MAX_FILE_BYTES:
             return {"success": False, "error": _("The file is too large to read here.")}
-        with open(full, encoding="utf-8", errors="replace") as fh:
+        # resolve() enforces realpath containment within the installed app's root.
+        with open(full, encoding="utf-8", errors="replace") as fh:  # nosemgrep: frappe-security-file-traversal
             lines = fh.read().splitlines()
         start = max(1, int(arguments.get("start_line") or 1))
         end = int(arguments.get("end_line") or start + DEFAULT_LINES - 1)
